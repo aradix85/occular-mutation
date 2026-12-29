@@ -17,8 +17,9 @@ namespace OccularMutation
             { "-", "minus" }, { "+", "plus" }, { "=", "equals" }, { ",", "comma" }, { ".", "period" }, { "/", "slash" }, { "\\", "backslash" },
             { ";", "semicolon" }, { ":", "colon" }, { "'", "apostrophe" }, { "`", "grave accent" }, { "Grave", "grave accent" },
             { "[", "left bracket" }, { "]", "right bracket" }, { "*", "asterisk" }, { "<", "less than" }, { ">", "greater than" }, { "?", "question mark" },
-            // Qud's font has the arrows at these code points.
+            // Qud's font has the arrows at these code points; since 2.0.213 they are Unicode.
             { "\u0018", "Up arrow" }, { "\u0019", "Down arrow" }, { "\u001a", "Right arrow" }, { "\u001b", "Left arrow" },
+            { "\u2191", "Up arrow" }, { "\u2193", "Down arrow" }, { "\u2192", "Right arrow" }, { "\u2190", "Left arrow" },
             { "LMB", "left click" }, { "RMB", "right click" }, { "MMB", "middle click" }
         };
 

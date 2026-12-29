@@ -15,18 +15,19 @@ namespace OccularMutation
         // Qud marks key names it inserts into text; a symbol there is a key, not punctuation.
         private static readonly Regex hotkey = new Regex(@"\{\{hotkey\|([^{}]+)\}\}");
         // Item names carry their stats as font glyphs: 0x04 armor (AV), a tab for dodge (DV), 0x1A penetration (PV)
-        // with an optional strength cap, and 0x03 damage. Lesson text uses the Unicode diamond and circle.
+        // with an optional strength cap, and 0x03 damage. Since 2.0.213 they are the Unicode signs of TextConstants.xml:
+        // diamond, circle, arrow and heart, with those for adaptive and for infinite.
         private static readonly Regex armorStats = new Regex(@"\s*[\u0004\u2666](-?\d+)(?:\s*[\t\u25cb](-?\d+))?");
         private static readonly Regex dodgeStat = new Regex(@"\u25cb(-?\d+)");
-        private static readonly Regex penetration = new Regex(@"\s*\u001a(\u00f7)?([+-]?\d+)?(?:/(\d+|\u00ec))?");
-        private static readonly Regex damage = new Regex(@"\s*\u0003(\S+)");
+        private static readonly Regex penetration = new Regex(@"\s*[\u001a\u2192]([\u00f7\u2248])?([+-]?\d+)?(?:/(\d+|[\u00ec\u221e]))?");
+        private static readonly Regex damage = new Regex(@"\s*[\u0003\u2665](\S+)");
         // Colors are written "{{B|C}}", or "&BC" once Qud has prepared a message for display.
         private const string bitMark = @"\{\{[A-Za-z]?\||\}\}|[&^][A-Za-z]";
-        private const string bitRun = "(?:" + bitMark + @"|[A-D1-8\a]|\(\d+\))+";
-        private static readonly Regex bitToken = new Regex(bitMark + @"|[A-D1-8\a]|\(\d+\)");
+        private const string bitRun = "(?:" + bitMark + @"|[A-D1-8\a\u2022\u2219]|\(\d+\))+";
+        private static readonly Regex bitToken = new Regex(bitMark + @"|[A-D1-8\a\u2022\u2219]|\(\d+\)");
         private static readonly Regex bitTag = new Regex(@"\s*((?:\{\{[A-Za-z]?\||[&^][A-Za-z])*)<(" + bitRun + ")>");
         private static readonly Regex looseBits = new Regex(@"(?<=\s)" + bitRun + @"(?= bits?\b)");
-        private static readonly char[] statGlyphs = { '\u0004', '\u2666', '\u25cb', '\u001a', '\u0003' };
+        private static readonly char[] statGlyphs = { '\u0004', '\u2666', '\u25cb', '\u001a', '\u2192', '\u0003', '\u2665' };
         private static readonly char[] keyboardIcons = { '\ue816', '\ue818', '\ue802', '\ue809', '\ue814' };
 
         internal static string ForOutput(string text)
@@ -45,7 +46,7 @@ namespace OccularMutation
             text = dodgeStat.Replace(text, "DV $1");
             text = penetration.Replace(text, m => !m.Groups[1].Success && !m.Groups[2].Success ? m.Value :
                 ", PV " + (m.Groups[1].Success ? "adaptive " : "") + m.Groups[2].Value +
-                (!m.Groups[3].Success ? "" : m.Groups[3].Value == "\u00ec" ? ", no strength cap" : ", up to " + m.Groups[3].Value));
+                (!m.Groups[3].Success ? "" : !char.IsDigit(m.Groups[3].Value[0]) ? ", no strength cap" : ", up to " + m.Groups[3].Value));
             text = damage.Replace(text, ", damage $1");
             // A stat right after an opening bracket or at the start needs no comma.
             return text.Replace("(, ", "(").TrimStart(',', ' ');
@@ -97,7 +98,7 @@ namespace OccularMutation
                 }
                 else
                 {
-                    if (!BitType.BitMap.ContainsKey(color) || value[0] != '\a' && value[0] != BitType.CharTranslateBit(color)) return null;
+                    if (!BitType.BitMap.ContainsKey(color) || "\a\u2022\u2219".IndexOf(value[0]) < 0 && value[0] != BitType.CharTranslateBit(color)) return null;
                     last = BitType.GetBitSortOrder(color);
                     counts[last] = new KeyValuePair<char, int>(color, (counts.TryGetValue(last, out var had) ? had.Value : 0) + 1);
                 }
