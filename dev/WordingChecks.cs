@@ -39,6 +39,9 @@ internal static class WordingChecks
         Same("no strength cap, with the sign since 2.0.213", "axe, PV 4, no strength cap", SpokenText.ForOutput("axe \u21924/\u221e"));
         Same("armour's figures, with the signs since 2.0.213", "cloak, AV 1, DV -1", SpokenText.ForOutput("cloak \u26661 \u25cb-1"));
         Same("the list bullet since 2.0.213 is dropped as well", "Night vision", SpokenText.ForOutput("\u2219 Night vision"));
+        Same("a tick", "Checked, waterskin", SpokenText.ForOutput("[\u221a] waterskin"));
+        Same("no tick", "Unchecked, Joppa", SpokenText.ForOutput("[ ] Joppa"));
+        Same("a key between brackets is no tick", "[Space] Continue", SpokenText.ForOutput("[Space] Continue"));
         Same("a list bullet is dropped, an accent stays", "Night vision\nù-shaped", SpokenText.ForOutput("\u00f9 Night vision\nù-shaped"));
     }
 
