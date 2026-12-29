@@ -21,6 +21,7 @@ Caves of Qud compiles a mod's C# files itself when it loads them, so the release
 | `scripts/Package-Release.ps1` | Builds all release downloads. |
 | `dev/make_sounds.py` | Generates the footstep, splash and wall sounds. |
 | `dev/SurroundingsChecks.csproj` | A console program that checks the wording and rules of the surroundings announcements without starting the game. |
+| `dev/WordingChecks.csproj` | A console program that checks the wording of menus, status, messages, popups and aiming without starting the game. |
 | `dev/SpeechCheck.csproj` | A console program that speaks one sentence through Prism without starting the game. |
 
 ## Building
@@ -49,6 +50,15 @@ dev/bin/Debug/net48/OccularMutation-SurroundingsChecks.exe
 ```
 
 It lists each check and ends with "All checks passed" or the number that failed.
+
+## Wording checks
+
+```sh
+dotnet build dev/WordingChecks.csproj -p:QudDir="path/to/Caves of Qud"
+dev/bin/Debug/net8.0/OccularMutation-WordingChecks.exe
+```
+
+The same for menus, the status keys, messages, popups, aiming and places. It loads the game's assemblies, but doesn't start the game.
 
 ## Speech check
 
