@@ -370,6 +370,8 @@ namespace OccularMutation
             if (control is MessageLogLine log) return Label(log.text);
             if (control is SkillsAndPowersLine skill && skill.GetNavigationContext() is SkillsAndPowersLine.Context skillEntry)
                 return CharacterSheetSpeech.Skill(skillEntry.data);
+            // Every option sits in a row that holds the control of its own type.
+            if (control is OptionsRow optionRow) return DescribeRow(optionRow.CurrentControl, active);
             if (control is OptionsCheckboxControl check && check.data != null)
                 return Join(Clean(check.data.Title), check.data.Value ? "Checked" : "Unchecked");
             if (control is OptionsSliderControl slider && slider.data != null)
