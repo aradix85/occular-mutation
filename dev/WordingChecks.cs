@@ -39,6 +39,8 @@ internal static class WordingChecks
         Same("no strength cap, with the sign since 2.0.213", "axe, PV 4, no strength cap", SpokenText.ForOutput("axe \u21924/\u221e"));
         Same("armour's figures, with the signs since 2.0.213", "cloak, AV 1, DV -1", SpokenText.ForOutput("cloak \u26661 \u25cb-1"));
         Same("the list bullet since 2.0.213 is dropped as well", "Night vision", SpokenText.ForOutput("\u2219 Night vision"));
+        Same("an ingredient you carry, with the sign since 2.0.213", "Ingredients: copper wire, carried; iron, missing",
+            ItemMenuSpeech.Ingredients("Ingredients\n\u2713 copper wire\nX iron"));
         Same("a tick", "Checked, waterskin", SpokenText.ForOutput("[\u221a] waterskin"));
         Same("no tick", "Unchecked, Joppa", SpokenText.ForOutput("[ ] Joppa"));
         Same("a key between brackets is no tick", "[Space] Continue", SpokenText.ForOutput("[Space] Continue"));
@@ -69,6 +71,7 @@ internal static class WordingChecks
             FloatingSpeech.Unsaid(new List<string> { "long sword broken" }, new List<string> { "You unequip your long sword." }));
         Same("floating words that the log has too", "",
             FloatingSpeech.Unsaid(new List<string> { "critical hit" }, new List<string> { "You critically hit (x3) for 5 damage!" }));
+        Same("the same words twice in a turn", "broke free", FloatingSpeech.Unsaid(new List<string> { "broke free", "broke free" }, none));
         Same("a figure that floats up", "", FloatingSpeech.Unsaid(new List<string> { "-3" }, none));
         Same("an effect the log named", null, TurnSpeech.EffectChanges(none, poison, new List<string> { "You are poisoned!" }));
         Same("nothing changed", null, TurnSpeech.EffectChanges(poison, poison, none));
