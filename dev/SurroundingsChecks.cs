@@ -33,8 +33,33 @@ internal static class SurroundingsChecks
         Things();
         Paths();
         Spaces();
+        Aiming();
         Console.WriteLine(failed == 0 ? "All checks passed." : failed + " failed.");
         return failed == 0 ? 0 : 1;
+    }
+
+    private static void Aiming()
+    {
+        Same("a burst has a radius and a range", "Radius 3, range 8", AimText.Shape("Burst", 3, 8));
+        Same("a burst without a radius is one square", null, AimText.Shape("Burst", 0, 9999));
+        Same("a circle has no range", "Circle, radius 5", AimText.Shape("Circle", 5, 80));
+        Same("a cone has an angle and a length", "Cone, 30 degrees, length 4", AimText.Shape("Cone", 30, 4));
+        Same("a line has a length", "Line, length 9", AimText.Shape("Line", 9, 9999));
+        Same("an endless line has no length", "Line", AimText.Shape("Line", 999, 999));
+        Same("a single square has only a range", "Range 12", AimText.Shape("EmptyCell", 1, 12));
+        Same("a single square anywhere has nothing to say", null, AimText.Shape("EmptyCell", 1, 9999));
+        Same("locked names the key", "Locked to creatures, F1 to unlock", AimText.Lock(true, "F1"));
+        Same("unlocked names the key", "Unlocked, F1 to lock to creatures", AimText.Lock(false, "F1"));
+        Same("a lock without a key is only named", "Unlocked", AimText.Lock(false, ""));
+        Same("nobody in the area", "Nobody in the area", AimText.Area(new List<string>()));
+        Same("one in the area", "In the area, 1: you", AimText.Area(new List<string> { "you" }));
+        Same("several in the area", "In the area, 3: you, ally Mehmet, snapjaw hunter",
+            AimText.Area(new List<string> { "you", "ally Mehmet", "snapjaw hunter" }));
+        Same("an area that can't be judged is not called empty", null, AimText.Area(null));
+        Same("everyone in the way is named", "In the way: snapjaw hunter, glowfish",
+            AimText.Path("In the way", new List<string> { "snapjaw hunter", "glowfish" }));
+        Same("an empty path is not mentioned", null, AimText.Path("In the path", new List<string>()));
+        Same("a path that can't be judged is not mentioned", null, AimText.Path("In the path", null));
     }
 
     private static void Sentences()

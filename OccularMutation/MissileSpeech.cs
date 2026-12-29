@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using ConsoleLib.Console;
 using HarmonyLib;
 using XRL;
 using XRL.Rules;
@@ -21,6 +23,9 @@ namespace OccularMutation
             public string Introduction;
             public int Range;
             public int X = int.MinValue, Y;
+            public bool Locked;
+            // The last key pressed, until the picker has acted on it.
+            public Keys Key;
         }
 
         private static volatile Session session;
@@ -29,7 +34,10 @@ namespace OccularMutation
         [HarmonyPrefix, HarmonyPatch(typeof(Combat), nameof(Combat.ThrowWeapon))]
         private static void StartThrow() => throwing++;
 
-        private const int UnlimitedRange = 999;
+        // The picker's lock, which it remembers from one shot to the next.
+        private static readonly FieldInfo lockActive = AccessTools.Field(typeof(MissileWeapon), "LockActive");
+
+        private static bool Locked => lockActive != null && (bool)lockActive.GetValue(null);
 
         [HarmonyFinalizer, HarmonyPatch(typeof(Combat), nameof(Combat.ThrowWeapon))]
         private static void EndThrow() => throwing = Math.Max(0, throwing - 1);
@@ -41,7 +49,8 @@ namespace OccularMutation
             string item = Projectile == null || Projectile.IsPlayer() ? (throwing > 0 ? null : Weapons()) : Projectile.DisplayNameOnlyStripped;
             string action = Join(throwing > 0 ? "Throw" : "Fire", item);
             // Bows and guns report 999, Qud's unlimited range.
-            session = new Session { Introduction = Join(action, Range < UnlimitedRange ? "Range " + Range : null), Range = Range };
+            session = new Session { Introduction = Join(action, Range < AimText.Unlimited ? "Range " + Range : null),
+                Range = Range, Locked = Locked };
         }
 
         [HarmonyFinalizer, HarmonyPatch(typeof(MissileWeapon), nameof(MissileWeapon.ShowPicker))]
@@ -59,24 +68,69 @@ namespace OccularMutation
         {
             var line = AccessTools.Method(typeof(Zone), nameof(Zone.Line),
                 new[] { typeof(int), typeof(int), typeof(int), typeof(int), typeof(bool) });
-            var observer = AccessTools.Method(typeof(MissileSpeech), nameof(AimLine));
-            foreach (var instruction in instructions)
-            {
-                if (instruction.Calls(line)) instruction.operand = observer;
-                yield return instruction;
-            }
+            return AimSpeech.Redirect(AimSpeech.Redirect(instructions, line, AccessTools.Method(typeof(MissileSpeech), nameof(AimLine))),
+                AimSpeech.ReadKey, AccessTools.Method(typeof(MissileSpeech), nameof(ReadFireKey)));
+        }
+
+        private static Keys ReadFireKey(bool mapDirectionToArrows, bool pumpActions, bool wait)
+        {
+            var key = Keyboard.getvk(mapDirectionToArrows, pumpActions, wait);
+            var current = session;
+            if (current != null) current.Key = key;
+            return key;
         }
 
         private static List<Point> AimLine(int fromX, int fromY, int x, int y, bool readOnly)
         {
             var points = Zone.Line(fromX, fromY, x, y, readOnly);
             var current = session;
-            if (current == null || (x == current.X && y == current.Y)) return points;
+            if (current == null) return points;
+            var key = current.Key;
+            current.Key = Keys.None;
+            bool moved = x != current.X || y != current.Y;
+            if (!moved && key == Keys.None) return points;
             current.X = x;
             current.Y = y;
-            try { Describe(current, points); }
+            try
+            {
+                if (moved) Describe(current, points);
+                else Unmoved(current, key);
+            }
             catch (Exception error) { UnityEngine.Debug.LogWarning("[OccularMutation] Aim description failed: " + error.Message); }
             return points;
+        }
+
+        // A key that left the cursor where it was: the lock was toggled, or the creature it would have jumped to is out of range.
+        private static void Unmoved(Session current, Keys key)
+        {
+            if (current.Locked != Locked)
+            {
+                current.Locked = !current.Locked;
+                Say(current, AimText.Toggled(current.Locked), false);
+                return;
+            }
+            var from = The.PlayerCell;
+            if (!current.Locked || key < Keys.NumPad1 || key > Keys.NumPad9 || key == Keys.NumPad5 || from == null || The.Player.IsConfused) return;
+            int direction = key - Keys.NumPad1;
+            var creatures = new List<GameObject>();
+            MissileWeapon.GetObjectListCone(current.X + direction % 3 - 1, current.Y + 1 - direction / 3, creatures, directions[direction]);
+            var cell = creatures.Count == 0 ? null : creatures[0].CurrentCell;
+            if (cell == null || Math.Max(Math.Abs(cell.X - from.X), Math.Abs(cell.Y - from.Y)) <= current.Range) return;
+            Say(current, Join("Out of range: " + creatures[0].DisplayNameOnlyStripped + ", " + ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y),
+                "Cursor not moved"), false);
+        }
+
+        // In the order of the numpad keys.
+        private static readonly string[] directions = { "sw", "s", "se", "w", null, "e", "nw", "n", "ne" };
+
+        private static void Say(Session current, string text, bool withLock)
+        {
+            bool locked = current.Locked;
+            GameManager.Instance.uiQueue.queueTask(() =>
+            {
+                if (session == current && GameManager.Instance.CurrentGameView == View)
+                    SpeechWish.Announce(withLock ? Join(text, AimSpeech.Lock(locked)) : text, true);
+            });
         }
 
         private static void Describe(Session current, List<Point> points)
@@ -87,14 +141,7 @@ namespace OccularMutation
             var cell = zone?.GetCell(current.X, current.Y);
             if (cell == null) return;
             int distance = Math.Max(0, points.Count - 1);
-            string blocker = null;
-            for (int i = 1; i < points.Count - 1 && blocker == null; i++)
-            {
-                var step = zone.GetCell(points[i].X, points[i].Y);
-                if (step == null || !step.IsVisible()) continue;
-                var obstacle = step.GetCombatTarget(player, IgnoreFlight: true, Phase: 5, AllowInanimate: false);
-                if (obstacle != null && obstacle.IsVisible()) blocker = "In the way: " + obstacle.DisplayNameOnlyStripped;
-            }
+            string blockers = AimText.Path("In the way", AimSpeech.Seen(AimSpeech.Along(zone, points, 1, points.Count - 1), player));
             float cover = 0f;
             if (distance > 0)
             {
@@ -103,16 +150,16 @@ namespace OccularMutation
                 if (path?.Cover != null && path.Cover.Count > 0) cover = path.Cover[Math.Min(path.Cover.Count - 1, distance - 1)];
             }
             string text = Join(current.Introduction, ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y), Aimed(cell, player),
-                distance > current.Range ? "Out of range" : null, blocker, distance > 0 ? CoverBand(cover) : null);
+                distance > current.Range ? "Out of range" : null, blockers, distance > 0 ? CoverBand(cover) : null);
+            // The first reading ends with the lock, so that the target is heard before it.
+            bool first = current.Introduction != null;
             current.Introduction = null;
-            GameManager.Instance.uiQueue.queueTask(() =>
-            {
-                if (session == current && GameManager.Instance.CurrentGameView == View) SpeechWish.Announce(text, true);
-            });
+            Say(current, text, first);
         }
 
         internal static string Aimed(Cell cell, GameObject player)
         {
+            if (cell == player.CurrentCell) return "you";
             var target = cell.IsVisible() ? cell.GetCombatTarget(player, IgnoreFlight: true, Phase: 5, AllowInanimate: false) : null;
             if (target == null || !target.IsVisible()) return ExplorationSpeech.VisibleTile(cell);
             var description = target.GetPart<Description>();

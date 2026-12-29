@@ -20,7 +20,7 @@ Caves of Qud compiles a mod's C# files itself when it loads them, so the release
 | `scripts/Enable-ScriptingMods.ps1` | Turns on Qud's scripting-mods option. The Accessibility Mod Manager runs it after installing. |
 | `scripts/Package-Release.ps1` | Builds all release downloads. |
 | `dev/make_sounds.py` | Generates the footstep, splash and wall sounds. |
-| `dev/SurroundingsChecks.csproj` | A console program that checks the wording and rules of the surroundings announcements without starting the game. |
+| `dev/SurroundingsChecks.csproj` | A console program that checks the wording and rules of the surroundings and aiming announcements without starting the game. |
 | `dev/SpeechCheck.csproj` | A console program that speaks one sentence through Prism without starting the game. |
 
 ## Building
@@ -42,6 +42,8 @@ To try the mod, copy the `OccularMutation` folder into Qud's mods folder, with a
 Every feature is a set of Harmony patches on the game's screens and systems, one file per area: menus, character creation, exploration, the world map, targeting, Sifrah games, the tutorial and so on. `SpeechWish.cs` owns the speech session. It loads Prism once, queues and deduplicates announcements, and keeps separate channels so that a health warning isn't cut off by the next message. `SpokenText.cs` turns the game's markup and font glyphs into words. `KeyNames.cs` names keys from the player's current bindings.
 
 `SurroundingsSpeech.cs` describes the world as the player moves. Qud calls its start-of-turn callbacks before it works out light and sight for the turn, so `TurnSpeech.cs` only marks a reading as due, and the reading runs in a callback after the next redraw. `LightSpeech.cs` reads the light and `ThingSpeech.cs` finds and ranks what is near, and `GroundSpeech.cs` follows the ground underfoot. The wording and rules are in `SurroundingsText.cs` and `SpaceText.cs`, which use none of the game's types so that they can be checked on their own.
+
+`TargetSpeech.cs` reads the ability picker and Look, and `MissileSpeech.cs` the separate picker for firing and throwing. Each picker is one long loop, so transpilers send its calls for the aiming line and for key presses through the mod. `AimSpeech.cs` works out who is in an ability's area, and `AimText.cs` holds the wording, again without the game's types.
 
 The key bindings in `Commands.xml` follow the convention of other screen reader mods, with the locator on Page Up, Page Down, Home, End and Delete, and F1 left to the game's help. Never bind Insert, which screen readers use.
 

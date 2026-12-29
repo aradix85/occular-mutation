@@ -138,7 +138,7 @@ These are Caves of Qud's default keys. You can change them under Options, Key Bi
 | Backquote | Rest until healed. |
 | Backspace | Move to a point of interest. |
 | Escape | Close a menu, or open the system menu with Save and Quit. |
-| F1 | Help. It includes an Occular Mutation topic that lists the mod's keys. |
+| F1 | Help. It includes an Occular Mutation topic that lists the mod's keys. While you aim or look, F1 turns the target lock on or off instead. |
 
 ## Occular Mutation keys
 
@@ -225,7 +225,11 @@ On the world map the locator lists known locations, nearest first: places from y
 
 Walk into a creature to attack it with your weapon. **F8** tells you where nearby creatures are and how hurt they are.
 
-When you throw something (T) or fire a missile weapon (F), you hear what you are using and its range. Each move of the aiming cursor reads where it is, the creature there with its wounds, attitude and difficulty, whether it is out of range, what is in the way, and how much cover protects the target. Space or Enter fires, and Escape cancels. Abilities that need a target are aimed the same way.
+When you throw something (T) or fire a missile weapon (F), you hear what you are using and its range. Each move of the aiming cursor reads where it is, the creature there with its wounds, attitude and difficulty, whether it is out of range, every creature in the way, and how much cover protects the target. Space or Enter fires, and Escape cancels.
+
+Abilities that need a target are aimed the same way. You first hear the ability's shape: a radius for a burst or circle, an angle and length for a cone, or a length for a line. Each move then tells you who you can see in the area, for example "In the area, 3: you, snapjaw scavenger, snapjaw hunter", or who is in the path of a line. Your allies are marked "ally". This is what the game marks on screen, so walls, luck and the ability itself can still spare someone. While you are confused, areas and paths are left out, because the game stops marking creatures too.
+
+The aiming cursor has a **lock**, and F1 turns it on or off while you aim or look. You hear its state when you start and each time it changes. While it is on, a direction key jumps to a creature you can see that way, or moves one square if there is none. While it is off, the cursor always moves one square, so you can aim at the ground or a wall. When you fire or throw with the lock on and the creature it would jump to is out of range, the cursor stays where it is and you hear why.
 
 Look (L) works the same way when you only want to look. Where the game has a description, you hear it with the creature's attitude, difficulty and wounds.
 

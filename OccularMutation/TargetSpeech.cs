@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection.Emit;
 using HarmonyLib;
@@ -22,6 +23,10 @@ namespace OccularMutation
             public GameObject TooltipObject;
             public string Tooltip;
             public string Instructions;
+            public PickTarget.PickStyle Style;
+            public int Size, Range;
+            // Null where there is no lock to speak of.
+            public bool? Locked;
         }
 
         private static volatile Session session;
@@ -29,13 +34,14 @@ namespace OccularMutation
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
         private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, string Label, bool Locked)
         {
-            string range = Range >= 9999 ? null : "Range " + Range;
-            session = new Session { Introduction = Join("Aim", Clean(Label), Style.ToString(),
-                Radius > 0 ? "Radius " + Radius : null, range, Locked ? "Locked" : "Unlocked") };
+            session = new Session { Introduction = Join("Aim", Clean(Label), AimText.Shape(Style.ToString(), Radius, Range)),
+                Style = Style, Size = Radius, Range = Range, Locked = Locked };
         }
 
         [HarmonyPrefix, HarmonyPatch(typeof(Look), nameof(Look.ShowLooker))]
-        private static void StartLook() => session = new Session { Introduction = "Look" };
+        private static void StartLook() =>
+            // On the world map the cursor moves one square at a time whatever the lock says.
+            session = new Session { Introduction = "Look", Locked = The.Player?.OnWorldMap() == true ? (bool?)null : Look.bLocked };
 
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowFieldPicker))]
         private static void StartField(string What) => session = new Session { Introduction = Join("Place field", Clean(What)) };
@@ -75,12 +81,31 @@ namespace OccularMutation
         {
             var line = AccessTools.Method(typeof(Zone), nameof(Zone.Line),
                 new[] { typeof(int), typeof(int), typeof(int), typeof(int), typeof(List<Point>) });
-            var observer = AccessTools.Method(typeof(TargetSpeech), nameof(DrawAimLine));
-            foreach (var instruction in instructions)
+            return AimSpeech.Redirect(AimSpeech.Redirect(instructions, line, AccessTools.Method(typeof(TargetSpeech), nameof(DrawAimLine))),
+                AimSpeech.ReadKey, AccessTools.Method(typeof(TargetSpeech), nameof(ReadAimKey)));
+        }
+
+        // The picker keeps its lock in a local variable, and its text always says "unlock" in the
+        // modern interface. So follow the same keys that the picker toggles the lock on.
+        private static Keys ReadAimKey(bool mapDirectionToArrows, bool pumpActions, bool wait)
+        {
+            var key = Keyboard.getvk(mapDirectionToArrows, pumpActions, wait);
+            var current = session;
+            if (current?.Locked != null && (key == Keys.F1 || (key == Keys.MouseEvent && Keyboard.CurrentMouseEvent.Event == "Command:CmdLockUnlock")))
             {
-                if (instruction.Calls(line)) instruction.operand = observer;
-                yield return instruction;
+                current.Locked = !current.Locked;
+                SayLock(current, "PickTarget");
             }
+            return key;
+        }
+
+        private static void SayLock(Session current, string view)
+        {
+            string text = AimText.Toggled(current.Locked == true);
+            GameManager.Instance.uiQueue.queueTask(() =>
+            {
+                if (session == current && GameManager.Instance.CurrentGameView == view) SpeechWish.Announce(text, true);
+            });
         }
 
         private static void DrawAimLine(int fromX, int fromY, int x, int y, List<Point> points)
@@ -88,9 +113,44 @@ namespace OccularMutation
             Zone.Line(fromX, fromY, x, y, points);
             var current = session;
             if (current == null || (x == current.X && y == current.Y)) return;
-            var player = The.PlayerCell;
-            if (player == null) return;
-            Say(current, x, y, null, ExplorationSpeech.VisibleTile(player.ParentZone.GetCell(x, y)), "PickTarget");
+            var zone = The.PlayerCell?.ParentZone;
+            if (zone == null) return;
+            string description;
+            try { description = Describe(current, zone, fromX, fromY, x, y, points); }
+            catch (Exception error)
+            {
+                UnityEngine.Debug.LogWarning("[OccularMutation] Aim description failed: " + error.Message);
+                description = ExplorationSpeech.VisibleTile(zone.GetCell(x, y));
+            }
+            Say(current, x, y, null, description, "PickTarget");
+        }
+
+        private static string Describe(Session current, Zone zone, int fromX, int fromY, int x, int y, List<Point> points)
+        {
+            var player = The.Player;
+            string aimed = MissileSpeech.Aimed(zone.GetCell(x, y), player);
+            int distance = Math.Max(Math.Abs(x - fromX), Math.Abs(y - fromY));
+            switch (current.Style)
+            {
+                case PickTarget.PickStyle.Line:
+                    // The picker leaves creatures beyond the line's length marked, but the ability stops short of them.
+                    // Whoever is under the cursor has just been read, and the first square holds whoever or whatever sets out.
+                    int end = current.Size < points.Count - 1 ? current.Size + 1 : points.Count - 1;
+                    return Join(aimed, distance > current.Size ? "Out of range" : null,
+                        AimText.Path("In the path", AimSpeech.Seen(AimSpeech.Along(zone, points, 1, end), player)));
+                case PickTarget.PickStyle.Cone:
+                    // A cone stops at its length, however far away the cursor is.
+                    var cone = AimSpeech.Area(zone, current.Style, current.Size, current.Range, fromX, fromY, x, y);
+                    return Join(aimed, cone.Contains(zone.GetCell(x, y)) ? null : "Out of range", AimText.Area(AimSpeech.Seen(cone, player)));
+                case PickTarget.PickStyle.Burst:
+                case PickTarget.PickStyle.Circle:
+                    // The picker sets no limit on circles.
+                    if (current.Style == PickTarget.PickStyle.Burst && distance > current.Range) return Join(aimed, "Out of range");
+                    return Join(aimed, current.Size <= 0 ? null : AimText.Area(AimSpeech.Seen(
+                        AimSpeech.Area(zone, current.Style, current.Size, current.Range, fromX, fromY, x, y), player)));
+                default:
+                    return Join(aimed, distance > current.Range ? "Out of range" : null);
+            }
         }
 
         // Look has finished visibility filtering and stacked-object selection when it
@@ -157,6 +217,11 @@ namespace OccularMutation
         {
             var current = session;
             if (current == null) return;
+            if (current.Locked != null && current.Locked != Look.bLocked)
+            {
+                current.Locked = Look.bLocked;
+                SayLock(current, "Looker");
+            }
             var pos = buffer.focusPosition;
             var obj = Look.lookingAt;
             if (current.X == pos.x && current.Y == pos.y && current.Object == obj) return;
@@ -175,10 +240,13 @@ namespace OccularMutation
             current.Y = y;
             current.Object = obj;
             string text = Join(current.Introduction, ExplorationSpeech.Offset(x - player.X, y - player.Y), description);
+            // The first reading ends with the lock, so that the target is heard before it.
+            bool? locked = current.Introduction == null ? null : current.Locked;
             current.Introduction = null;
             GameManager.Instance.uiQueue.queueTask(() =>
             {
-                if (session == current && GameManager.Instance.CurrentGameView == view) SpeechWish.Announce(text, true);
+                if (session == current && GameManager.Instance.CurrentGameView == view)
+                    SpeechWish.Announce(locked == null ? text : Join(text, AimSpeech.Lock(locked.Value)), true);
             });
         }
     }
