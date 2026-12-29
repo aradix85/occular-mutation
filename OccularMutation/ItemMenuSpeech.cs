@@ -146,7 +146,7 @@ namespace OccularMutation
             }
             else if (window is PickGameObjectScreen picker) panel = Label(picker.titleText);
             else if (window is CyberneticsTerminalScreen terminal && terminal.displayScroller.choices.Count > 0 &&
-                terminal.displayScroller.choices[0] is CyberneticsTerminalLineData intro) panel = Clean(intro.Text);
+                terminal.displayScroller.choices[0] is CyberneticsTerminalLineData intro) panel = Join(Clean(intro.Text), Label(terminal.footerTextSkin));
             string heading = status ? pendingTitle : null;
             if (lastWindow != window || panel != lastPanel) heading = Join(heading, panel);
             string totals = null, changedTotals = null;
