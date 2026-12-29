@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using HarmonyLib;
@@ -33,7 +34,7 @@ namespace OccularMutation
         }
 
         internal static string Unsaid(List<string> shown, List<string> said) =>
-            SpokenText.Join(shown.FindAll(text => word.IsMatch(text) && !said.Exists(line => HoldsWords(line, text))).ToArray());
+            SpokenText.Join(shown.Distinct().Where(text => word.IsMatch(text) && !said.Exists(line => HoldsWords(line, text))).ToArray());
 
         private static bool HoldsWords(string line, string text)
         {
