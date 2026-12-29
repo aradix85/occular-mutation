@@ -104,6 +104,8 @@ namespace OccularMutation
                 health = (band == 2 ? "Critical health, " : "Low health, ") + player.hitpoints + " of " + player.baseHitpoints;
             var effects = ExplorationSpeech.EffectNames(player);
             string changes = newPlayer ? null : EffectChanges(lastEffects, effects, messages);
+            string floated = FloatingSpeech.TakeUnsaid(new List<string>(messages) { changes ?? "" });
+            if (floated.Length > 0) changes = Join(floated, changes);
             string sighted = world ? null : Sightings(cell, player, newZone, messages);
             // Reaching the world map does not start a turn, so its first step can arrive as a zone change.
             string guidance = NearbyNavigation.OnTurn(cell, moved || newZone);
