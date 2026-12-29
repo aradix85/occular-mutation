@@ -35,6 +35,8 @@ namespace OccularMutation
             public Cell Goal, ObjectCell;
             public GameObject Object, Player;
             public int Radius;
+            // One of a field of plants or a pool of squares, where the nearest is as good as any.
+            public bool Plenty;
 
             public bool Navigable => Goal != null;
             public int Distance(Cell from) => Goal == null ? 0 : Math.Max(Math.Abs(Goal.X - from.X), Math.Abs(Goal.Y - from.Y));
@@ -373,9 +375,13 @@ namespace OccularMutation
                 {
                     if (obj == player || listed.Contains(obj) || obj.Render == null) continue;
                     var kind = Classify(obj);
+                    // Whatever else Space does something with, by Qud's own rule.
+                    bool useful = kind == null && SmartUse.CanPlayerSmartUse(obj);
+                    if (useful) kind = Kind.Point;
                     if (kind == null || !Seen(cell, obj, kind == Kind.Creature || kind == Kind.Item)) continue;
                     result.Add(new Destination { Name = Name(obj, player), Kind = kind.Value, Player = player, Object = obj,
-                        Goal = cell, ObjectCell = cell, Radius = kind == Kind.Item || (kind == Kind.Exit && !obj.HasPart("Door")) ? 0 : 1 });
+                        Goal = cell, ObjectCell = cell, Radius = kind == Kind.Item || (kind == Kind.Exit && !obj.HasPart("Door")) ? 0 : 1,
+                        Plenty = useful && (obj.IsOpenLiquidVolume() || ThingSpeech.IsPlant(obj.GetBlueprint())) });
                 }
             }
             result.Sort((a, b) =>
@@ -383,6 +389,8 @@ namespace OccularMutation
                 int order = a.Distance(from).CompareTo(b.Distance(from));
                 return order != 0 ? order : string.CompareOrdinal(a.Name, b.Name);
             });
+            var plenty = new HashSet<string>();
+            result.RemoveAll(item => item.Plenty && !plenty.Add(item.Name));
             if (tutorial != null) result.Insert(0, tutorial);
             return result;
         }
