@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+using OccularMutation;
+using Qud.UI;
+
+internal static class WordingChecks
+{
+    private static int failed;
+
+    private static void Same(string name, object expected, object actual)
+    {
+        bool passed = Equals(expected, actual);
+        Console.WriteLine((passed ? "ok      " : "FAILED  ") + name);
+        if (passed) return;
+        failed++;
+        Console.WriteLine("        expected: " + expected + "\n        actual:   " + actual);
+    }
+
+    private static int Main()
+    {
+        Text();
+        Status();
+        Messages();
+        Popups();
+        Aiming();
+        Places();
+        Console.WriteLine(failed == 0 ? "All checks passed." : failed + " failed.");
+        return failed == 0 ? 0 : 1;
+    }
+
+    private static void Text()
+    {
+        Same("sentences are joined once", "Door. Locked! North", SpokenText.Join("Door", null, " ", "Locked!", "North"));
+        Same("colours are not spoken", "bronze dagger", SpokenText.Clean("{{w|bronze}} dagger"));
+        Same("a weapon's figures are named", "dagger, PV 4, damage 1d4", SpokenText.ForOutput("dagger \u001a4 \u00031d4"));
+        Same("a strength cap is named", "axe, PV 4, up to 6", SpokenText.ForOutput("axe \u001a4/6"));
+        Same("armour's figures are named", "cloak, AV 1, DV -1", SpokenText.ForOutput("cloak \u00041 \t-1"));
+        Same("a list bullet is dropped, an accent stays", "Night vision\nù-shaped", SpokenText.ForOutput("\u00f9 Night vision\nù-shaped"));
+    }
+
+    private static void Status()
+    {
+        Same("hit points", "HP 21 of 21", ExplorationSpeech.Hud("HP: 21 / 21"));
+        Same("level", "Level 1. Experience 0 of 220", ExplorationSpeech.Hud("LVL: 1 Exp: 0 / 220"));
+        Same("load and water", "117 of 330 lb, 96 drams", ExplorationSpeech.Hud("117/330# 96$"));
+        Same("cold", "Temperature -5 degrees", ExplorationSpeech.Hud("T: -5ø"));
+        Same("well", 0, TurnSpeech.HealthBand(11, 20));
+        Same("half is low", 1, TurnSpeech.HealthBand(10, 20));
+        Same("a quarter is critical", 2, TurnSpeech.HealthBand(5, 20));
+        Same("dead says nothing", 0, TurnSpeech.HealthBand(0, 20));
+        Same("a blocked direction", "North, brinestalk wall", ExplorationSpeech.ScanLine("North", 0, "brinestalk wall"));
+        Same("an open direction", "East, 3 open, then zone edge", ExplorationSpeech.ScanLine("East", 3, "zone edge"));
+    }
+
+    private static void Messages()
+    {
+        List<string> none = new List<string>(), poison = new List<string> { "poisoned" };
+        Same("a new effect", "Now poisoned", TurnSpeech.EffectChanges(none, poison, none));
+        Same("an effect that ends", "No longer poisoned", TurnSpeech.EffectChanges(poison, none, none));
+        Same("an effect the log named", null, TurnSpeech.EffectChanges(none, poison, new List<string> { "You are poisoned!" }));
+        Same("nothing changed", null, TurnSpeech.EffectChanges(poison, poison, none));
+        Same("what was not heard comes after", "Chest, 1 of 2. You find a torch", SpeechWish.WithUnheard("Chest, 1 of 2", new List<string> { "You find a torch" }, false));
+        Same("or before", "You find a torch. Chest, 1 of 2", SpeechWish.WithUnheard("Chest, 1 of 2", new List<string> { "You find a torch" }, true));
+        Same("what is said already is not repeated", "You find a torch. Chest", SpeechWish.WithUnheard("You find a torch. Chest", new List<string> { "You find a torch" }, true));
+    }
+
+    private static void Popups()
+    {
+        var items = new List<QudMenuItem> { new QudMenuItem { text = "{{W|Look}}" }, new QudMenuItem { text = "Walk away." } };
+        var buttons = new List<QudMenuItem> { new QudMenuItem { text = "{{W|[Esc]}} Cancel" } };
+        Same("a row and its place", "Look, 1 of 2", PopupSpeech.DescribeChoice(0, 0, items, buttons, null));
+        Same("a row that ends its own sentence", "Walk away. 2 of 2", PopupSpeech.DescribeChoice(1, 0, items, buttons, null));
+        Same("a button", "[Esc] Cancel, button", PopupSpeech.DescribeChoice(2, 0, items, buttons, null));
+        Same("an empty field", "Edit field, blank.", PopupSpeech.DescribeChoice(0, 1, items, buttons, ""));
+        Same("nothing chosen", "", PopupSpeech.DescribeChoice(-1, 0, items, buttons, null));
+        Same("a typed letter", "c", PopupSpeech.Echo("ab", "abc"));
+        Same("a deleted space", "Deleted space", PopupSpeech.Echo("ab ", "ab"));
+        Same("the last letter deleted", "Blank", PopupSpeech.Echo("a", ""));
+        Same("a collapsed heading", "Quests. Collapsed", ItemMenuSpeech.Expander("[+] Quests"));
+    }
+
+    private static void Aiming()
+    {
+        Same("nothing in between", "Clear shot", MissileSpeech.CoverBand(0f));
+        Same("a little", "Light cover", MissileSpeech.CoverBand(0.2f));
+        Same("half", "Partial cover", MissileSpeech.CoverBand(0.5f));
+        Same("much", "Heavy cover", MissileSpeech.CoverBand(0.8f));
+        Same("a wall", "Blocked", MissileSpeech.CoverBand(1f));
+    }
+
+    private static void Places()
+    {
+        Same("three axes", "1 zone east, 2 zones north, 1 level down", WorldMapSpeech.ZoneOffset(1, -2, 1));
+        Same("here", "this zone", WorldMapSpeech.ZoneOffset(0, 0, 0));
+        Same("a biome is no landmark", false, WorldMapSpeech.IsLandmark("Salt Marsh"));
+        Same("a village is", true, WorldMapSpeech.IsLandmark("Joppa"));
+    }
+}
