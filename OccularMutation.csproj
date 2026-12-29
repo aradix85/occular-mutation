@@ -1,7 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
-    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <!-- Compiled against the game's own runtime as well: since 2.0.213 its assemblies use types that no .NET Framework has. -->
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+    <NoCompilerStandardLib>true</NoCompilerStandardLib>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <LangVersion>9</LangVersion>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <!-- Without this, DLLs anywhere under the folder, such as a copy of the game, take precedence over the references below. -->
     <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
@@ -10,7 +16,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="OccularMutation\**\*.cs" />
-    <Reference Include="Assembly-CSharp;0Harmony;UnityEngine.CoreModule;Unity.TextMeshPro;UnityEngine.UI;Unity.InputSystem">
+    <Reference Include="mscorlib;netstandard;System;System.Core;Assembly-CSharp;0Harmony;UnityEngine.CoreModule;Unity.TextMeshPro;UnityEngine.UI;Unity.InputSystem">
       <HintPath>$(QudManaged)\%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>
@@ -18,5 +24,15 @@
   <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="!Exists('$(QudManaged)\Assembly-CSharp.dll')"
            Text="Qud assemblies missing in $(QudManaged). Set -p:QudDir to the installed game directory." />
+  </Target>
+  <!-- The game tells a mod its version with a symbol, such as BUILD_2_0_211. -->
+  <Target Name="DefineGameVersion" BeforeTargets="CoreCompile" DependsOnTargets="CheckGameReferences">
+    <GetAssemblyIdentity AssemblyFiles="$(QudManaged)\Assembly-CSharp.dll">
+      <Output TaskParameter="Assemblies" ItemName="QudAssembly" />
+    </GetAssemblyIdentity>
+    <PropertyGroup>
+      <QudVersion>@(QudAssembly->'%(Version)')</QudVersion>
+      <DefineConstants>$(DefineConstants);BUILD_$([System.Version]::Parse('$(QudVersion)').ToString(3).Replace('.', '_'))</DefineConstants>
+    </PropertyGroup>
   </Target>
 </Project>
