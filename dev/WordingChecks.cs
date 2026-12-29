@@ -62,6 +62,11 @@ internal static class WordingChecks
         List<string> none = new List<string>(), poison = new List<string> { "poisoned" };
         Same("a new effect", "Now poisoned", TurnSpeech.EffectChanges(none, poison, none));
         Same("an effect that ends", "No longer poisoned", TurnSpeech.EffectChanges(poison, none, none));
+        Same("words that only float over the map", "long sword broken",
+            FloatingSpeech.Unsaid(new List<string> { "long sword broken" }, new List<string> { "You unequip your long sword." }));
+        Same("floating words that the log has too", "",
+            FloatingSpeech.Unsaid(new List<string> { "critical hit" }, new List<string> { "You critically hit (x3) for 5 damage!" }));
+        Same("a figure that floats up", "", FloatingSpeech.Unsaid(new List<string> { "-3" }, none));
         Same("an effect the log named", null, TurnSpeech.EffectChanges(none, poison, new List<string> { "You are poisoned!" }));
         Same("nothing changed", null, TurnSpeech.EffectChanges(poison, poison, none));
         Same("what was not heard comes after", "Chest, 1 of 2. You find a torch", SpeechWish.WithUnheard("Chest, 1 of 2", new List<string> { "You find a torch" }, false));
