@@ -3,6 +3,8 @@
     <TargetFramework>net48</TargetFramework>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Without this, DLLs anywhere under the folder, such as a copy of the game, take precedence over the references below. -->
+    <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
     <QudDir Condition="'$(QudDir)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\Caves of Qud</QudDir>
     <QudManaged>$(QudDir)\CoQ_Data\Managed</QudManaged>
   </PropertyGroup>
