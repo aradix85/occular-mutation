@@ -35,6 +35,7 @@ internal static class WordingChecks
         Same("a weapon's figures are named", "dagger, PV 4, damage 1d4", SpokenText.ForOutput("dagger \u001a4 \u00031d4"));
         Same("a strength cap is named", "axe, PV 4, up to 6", SpokenText.ForOutput("axe \u001a4/6"));
         Same("armour's figures are named", "cloak, AV 1, DV -1", SpokenText.ForOutput("cloak \u00041 \t-1"));
+        Same("the list bullet since 2.0.213 is dropped as well", "Night vision", SpokenText.ForOutput("\u2219 Night vision"));
         Same("a list bullet is dropped, an accent stays", "Night vision\nù-shaped", SpokenText.ForOutput("\u00f9 Night vision\nù-shaped"));
     }
 
@@ -43,6 +44,7 @@ internal static class WordingChecks
         Same("hit points", "HP 21 of 21", ExplorationSpeech.Hud("HP: 21 / 21"));
         Same("level", "Level 1. Experience 0 of 220", ExplorationSpeech.Hud("LVL: 1 Exp: 0 / 220"));
         Same("load and water", "117 of 330 lb, 96 drams", ExplorationSpeech.Hud("117/330# 96$"));
+        Same("warmth, with the sign since 2.0.213", "Temperature 25 degrees", ExplorationSpeech.Hud("T: 25\u00b0"));
         Same("cold", "Temperature -5 degrees", ExplorationSpeech.Hud("T: -5ø"));
         Same("well", 0, TurnSpeech.HealthBand(11, 20));
         Same("half is low", 1, TurnSpeech.HealthBand(10, 20));
