@@ -44,6 +44,9 @@ namespace OccularMutation
                 queued.RemoveAll(line => now - line.Key > unheardFor);
                 if (interrupt) phrase = WithUnheard(phrase, queued.ConvertAll(line => line.Value), unheardFirst);
                 session.Speak(phrase, interrupt);
+                // An urgent line must be heard out, so nothing about the surroundings may cut it off.
+                if (interrupt) otherSince = DateTime.MinValue;
+                else if (otherSince == null) otherSince = now;
                 if (!interrupt && carry) queued.Add(new KeyValuePair<DateTime, string>(now, phrase));
                 lastPhrase = phrase;
                 return true;
@@ -57,6 +60,24 @@ namespace OccularMutation
                 return false;
             }
         }
+
+        // When something else was first said after the last line about the surroundings, or null if nothing was.
+        private static DateTime? otherSince = DateTime.MinValue;
+
+        // Each step can describe the surroundings anew. The new line cuts off the last one, which is about a square the
+        // player has left, but waits its turn behind anything else that may still be being read.
+        // A line about danger or the shape of the place is heard out, unless another of them replaces it.
+        internal static void AnnounceSurroundings(string phrase, bool important)
+        {
+            var now = DateTime.UtcNow;
+            bool cut = (otherSince == null || now - otherSince.Value <= unheardFor) && (important || now >= importantUntil);
+            if (!Announce(phrase, cut, carry: false, unheardFirst: true)) return;
+            otherSince = null;
+            if (important) importantUntil = now + TimeSpan.FromSeconds(Math.Min(3, phrase.Length / 20.0));
+        }
+
+        // When the last important line has most likely been read, at about 20 letters a second.
+        private static DateTime importantUntil;
 
         // One action often logs a message or shows a tutorial prompt and then moves focus a few
         // milliseconds later. The focus line interrupts, so it carries what nobody had time to hear.

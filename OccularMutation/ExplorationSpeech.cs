@@ -31,8 +31,14 @@ namespace OccularMutation
                 SpeechWish.Announce(enabled ? "Movement sounds on" : "Movement sounds off", true);
                 return;
             }
+            if (Down("OccularMutationDetail"))
+            {
+                SpeechWish.Announce("Surroundings: " + SurroundingsSpeech.NextDetail(), true);
+                return;
+            }
             string command = Down("OccularMutationStatus") ? "status" : Down("OccularMutationSurroundings") ? "adjacent"
-                : Down("OccularMutationScan") ? "scan" : Down("OccularMutationCreatures") ? "creatures" : null;
+                : Down("OccularMutationScan") ? "scan" : Down("OccularMutationCreatures") ? "creatures"
+                : Down("OccularMutationDescribe") ? "describe" : Down("OccularMutationLight") ? "light" : null;
             if (command == null) return;
             string vitals = null, details = null;
             if (command == "status")
@@ -47,7 +53,9 @@ namespace OccularMutation
                 var cell = The.PlayerCell;
                 if (cell?.ParentZone == null || manager.CurrentGameView != Options.StageViewID) return;
                 string text = command == "status" ? Join(Location(cell), vitals, Effects(The.Player), details)
-                    : command == "adjacent" ? Adjacent(cell) : command == "scan" ? Scan(cell) : Creatures(cell);
+                    : command == "adjacent" ? Adjacent(cell) : command == "scan" ? Scan(cell)
+                    : command == "describe" ? SurroundingsSpeech.Describe(cell, The.Player) : command == "light" ? LightSpeech.Describe(cell, The.Player)
+                    : Creatures(cell);
                 manager.uiQueue.queueTask(() =>
                 {
                     if (manager.CurrentGameView == Options.StageViewID) SpeechWish.Announce(text, true);
@@ -58,10 +66,10 @@ namespace OccularMutation
         // These only read, so Qud's tutorial filter does not apply to them.
         private static bool Down(string command) => ControlManager.isCommandDown(command, skipTutorialCheck: true);
 
-        internal static string Location(Cell cell)
+        internal static string Location(Cell cell, bool named = true)
         {
             var zone = cell.ParentZone;
-            return Join(Clean(zone.DisplayName), "Column " + (cell.X + 1) + ", row " + (cell.Y + 1),
+            return Join(named ? Clean(zone.DisplayName) : null, "Column " + (cell.X + 1) + ", row " + (cell.Y + 1),
                 zone.IsWorldMap() ? WorldMapSpeech.Describe(cell) : null);
         }
 
@@ -97,13 +105,7 @@ namespace OccularMutation
             return names.Count == 0 ? "No active effects" : "Effects: " + string.Join(", ", names);
         }
 
-        internal static string Offset(int x, int y)
-        {
-            if (x == 0 && y == 0) return "here";
-            string horizontal = x == 0 ? "" : Math.Abs(x) + (x < 0 ? " west" : " east");
-            string vertical = y == 0 ? "" : Math.Abs(y) + (y < 0 ? " north" : " south");
-            return horizontal.Length == 0 ? vertical : vertical.Length == 0 ? horizontal : horizontal + ", " + vertical;
-        }
+        internal static string Offset(int x, int y) => SurroundingsText.Offset(x, y);
 
         internal static string VisibleTile(Cell cell) => TileName(cell, true);
 
@@ -111,9 +113,17 @@ namespace OccularMutation
         internal static string TileName(Cell cell, bool requireSight)
         {
             if (cell == null) return "zone edge";
-            if (requireSight && (!cell.IsVisible() || !cell.IsLit())) return "out of sight";
+            if (requireSight && (!cell.IsVisible() || !cell.IsLit())) return Unseen(cell);
             var shown = cell.GetHighestRenderLayerObject(obj => (!requireSight || obj.IsVisible()) && obj.HasPart("Description") && !obj.IsPlayer());
             return shown == null ? "clear" : Clean(shown.DisplayName);
+        }
+
+        // Why a square can't be seen: nothing lights it, or something is in the way.
+        private static string Unseen(Cell cell)
+        {
+            var from = The.PlayerCell;
+            return from != null && from.ParentZone == cell.ParentZone && !cell.IsLit() &&
+                cell.ParentZone.CalculateLOS(from, cell.X, cell.Y) ? "dark" : "out of sight";
         }
 
         private static string Adjacent(Cell cell)
@@ -140,7 +150,7 @@ namespace OccularMutation
                     if (next == null) break;
                     if (!next.IsVisible() || !next.IsLit())
                     {
-                        end = next.IsExplored() && next.IsSolidFor(player) ? Solid(next, player, false) : "out of sight";
+                        end = next.IsExplored() && next.IsSolidFor(player) ? Solid(next, player, false) : Unseen(next);
                         break;
                     }
                     var creature = next.GetCombatTarget(player, IgnoreFlight: true, AllowInanimate: false);

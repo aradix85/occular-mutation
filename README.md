@@ -154,10 +154,13 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | F3 | List the current category as a menu. Choose an entry, then Look, Guide my steps or Autowalk. |
 | F4 | Repeat: reads the tutorial instruction, the open popup, the selected menu row with its details, or else the last thing said. |
 | F6 | Your location and status: the zone, your column and row, health, effects, food and water, level and experience, carried weight, money, temperature and time of day. |
+| Shift+F6 | Light and time: the part of the day, how far you can see and by what light, when dawn or dusk will change it, and whether your torch is lit. |
 | F7 | The eight squares around you, clockwise from north. |
-| Shift+F7 | How far you can go in each of the eight directions, and what stops you: a wall, a creature, the zone edge or unseen ground. |
+| Shift+F7 | How far you can go in each of the eight directions, and what stops you: a wall, a creature, the zone edge, darkness or ground out of sight. |
+| Ctrl+F7 | This place: its shape and exits, the ground, everything of note around you, and the light. |
 | F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are and how they feel about you. |
 | F10 | Turn footstep and wall sounds on or off. |
+| Shift+F10 | Change how much of your surroundings is described as you walk: off, brief, standard or full. |
 
 Occular Mutation never uses the Insert key, so your screen reader keeps it.
 
@@ -176,7 +179,7 @@ When you've chosen a target:
 
 The **map notes** category lists places from your journal within three zones, with their distance in zones. Reach them through the world map.
 
-To understand the space around you, **F7** reads the eight squares next to you, and **Shift+F7** reads how far each direction stays open. **F6** gives your column and row. Columns and rows count from 1 in the northwest corner, so column 1 is the west edge and row 1 the north edge.
+To understand the space around you, **F7** reads the eight squares next to you, and **Shift+F7** reads how far each direction stays open. A square called "dark" has nothing lighting it; "out of sight" means something is in the way. **Ctrl+F7** puts it into words, such as "Small room, 3 by 3. One exit, door east. Chest, 1 north. Well lit." **F6** gives your column and row. Columns and rows count from 1 in the northwest corner, so column 1 is the west edge and row 1 the north edge.
 
 The game's own **numpad 0** autoexplore is very useful too: it walks around the zone and stops when it finds something.
 
@@ -184,10 +187,21 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 
 - **Footsteps.** Each step plays a footstep, or a splash when you walk through liquid. Walking into a wall or other solid object plays a dull knock, and the game usually says what stopped you. F10 turns these sounds off.
 - **What you walk past.** The game itself says what you pass, such as "You pass by a torch". If you turn on the game's terse messages option, which leaves that line out, Occular Mutation says "Here: torch" instead.
-- **Creatures coming into view.** Hostile creatures are announced with where they are, for example "In view: snapjaw scavenger, hostile, 4 east, 1 north". Settings can include every creature, or turn this off.
+- **Creatures coming into view.** Hostile creatures are announced with where they are, for example "In view: snapjaw scavenger, hostile, 4 east, 1 north". When a hostile creature slips out of view you hear where it was: "Lost sight of snapjaw scavenger, last 6 east". Settings can include every creature, or turn this off.
 - **Messages.** Everything the game writes in its message log is read as it appears.
 - **Your health.** You hear a warning when your health drops to half and again at a quarter. New and ended status effects, such as being on fire or stuck, are announced too.
 - **New zones.** Entering a zone announces where you are.
+- **Things around you.** As you walk you hear what comes near, with where it is: "Door, 5 west, 2 north. Sign, 4 east. Chest, 6 north." Danger comes first, such as "Danger, acid, 2 east", and again when it is one step away. Each thing is named once, until you have been away from it for a while. Shift+F10 chooses how much you hear:
+  - **Brief** names one thing per step: danger, doors and stairs.
+  - **Standard** names up to three, and adds landmarks such as signs, shrines and campfires, containers, items and furniture.
+  - **Full** names up to five from further away, and adds large groups of plants, such as "Watervine, 14 together, 4 to 11 west".
+  - **Off** names nothing.
+
+  While you walk automatically you only hear of danger, and when the walk ends you hear where it brought you: the shape of the place, the ground and what is near. While you are being guided you hear the brief level.
+- **The shape of the space.** You hear when you enter a corridor and which way it runs, side passages, dead ends, doorways and rooms: "Corridor, east to west", "Opening, north", "Dead end. The way back is west", "Small room, 3 by 3. One exit, door east". Elsewhere, such as in most caves, you hear which ways you can go whenever they change: "Passage, north and southeast", "Junction, north, south and west", "Open north to southeast, way west", "Open, wall west". Irregular rooms are called chambers underground and enclosed spaces outdoors. A room you haven't seen all of is "at least" so big. The brief level only has doorways and dead ends.
+- **The ground.** When the ground changes you hear what you are walking on and which way a path runs, such as "Dirt path, north to south", "Path crosses here: north, south, east, west", "Off the path" or "Salty water". The brief level leaves this out.
+- **Time of day.** Outdoors and on the world map you hear each new part of the day in Qud's words and in plain ones, such as "Hindsun, mid-afternoon". Around dawn and dusk you also hear what the light will do: "Jeweled Dusk, early evening. Light starts to fail in about 10 turns. Full dark in about 90 turns." Underground, new parts of the day are only announced at the full level of description.
+- **Light.** When the light changes you hear how far you can see before darkness, and what lights the way: "Dark beyond 4 squares, lit by your torch", "Dim. You see about 38 squares" or "Full daylight". Going underground, total darkness and blindness are announced too. In the dark you also hear of lights further off, such as "Light in the dark, 9 east, 2 north, torch sconce".
 
 Press F4 at any time to hear the last thing again.
 
@@ -249,6 +263,9 @@ Under Options, Accessibility:
 
 - **Footstep and wall sounds**, on or off. F10 does the same.
 - **Announce creatures coming into view**: hostile ones, all, or none.
+- **Describe surroundings while walking**: off, brief, standard or full. Shift+F10 does the same.
+- **Announce changes in light**, on or off.
+- **Announce the time of day**, on or off.
 
 Other options in the game that help:
 
