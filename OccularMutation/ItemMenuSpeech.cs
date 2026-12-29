@@ -301,7 +301,7 @@ namespace OccularMutation
         {
             var item = data.go;
             if (item == null) return Join(Clean(data.category), data.collapsed ? "Collapsed" : "Expanded");
-            return Join(item.DisplayNameOnlyStripped, PickGameObjectScreen.NotePlayerOwned && item.OwnedByPlayer ? "Owned by you" : null,
+            return Join(Clean(item.DisplayName), PickGameObjectScreen.NotePlayerOwned && item.OwnedByPlayer ? "Owned by you" : null,
                 PickGameObjectScreen.ShowContext ? Clean(item.GetListDisplayContext(XRL.The.Player)) : null, item.GetWeight() + " lb");
         }
 
