@@ -45,7 +45,7 @@ namespace OccularMutation
             statusWindow = __instance;
             pendingTitle = Clean(___activeScreen?.GetTabString());
             if (___activeScreen is CharacterStatusScreen sheet)
-                pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), Label(sheet.levelText).Replace(" ¯ ", ". ").Replace("#", " lb"));
+                pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), Label(sheet.levelText).Replace(" ¯ ", ". ").Replace(" » ", ". ").Replace("#", " lb"));
             lastPoints = CharacterSheetSpeech.Points(___activeScreen);
             lastMode = CharacterSheetSpeech.Mode(___activeScreen);
             // Qud keeps the cybernetics view when the sheet closes, but may open on the carried items, so Read names it on a body part.
@@ -418,7 +418,7 @@ namespace OccularMutation
                 string line = raw.Trim().Trim('|').Trim();
                 if (line.Length == 0) continue;
                 if (line == "-or-") items.Add("or");
-                else if (line.StartsWith("û ")) items.Add(line.Substring(2).Trim() + ", carried");
+                else if (line.StartsWith("û ") || line.StartsWith("✓ ")) items.Add(line.Substring(2).Trim() + ", carried");
                 else if (line.StartsWith("X ")) items.Add(line.Substring(2).Trim() + ", missing");
                 else items.Add(line);
             }
