@@ -8,9 +8,10 @@ namespace OccularMutation
 {
     internal static class SpokenText
     {
-        // EmbarkModules.xml and genotype descriptions use tile 249 as a list bullet.
-        // Match it only in its list-marker position so names and prose keep their accents.
-        private static readonly Regex listBullet = new Regex(@"(?m)^([ \t]*)\u00f9[ \t]+");
+        // EmbarkModules.xml and genotype descriptions use tile 249 as a list bullet, and since 2.0.213 the Unicode one.
+        // Match them only in their list-marker position so names and prose keep their accents.
+        private static readonly char[] bullets = { '\u00f9', '\u2219' };
+        private static readonly Regex listBullet = new Regex(@"(?m)^([ \t]*)[\u00f9\u2219][ \t]+");
         // Qud marks key names it inserts into text; a symbol there is a key, not punctuation.
         private static readonly Regex hotkey = new Regex(@"\{\{hotkey\|([^{}]+)\}\}");
         // Item names carry their stats as font glyphs: 0x04 armor (AV), a tab for dodge (DV), 0x1A penetration (PV)
@@ -31,7 +32,7 @@ namespace OccularMutation
         internal static string ForOutput(string text)
         {
             if (text == null) return null;
-            if (text.IndexOf('\u00f9') >= 0) text = listBullet.Replace(text, "$1");
+            if (text.IndexOfAny(bullets) >= 0) text = listBullet.Replace(text, "$1");
             if (text.IndexOfAny(statGlyphs) >= 0) text = Stats(text);
             if (text.IndexOfAny(keyboardIcons) < 0) return text;
             return text.Replace("\ue816", "Ctrl").Replace("\ue818", "Alt").Replace("\ue802", "Shift")

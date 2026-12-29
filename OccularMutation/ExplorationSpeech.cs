@@ -73,14 +73,14 @@ namespace OccularMutation
                 zone.IsWorldMap() ? WorldMapSpeech.Describe(cell) : null);
         }
 
-        // Status bar text uses # for pounds, $ for drams and ø for degrees.
+        // Status bar text uses # for pounds, $ for drams and ø or ° for degrees.
         internal static string Hud(string text)
         {
             text = Clean(text);
             if (text.Length == 0) return text;
             text = Regex.Replace(text, @"^LVL:\s*(\d+)\s*Exp:\s*(\d+)\s*/\s*(\d+)$", "Level $1. Experience $2 of $3");
             text = Regex.Replace(text, @"^HP:\s*(\d+)\s*/\s*(\d+)$", "HP $1 of $2");
-            text = Regex.Replace(text, @"^T:\s*(-?\d+)\s*ø$", "Temperature $1 degrees");
+            text = Regex.Replace(text, @"^T:\s*(-?\d+)\s*[ø°]$", "Temperature $1 degrees");
             text = Regex.Replace(text, @"(\d+)\s*/\s*(\d+)#", "$1 of $2 lb,");
             text = Regex.Replace(text, @"(-?\d+)\$", "$1 drams");
             return text.Trim().TrimEnd(',');

@@ -13,7 +13,11 @@ namespace OccularMutation
         [ModSensitiveCacheInit]
         public static void Register()
         {
+#if BUILD_2_0_211
             XRLCore.RegisterNewMessageLogEntryCallback(OnMessage);
+#else
+            XRLCore.RegisterNewMessageLogEntryCallback(entry => OnMessage(entry.Text));
+#endif
         }
 
         private static void OnMessage(string message)

@@ -71,7 +71,7 @@ namespace OccularMutation
                 return Join(Label(sheet.primaryAttributesDetails), Label(sheet.secondaryAttributesDetails), Label(sheet.resistanceAttributesDetails));
             }
             if (row is CharacterMutationLine mutation && tab is CharacterStatusScreen powers &&
-                mutation.GetNavigationContext() is CharacterMutationLine.Context power && power.data?.mutation != null)
+                mutation.GetNavigationContext() is CharacterMutationLine.Context power && power.data != null)
             {
                 powers.HandleHighlightMutation(power.data);
                 // Shown as "[Physical Mutation]" and "RANK 3/10".
