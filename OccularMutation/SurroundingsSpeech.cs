@@ -72,7 +72,7 @@ namespace OccularMutation
             due = true;
         }
 
-        private static Detail Level => SurroundingsText.ParseDetail(Options.GetOption(DetailOption, "Standard"));
+        private static Detail Level => SurroundingsText.ParseDetail(Options.GetOption(DetailOption, "Brief"));
 
         internal static Detail NextDetail()
         {

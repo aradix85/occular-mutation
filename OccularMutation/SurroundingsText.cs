@@ -116,7 +116,7 @@ namespace OccularMutation
 
         private static string In(int turns) => turns < 5 ? "in a few turns" : "in about " + Math.Max(10, (turns + 5) / 10 * 10) + " turns";
 
-        internal static Detail ParseDetail(string option) => Enum.TryParse(option, true, out Detail detail) ? detail : Detail.Standard;
+        internal static Detail ParseDetail(string option) => Enum.TryParse(option, true, out Detail detail) ? detail : Detail.Brief;
 
         internal static Detail NextDetail(Detail detail) => detail == Detail.Full ? Detail.Off : detail + 1;
 

@@ -192,14 +192,14 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 - **Your health.** You hear a warning when your health drops to half and again at a quarter. New and ended status effects, such as being on fire or stuck, are announced too.
 - **New zones.** Entering a zone announces where you are.
 - **Things around you.** As you walk you hear what comes near, with where it is: "Door, 5 west, 2 north. Sign, 4 east. Chest, 6 north." Danger comes first, such as "Danger, acid, 2 east", and again when it is one step away. Each thing is named once, until you have been away from it for a while. Shift+F10 chooses how much you hear:
-  - **Brief** names one thing per step: danger, doors and stairs.
+  - **Brief**, the default, names one thing per step: danger, doors and stairs.
   - **Standard** names up to three, and adds landmarks such as signs, shrines and campfires, containers, items and furniture.
   - **Full** names up to five from further away, and adds large groups of plants, such as "Watervine, 14 together, 4 to 11 west".
   - **Off** names nothing.
 
   While you walk automatically you only hear of danger, and when the walk ends you hear where it brought you: the shape of the place, the ground and what is near. While you are being guided you hear the brief level.
-- **The shape of the space.** You hear when you enter a corridor and which way it runs, side passages, dead ends, doorways and rooms: "Corridor, east to west", "Opening, north", "Dead end. The way back is west", "Small room, 3 by 3. One exit, door east". Elsewhere, such as in most caves, you hear which ways you can go whenever they change: "Passage, north and southeast", "Junction, north, south and west", "Open north to southeast, way west", "Open, wall west". Irregular rooms are called chambers underground and enclosed spaces outdoors. A room you haven't seen all of is "at least" so big. The brief level only has doorways and dead ends.
-- **The ground.** When the ground changes you hear what you are walking on and which way a path runs, such as "Dirt path, north to south", "Path crosses here: north, south, east, west", "Off the path" or "Salty water". The brief level leaves this out.
+- **The shape of the space.** At the brief level you hear of doorways and dead ends, such as "Dead end. The way back is west". Standard and full also tell you when you enter a corridor and which way it runs, side passages and rooms: "Corridor, east to west", "Opening, north", "Small room, 3 by 3. One exit, door east". Elsewhere, such as in most caves, they tell you which ways you can go whenever they change: "Passage, north and southeast", "Junction, north, south and west", "Open north to southeast, way west", "Open, wall west". Irregular rooms are called chambers underground and enclosed spaces outdoors. A room you haven't seen all of is "at least" so big.
+- **The ground.** At the standard and full levels, when the ground changes you hear what you are walking on and which way a path runs, such as "Dirt path, north to south", "Path crosses here: north, south, east, west", "Off the path" or "Salty water".
 - **Time of day.** Outdoors and on the world map you hear each new part of the day in Qud's words and in plain ones, such as "Hindsun, mid-afternoon". Around dawn and dusk you also hear what the light will do: "Jeweled Dusk, early evening. Light starts to fail in about 10 turns. Full dark in about 90 turns." Underground, new parts of the day are only announced at the full level of description.
 - **Light.** When the light changes you hear how far you can see before darkness, and what lights the way: "Dark beyond 4 squares, lit by your torch", "Dim. You see about 38 squares" or "Full daylight". Going underground, total darkness and blindness are announced too. In the dark you also hear of lights further off, such as "Light in the dark, 9 east, 2 north, torch sconce".
 
@@ -244,7 +244,7 @@ Moving through any list reads the selected item and its position. Popups read th
 - **Inventory and containers** announce each category as you move into it.
 - **Item stats** that the game shows as symbols are read by name: armour as "AV 2, DV 0", weapons as "PV 6, damage 1d2+1", with the strength limit where the game shows one.
 - **Bits** are named, such as "bits: 1 scrap metal, 1 scrap electronics", after items you can disassemble once you have the Disassemble skill, and in messages about the bits you receive.
-- **Alt** on an item reads its description and, if you can wear or wield it, the equipped item it would replace.
+- **Alt** on an item reads its description and the equipped item it would replace.
 - **Equipment** tells you the weight you carry, your limit and your drams of water when it opens, and reads each body part and what is in it. F4 repeats the selected slot or item, then these totals.
 - **The character sheet** tabs read your attributes, skills, abilities, journal, quests, reputation with each faction and the message history. Attributes and Skills tell you how many points you have to spend when you open them and after you spend some. Each skill and power says whether you have learned it, what it costs, whether you can afford it, and which of its requirements you meet. In Attributes, Skills, Abilities and Tinkering, F4 adds the selected entry's details.
 - **Sections and filters** are named when they change: the section of the journal, building or modifying in Tinkering, equipment or cybernetics, and the categories a list is filtered to. Press Ctrl+Tab in the Tinkering list to switch between building and modifying, or on Equipment to switch between equipment and cybernetics.
@@ -263,7 +263,7 @@ Under Options, Accessibility:
 
 - **Footstep and wall sounds**, on or off. F10 does the same.
 - **Announce creatures coming into view**: hostile ones, all, or none.
-- **Describe surroundings while walking**: off, brief, standard or full. Shift+F10 does the same.
+- **Describe surroundings while walking**: off, brief, standard or full. Brief is the default. Shift+F10 does the same.
 - **Announce changes in light**, on or off.
 - **Announce the time of day**, on or off.
 

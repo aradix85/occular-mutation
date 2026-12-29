@@ -236,13 +236,7 @@ namespace OccularMutation
             return Join(lastPanel, view, lastText, detail, points);
         }
 
-        // Holding Alt on an item opens its description, beside the equipped item it would replace.
-        [HarmonyPrefix, HarmonyPatch(typeof(BaseLineWithTooltip), nameof(BaseLineWithTooltip.StartTooltip))]
-        private static void TooltipOpening(XRL.World.GameObject go, ref XRL.World.GameObject compareGo)
-        {
-            if (compareGo != null && go != null && !CharacterSheetSpeech.Comparable(go)) compareGo = null;
-        }
-
+        // Holding Alt on an item opens its description, beside the item Qud compares it with. Both are read as Qud shows them.
         [HarmonyPostfix, HarmonyPatch(typeof(BaseLineWithTooltip), nameof(BaseLineWithTooltip.StartTooltip))]
         private static void TooltipOpened(BaseLineWithTooltip __instance, XRL.World.GameObject go, XRL.World.GameObject compareGo, bool mousePosition)
         {

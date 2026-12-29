@@ -327,7 +327,7 @@ internal static class SurroundingsChecks
         Same("and again one step away", "Danger, acid, 1 east.", Step(acid, Detail.Brief, memory, 2));
         Same("but only once", null, Step(acid, Detail.Brief, memory, 3));
 
-        Same("an unknown setting is Standard", Detail.Standard, SurroundingsText.ParseDetail("?"));
+        Same("an unknown setting is Brief", Detail.Brief, SurroundingsText.ParseDetail("?"));
         Same("the levels go round", Detail.Off, SurroundingsText.NextDetail(Detail.Full));
     }
 }
