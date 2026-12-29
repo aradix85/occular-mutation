@@ -149,6 +149,7 @@ namespace OccularMutation
                 terminal.displayScroller.choices[0] is CyberneticsTerminalLineData intro) panel = Join(Clean(intro.Text), Label(terminal.footerTextSkin));
             string heading = status ? pendingTitle : null;
             if (lastWindow != window || panel != lastPanel) heading = Join(heading, panel);
+            if (RebindSpeech.Outcome != null) heading = Join(RebindSpeech.Outcome, heading);
             string totals = null, changedTotals = null;
             if (window is TradeScreen trade)
             {
@@ -183,6 +184,7 @@ namespace OccularMutation
                 string phrase = Join(heading, changedView, text, changedTotals, changedPoints, description);
                 if (phrase.Length > 0 && !SpeechWish.Announce(phrase, true)) return;
                 if (status) pendingTitle = null;
+                RebindSpeech.Outcome = null;
             }
             descriptionFocus = null;
             pendingDescription = null;
