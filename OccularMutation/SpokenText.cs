@@ -27,12 +27,15 @@ namespace OccularMutation
         private static readonly Regex looseBits = new Regex(@"(?<=\s)" + bitRun + @"(?= bits?\b)");
         private static readonly char[] statGlyphs = { '\u0004', '\u2666', '\u25cb', '\u001a', '\u0003' };
         private static readonly char[] keyboardIcons = { '\ue816', '\ue818', '\ue802', '\ue809', '\ue814' };
+        // Lists to choose from draw a tick: nothing, a black square or a check mark between brackets.
+        private static readonly Regex tick = new Regex(@"\[([ \u25a0\u00fe\u221a\u00fb\u2713])\][ \t]*");
 
         internal static string ForOutput(string text)
         {
             if (text == null) return null;
             if (text.IndexOf('\u00f9') >= 0) text = listBullet.Replace(text, "$1");
             if (text.IndexOfAny(statGlyphs) >= 0) text = Stats(text);
+            if (text.IndexOf('[') >= 0) text = tick.Replace(text, match => match.Groups[1].Value == " " ? "Unchecked, " : "Checked, ");
             if (text.IndexOfAny(keyboardIcons) < 0) return text;
             return text.Replace("\ue816", "Ctrl").Replace("\ue818", "Alt").Replace("\ue802", "Shift")
                 .Replace("\ue809", "left mouse button").Replace("\ue814", "right mouse button");
