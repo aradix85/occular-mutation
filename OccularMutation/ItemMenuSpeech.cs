@@ -27,6 +27,15 @@ namespace OccularMutation
         private static string lastView;
         private static string lastPanel;
         private static string lastTotals;
+        private static string lastPoints;
+        private static string lastMode;
+        private static bool lastCybernetics;
+        private static string lastFilter;
+        private static BaseLineWithTooltip describedLine;
+        private static int describedFrame;
+        private static NavigationContext descriptionFocus;
+        private static string pendingDescription;
+        private static string pendingName;
         private static readonly List<UITextSkin> labels = new List<UITextSkin>();
         private static readonly List<string> parts = new List<string>();
 
@@ -36,8 +45,14 @@ namespace OccularMutation
             statusWindow = __instance;
             pendingTitle = Clean(___activeScreen?.GetTabString());
             if (___activeScreen is CharacterStatusScreen sheet)
-                pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), Label(sheet.levelText).Replace(" ¯ ", ". ").Replace("#", " lb"),
-                    VisibleLabel(sheet.attributePointsText), VisibleLabel(sheet.mutationPointsText));
+                pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), Label(sheet.levelText).Replace(" ¯ ", ". ").Replace("#", " lb"));
+            lastPoints = CharacterSheetSpeech.Points(___activeScreen);
+            lastMode = CharacterSheetSpeech.Mode(___activeScreen);
+            // Qud keeps the cybernetics view when the sheet closes, but may open on the carried items, so Read names it on a body part.
+            lastCybernetics = ___activeScreen is InventoryAndEquipmentStatusScreen gear && gear.showCybernetics;
+            if (___activeScreen is InventoryAndEquipmentStatusScreen) lastMode = "Equipment";
+            lastFilter = CharacterSheetSpeech.Filter(__instance, ___activeScreen);
+            pendingTitle = Join(pendingTitle, lastMode == "Equipment" ? null : lastMode, lastPoints, CharacterSheetSpeech.Load(___activeScreen));
             nextRead = 0;
         }
 
@@ -70,6 +85,7 @@ namespace OccularMutation
                 lastFocus = null;
                 pendingFocus = null;
                 lastPanel = null;
+                pendingDescription = null;
                 return;
             }
             // Unity can move focus before a pooled row and its detail pane have rebound.
@@ -84,15 +100,13 @@ namespace OccularMutation
                 ? Join("Search", string.IsNullOrEmpty(search.inputText) ? "Blank" : search.inputText) : "";
             if (buttons.TryGetValue(active, out var button) && button != null && button.navigationContext == active)
                 text = Join(Clean(button.menuOption?.Description), "Button");
-            for (var context = active; context != null; context = context.parentContext)
+            var row = text.Length == 0 ? FocusedRow(active) : null;
+            if (row != null)
             {
-                if (text.Length != 0) break;
-                if (!rows.TryGetValue(context, out var row) || row == null || row.scrollContext != context) continue;
                 var owner = row.GetComponentInParent<WindowBase>();
                 if (owner != null) window = owner;
                 text = DescribeRow(row.FrameworkControl, active);
                 if (text.Length == 0) text = RowLabels(row);
-                break;
             }
             bool status = statusWindow != null && active != null && active.IsInside(statusWindow.screenGlobalContext);
             var list = CharacterCreationSpeech.FocusedList(active);
@@ -141,13 +155,42 @@ namespace OccularMutation
                 totals = TradeTotals(trade);
                 if (window == lastWindow && lastTotals != null && totals != lastTotals) changedTotals = totals;
             }
-            if (window != lastWindow || active != lastFocus || text != lastText || !string.IsNullOrEmpty(heading) || changedTotals != null)
+            // Points are spent through a popup, so what a tab last said outlasts the reset that a popup causes above.
+            var sheetTab = status ? CharacterSheetSpeech.Tab(statusWindow) : null;
+            string points = status ? CharacterSheetSpeech.Points(sheetTab) : lastPoints;
+            string mode = status ? CharacterSheetSpeech.Mode(sheetTab) : lastMode;
+            bool cybernetics = lastCybernetics;
+            if (sheetTab is InventoryAndEquipmentStatusScreen inventory)
             {
-                string phrase = Join(heading, text, changedTotals);
+                cybernetics = inventory.showCybernetics;
+                var bodyPart = Slot(active);
+                mode = bodyPart == null && cybernetics == lastCybernetics ? lastMode
+                    : bodyPart?.showCybernetics ?? cybernetics ? "Cybernetics" : "Equipment";
+            }
+            bool changedMode = mode != lastMode || cybernetics != lastCybernetics;
+            string filters = status ? CharacterSheetSpeech.Filter(statusWindow, sheetTab) : lastFilter;
+            string changedPoints = points != lastPoints ? points : null;
+            string description = active != descriptionFocus || pendingDescription == null ? null
+                // Most rows have just said the item's full name. An equipment slot leaves out its statistics.
+                : text.Contains(pendingName) ? pendingDescription : Join(pendingName, pendingDescription);
+            // A focused filter button already says that it was turned on. In the Journal, these buttons choose the section.
+            bool turnedOn = row?.FrameworkControl is FilterBarCategoryButton filterButton && filterButton.categoryEnabled && text != lastText;
+            string changedView = Join(changedMode && !(turnedOn && sheetTab is JournalStatusScreen) ? mode : null,
+                filters != lastFilter && !turnedOn ? filters : null);
+            if (window != lastWindow || active != lastFocus || text != lastText || !string.IsNullOrEmpty(heading) || changedTotals != null ||
+                changedPoints != null || changedView.Length != 0 || description != null)
+            {
+                string phrase = Join(heading, changedView, text, changedTotals, changedPoints, description);
                 if (phrase.Length > 0 && !SpeechWish.Announce(phrase, true)) return;
                 if (status) pendingTitle = null;
             }
+            descriptionFocus = null;
+            pendingDescription = null;
             lastTotals = totals;
+            lastPoints = points;
+            lastMode = mode;
+            lastCybernetics = cybernetics;
+            lastFilter = filters;
             lastFocus = active;
             lastWindow = window;
             lastView = view;
@@ -155,57 +198,86 @@ namespace OccularMutation
             lastText = text;
         }
 
+        private static FrameworkUnityScrollChild FocusedRow(NavigationContext active)
+        {
+            for (var context = active; context != null; context = context.parentContext)
+                if (rows.TryGetValue(context, out var row) && row != null && row.scrollContext == context) return row;
+            return null;
+        }
+
+        // The focused body part on the Equipment tab, or null among the carried items.
+        private static EquipmentLineData Slot(NavigationContext active)
+        {
+            if (FocusedRow(active)?.FrameworkControl is EquipmentLine line && line.GetNavigationContext() is EquipmentLine.Context slot &&
+                slot.data?.bodyPart != null) return slot.data;
+            var list = CharacterCreationSpeech.FocusedList(active);
+            int index = list?.selectedPosition ?? -1;
+            return list != null && index >= 0 && index < list.length ? list.data[index] as EquipmentLineData : null;
+        }
+
         internal static string CurrentFocus()
         {
             if (lastFocus == null || lastFocus != NavigationController.instance.activeContext ||
                 lastView != GameManager.Instance?.CurrentGameView) return null;
             string detail = null;
-            // Each status tab is a window of its own, so a focused row reports its tab rather than the tab container.
-            UnityEngine.Component tab = null;
-            if (lastWindow is StatusScreensScreen tabs && lastFocus.IsInside(tabs.screenGlobalContext))
-                tab = tabs.Screens[tabs.CurrentScreen % tabs.Screens.Count];
-            else if (lastWindow is CharacterStatusScreen || lastWindow is SkillsAndPowersStatusScreen || lastWindow is TinkeringStatusScreen)
-                tab = lastWindow;
-            if (tab != null)
+            string points = null;
+            string view = null;
+            if (statusWindow != null && lastFocus.IsInside(statusWindow.screenGlobalContext))
             {
-                var sheet = tab.GetComponent<CharacterStatusScreen>();
-                var skills = tab.GetComponent<SkillsAndPowersStatusScreen>();
-                var tinkering = tab.GetComponent<TinkeringStatusScreen>();
-                if (sheet != null)
-                    detail = Join(VisibleLabel(sheet.primaryAttributesDetails), VisibleLabel(sheet.secondaryAttributesDetails),
-                        VisibleLabel(sheet.resistanceAttributesDetails), VisibleLabel(sheet.mutationsDetails));
-                else if (skills != null)
-                    detail = Join(VisibleLabel(skills.learnedText), VisibleLabel(skills.requirementsText),
-                        VisibleLabel(skills.requiredSkillsText), VisibleLabel(skills.detailsText));
-                else if (tinkering?.detailsLine != null && tinkering.detailsLine.isActiveAndEnabled)
-                {
-                    var details = tinkering.detailsLine;
-                    detail = Join(VisibleLabel(details.descriptionText), VisibleLabel(details.modDescriptionText),
-                        Ingredients(VisibleLabel(details.modBitCostText)));
-                }
+                var tab = CharacterSheetSpeech.Tab(statusWindow);
+                // Rows don't say which of the two views they are in.
+                if (Slot(lastFocus)?.showCybernetics == true) view = "Cybernetics";
+                // Only a row has details. On a tab, filter or search field, the panes still show the last row's.
+                detail = CharacterSheetSpeech.Details(FocusedRow(lastFocus)?.FrameworkControl, tab);
+                points = Join(CharacterSheetSpeech.Points(tab), CharacterSheetSpeech.Load(tab));
             }
             else if (lastWindow is AbilityManagerScreen abilities) detail = VisibleLabel(abilities.rightSideDescriptionArea);
             else if (lastWindow is TradeScreen trade) detail = TradeTotals(trade);
-            return Join(lastPanel, lastText, detail);
+            return Join(lastPanel, view, lastText, detail, points);
         }
 
         // Holding Alt on an item opens its description, beside the equipped item it would replace.
-        // A tooltip under a resting mouse pointer is left alone.
         [HarmonyPrefix, HarmonyPatch(typeof(BaseLineWithTooltip), nameof(BaseLineWithTooltip.StartTooltip))]
-        private static void TooltipOpening(BaseLineWithTooltip __instance, out bool __state) => __state = __instance.tooltip == null;
-
-        [HarmonyPostfix, HarmonyPatch(typeof(BaseLineWithTooltip), nameof(BaseLineWithTooltip.StartTooltip))]
-        private static void TooltipOpened(BaseLineWithTooltip __instance, XRL.World.GameObject go, XRL.World.GameObject compareGo, bool mousePosition, bool __state)
+        private static void TooltipOpening(XRL.World.GameObject go, ref XRL.World.GameObject compareGo)
         {
-            if (!__state || mousePosition || __instance.tooltip == null || go == null) return;
-            string other = XRL.World.GameObject.Validate(compareGo) && compareGo.HasPart<XRL.World.Parts.Description>() ? Described(compareGo) : null;
-            SpeechWish.Announce(Join(Described(go), other == null ? null : "Compared with", other), true);
+            if (compareGo != null && go != null && !CharacterSheetSpeech.Comparable(go)) compareGo = null;
         }
 
-        private static string Described(XRL.World.GameObject item)
+        [HarmonyPostfix, HarmonyPatch(typeof(BaseLineWithTooltip), nameof(BaseLineWithTooltip.StartTooltip))]
+        private static void TooltipOpened(BaseLineWithTooltip __instance, XRL.World.GameObject go, XRL.World.GameObject compareGo, bool mousePosition)
+        {
+            // A tooltip under a resting mouse pointer is left alone, but doesn't keep Alt from reading the same row.
+            if (mousePosition || __instance.tooltip == null || go == null) return;
+            // On a gamepad, Qud asks for the tooltip again in every frame that the button is held.
+            bool held = __instance == describedLine && Time.frameCount - describedFrame <= 1;
+            describedLine = __instance;
+            describedFrame = Time.frameCount;
+            if (held) return;
+            string other = XRL.World.GameObject.Validate(compareGo) && compareGo.HasPart<XRL.World.Parts.Description>() ? NamedDescription(compareGo) : null;
+            var info = Look.GenerateTooltipInformation(go);
+            string name = Clean(info.DisplayName);
+            string description = Join(Described(info), other == null ? null : "Compared with", other);
+            var active = NavigationController.instance.activeContext;
+            if (active == lastFocus)
+            {
+                SpeechWish.Announce(Join(name, description), true);
+                return;
+            }
+            // Moving with Alt held opens the tooltip just before the new row is read, which would cut it off.
+            descriptionFocus = active;
+            pendingDescription = description;
+            pendingName = name;
+        }
+
+        private static string NamedDescription(XRL.World.GameObject item)
         {
             var info = Look.GenerateTooltipInformation(item);
-            return Join(Clean(info.DisplayName), Clean(info.SubHeader), Clean(info.WoundLevel), Clean(info.LongDescription));
+            return Join(Clean(info.DisplayName), Described(info));
+        }
+
+        private static string Described(Look.TooltipInformation info)
+        {
+            return Join(Clean(info.SubHeader), Clean(info.WoundLevel), Clean(info.LongDescription));
         }
 
         private static string RowLabels(FrameworkUnityScrollChild row)
@@ -227,7 +299,7 @@ namespace OccularMutation
         {
             var part = slot.bodyPart;
             var item = slot.showCybernetics ? part.Cybernetics : part.Equipped ?? part.DefaultBehavior;
-            return Join(slot.showCybernetics ? "Cybernetics" : null, Clean(part.GetCardinalDescription()), part.Primary ? "Primary" : null,
+            return Join(Clean(part.GetCardinalDescription()), part.Primary ? "Primary" : null,
                 item == null ? "Empty" : item.DisplayNameOnlyStripped);
         }
 
@@ -239,7 +311,7 @@ namespace OccularMutation
                 PickGameObjectScreen.ShowContext ? Clean(item.GetListDisplayContext(XRL.The.Player)) : null, item.GetWeight() + " lb");
         }
 
-        private static string Label(UITextSkin text) => text == null ? "" : Clean(text.text);
+        internal static string Label(UITextSkin text) => text == null ? "" : Clean(text.text);
 
         private static string DescribeRow(IFrameworkControl control, NavigationContext active)
         {
@@ -253,7 +325,7 @@ namespace OccularMutation
             if (control is EquipmentLine gear && gear.GetNavigationContext() is EquipmentLine.Context equipment && equipment.data?.bodyPart != null)
                 return Equipment(equipment.data);
             if (control is CharacterAttributeLine attribute && attribute.GetNavigationContext() is CharacterAttributeLine.Context stat)
-                return Join(Clean(stat.data?.data?.GetDisplayName() ?? stat.data?.stat), Label(attribute.valueText), VisibleLabel(attribute.modifierText));
+                return Join(stat.data?.stat == "CP" ? "Compute Power" : Clean(stat.data?.data?.GetDisplayName() ?? stat.data?.stat), Label(attribute.valueText), VisibleLabel(attribute.modifierText));
             if (control is TinkeringBitsLine bits && bits.GetNavigationContext() is TinkeringBitsLine.Context bit &&
                 bit.data != null && XRL.World.Tinkering.BitType.BitMap.TryGetValue(bit.data.cBit, out var bitType))
                 return Join(Clean(bitType.Description), Label(bits.amountText));
@@ -261,7 +333,7 @@ namespace OccularMutation
                 return Join(Label(faction.barText), Label(faction.barReputationText), Label(faction.expanderText) == "+" ? "Collapsed" : "Expanded",
                     VisibleLabel(faction.detailsText), VisibleLabel(faction.detailsText2), VisibleLabel(faction.detailsText3));
             if (control is FilterBarCategoryButton filter)
-                return Join(Clean(filter.category), "Filter", filter.categoryEnabled ? "On" : "Off");
+                return Join(CharacterSheetSpeech.Category(filter.category), "Filter", filter.categoryEnabled ? "On" : "Off");
             if (control is KeybindRow bind && active is KeybindRow.KeybindRowSubContext box && box.contextType != KeybindRow.SubContextTypes.category)
             {
                 int slot = (int)box.contextType;
@@ -292,17 +364,18 @@ namespace OccularMutation
                     return data.categoryName == "~<none>" ? "You don't have any schematics."
                         : Join(Clean(data.categoryName), data.categoryExpanded ? "Expanded" : "Collapsed", data.categoryCount + " entries");
                 if (data.mode == 1 && data.modObject == null) return "No applicable items";
-                string name = data.mode == 1 ? Clean(data.modObject.DisplayName) : Clean(data.data?.DisplayName);
+                // The bits an item breaks down into are easily taken for the cost, which follows its name.
+                string name = Clean(WithoutBits(data.mode == 1 ? data.modObject.DisplayName : data.data?.DisplayName));
                 return Join(name, Bits(data.cost));
             }
             if (control is QuestsLine quest)
                 return Join(Expander(Label(quest.titleText)), VisibleLabel(quest.giverText), VisibleLabel(quest.bodyText));
             if (control is JournalLine note)
-                return Join(Expander(VisibleLabel(note.headerText)), VisibleLabel(note.text));
+                return note.GetNavigationContext() is JournalLine.Context journal && journal.data?.entry != null
+                    ? CharacterSheetSpeech.Note(journal.data.entry) : Join(Expander(VisibleLabel(note.headerText)), VisibleLabel(note.text));
             if (control is MessageLogLine log) return Label(log.text);
-            if (control is SkillsAndPowersLine skill)
-                return skill.skillType.activeSelf ? Join(Label(skill.skillText), Label(skill.skillExpander) == "[+]" ? "Collapsed" : "Expanded",
-                    Label(skill.skillRightText)) : Label(skill.powerText);
+            if (control is SkillsAndPowersLine skill && skill.GetNavigationContext() is SkillsAndPowersLine.Context skillEntry)
+                return CharacterSheetSpeech.Skill(skillEntry.data);
             if (control is OptionsCheckboxControl check && check.data != null)
                 return Join(Clean(check.data.Title), check.data.Value ? "Checked" : "Unchecked");
             if (control is OptionsSliderControl slider && slider.data != null)
@@ -324,7 +397,7 @@ namespace OccularMutation
             return "";
         }
 
-        private static string VisibleLabel(UITextSkin text) => text != null && text.isActiveAndEnabled ? Label(text) : "";
+        internal static string VisibleLabel(UITextSkin text) => text != null && text.isActiveAndEnabled ? Label(text) : "";
 
         internal static string Bits(XRL.World.Tinkering.BitCost cost)
         {
@@ -332,7 +405,7 @@ namespace OccularMutation
             var counts = new List<string>();
             foreach (char bit in XRL.World.Tinkering.BitType.BitOrder)
                 if (cost.TryGetValue(bit, out int count) && count > 0)
-                    counts.Add(count + " " + (XRL.World.Tinkering.BitType.BitMap.TryGetValue(bit, out var type) ? Clean(type.Description) : bit.ToString()));
+                    counts.Add(count + " " + BitName(bit));
             return counts.Count == 0 ? null : "Cost " + string.Join(", ", counts);
         }
 
