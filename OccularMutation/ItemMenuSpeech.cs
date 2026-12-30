@@ -19,6 +19,8 @@ namespace OccularMutation
             new ConditionalWeakTable<NavigationContext, EmbarkBuilderModuleBackButton>();
         private static NavigationContext lastFocus;
         private static NavigationContext pendingFocus;
+        private static NavigationContext loneFocus;
+        private static FrameworkContext loneControl;
         private static string lastText;
         private static float nextRead;
         private static StatusScreensScreen statusWindow;
@@ -106,7 +108,7 @@ namespace OccularMutation
                 var owner = row.GetComponentInParent<WindowBase>();
                 if (owner != null) window = owner;
                 text = DescribeRow(row.FrameworkControl, active);
-                if (text.Length == 0) text = RowLabels(row);
+                if (text.Length == 0) text = Labels(row);
             }
             bool status = statusWindow != null && active != null && active.IsInside(statusWindow.screenGlobalContext);
             var list = CharacterCreationSpeech.FocusedList(active);
@@ -124,6 +126,11 @@ namespace OccularMutation
                 else if (data is MenuOption action) text = CharacterCreationSpeech.Describe(action);
                 else if (text.Length == 0) text = Clean(data?.Description);
                 if (text.Length != 0 && !(window is BookScreen)) text += ", " + (index + 1) + " of " + list.length;
+            }
+            if (text.Length == 0 && Lone(active) is FrameworkContext lone)
+            {
+                text = DescribeRow(lone.GetComponent<IFrameworkControl>(), active);
+                if (text.Length == 0) text = Labels(lone);
             }
             string panel = null;
             var number = AskNumberScreen.instance;
@@ -205,6 +212,18 @@ namespace OccularMutation
             return null;
         }
 
+        // What takes the focus outside a list, such as the checkbox beside the search field of the options.
+        private static FrameworkContext Lone(NavigationContext active)
+        {
+            if (active == loneFocus) return loneControl;
+            loneFocus = active;
+            var all = Resources.FindObjectsOfTypeAll<FrameworkContext>();
+            loneControl = null;
+            for (var context = active; context != null && loneControl == null; context = context.parentContext)
+                loneControl = System.Array.Find(all, one => one.isActiveAndEnabled && one.context == context);
+            return loneControl;
+        }
+
         // The focused body part on the Equipment tab, or null among the carried items.
         private static EquipmentLineData Slot(NavigationContext active)
         {
@@ -274,7 +293,7 @@ namespace OccularMutation
             return Join(Clean(info.SubHeader), Clean(info.WoundLevel), Clean(info.LongDescription));
         }
 
-        private static string RowLabels(FrameworkUnityScrollChild row)
+        private static string Labels(Component row)
         {
             labels.Clear();
             parts.Clear();
