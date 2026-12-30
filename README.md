@@ -239,7 +239,7 @@ The **Build Summary** at the end opens on its first card. Left and Right read wh
 
 ## Menus, items and trading
 
-Moving through any list reads the selected item and its position. Popups read their title, text and first choice. When you type a name, each character is read back.
+Moving through any list reads the selected item and its position. Popups read their title, text and first choice. When you type a name, each character is read back. In Help (F1) Up and Down read a topic piece by piece and go on to the next one, Left goes to the list of topics, and Space collapses one.
 
 - **Inventory and containers** announce each category as you move into it.
 - **Item stats** that the game shows as symbols are read by name: armour as "AV 2, DV 0", weapons as "PV 6, damage 1d2+1", with the strength limit where the game shows one.
