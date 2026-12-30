@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using XRL;
 using XRL.Core;
 using XRL.UI;
@@ -17,6 +18,8 @@ namespace OccularMutation
         private static int lastX, lastY;
         private static int lastHealthBand;
         private static List<string> lastEffects = new List<string>();
+        private static List<string> lastNeeds = new List<string>();
+        private static readonly Regex aboutPlayer = new Regex(@"\byou(r|rs|rself)?\b", RegexOptions.IgnoreCase);
 
         [ModSensitiveCacheInit]
         public static void Register()
@@ -48,10 +51,29 @@ namespace OccularMutation
             return parts.Count == 0 ? null : Join(parts.ToArray());
         }
 
+        // Hunger and thirst, as the status bar words them. Most of their changes Qud tells with a sound only.
+        private static List<string> Needs(GameObject player)
+        {
+#if BUILD_2_0_211
+            var stomach = player.GetPart<XRL.World.Parts.Stomach>();
+            var shown = new[] { stomach?.FoodStatus(), stomach?.WaterStatus() };
+#else
+            var shown = new[] { Sidebar.NutritionStage?.ColoredLabel, Sidebar.HydrationStage?.ColoredLabel };
+#endif
+            return new List<string>(shown).ConvertAll(Clean).FindAll(name => name.Length > 0);
+        }
+
+        internal static string NewNeeds(List<string> before, List<string> after, List<string> messages)
+        {
+            var changed = after.FindAll(name => !before.Contains(name) && !Mentioned(name, messages));
+            return changed.Count == 0 ? null : string.Join(", ", changed);
+        }
+
+        // Only a message about the player counts: "The snapjaw is stunned!" says nothing about you.
         private static bool Mentioned(string effect, List<string> messages)
         {
             string word = effect.Split(' ', '(')[0];
-            foreach (var message in messages)
+            foreach (var message in messages.FindAll(line => aboutPlayer.IsMatch(line)))
                 if (message.IndexOf(effect, StringComparison.OrdinalIgnoreCase) >= 0 ||
                     (word.Length >= 4 && message.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)) return true;
             return false;
@@ -103,7 +125,12 @@ namespace OccularMutation
             if (band > (newPlayer ? 0 : lastHealthBand))
                 health = (band == 2 ? "Critical health, " : "Low health, ") + player.hitpoints + " of " + player.baseHitpoints;
             var effects = ExplorationSpeech.EffectNames(player);
+            var needs = Needs(player);
+            // Famished is an effect as well.
+            needs.RemoveAll(need => effects.Exists(effect => effect.Equals(need, StringComparison.OrdinalIgnoreCase)));
             string changes = newPlayer ? null : EffectChanges(lastEffects, effects, messages);
+            string needed = newPlayer ? null : NewNeeds(lastNeeds, needs, messages);
+            if (needed != null) changes = Join(changes, needed);
             string sighted = world ? null : Sightings(cell, player, newZone, messages);
             // Reaching the world map does not start a turn, so its first step can arrive as a zone change.
             string guidance = NearbyNavigation.OnTurn(cell, moved || newZone);
@@ -113,6 +140,7 @@ namespace OccularMutation
             lastY = cell.Y;
             lastHealthBand = band;
             lastEffects = effects;
+            lastNeeds = needs;
             if (where == null && here == null && health == null && guidance == null && changes == null && sighted == null) return;
             var manager = GameManager.Instance;
             // Keep alerts separate so rapid travel cannot overwrite a health warning or a sighting.
