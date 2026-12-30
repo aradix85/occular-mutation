@@ -29,7 +29,7 @@ namespace OccularMutation
             public Band Band;
             public int Reach;
             public bool Enclosed, Outside, Underground;
-            public int Daylight;
+            public int Daylight; // what a storm leaves of it
             public string Source;
             public Lamp Over; // the nearest fixed light that reaches the player
             public List<Lamp> Distant = new List<Lamp>();
@@ -54,7 +54,7 @@ namespace OccularMutation
         {
             var zone = cell.ParentZone;
             var reading = new Reading { Reach = -1, Outside = zone.IsOutside(), Underground = zone.IsInside() && zone.Z > 10 };
-            int daylight = reading.Outside ? LightText.DaylightReach(TurnOfDay) : 0;
+            int daylight = reading.Outside ? Left(LightText.DaylightReach(TurnOfDay)) : 0;
             reading.Daylight = daylight;
             if (player.HasEffect<Blind>())
             {
@@ -89,7 +89,7 @@ namespace OccularMutation
                 else if (lamp.Cell.IsVisible() && lamp.Cell.IsLit() && lamp.Object.IsVisible()) reading.Distant.Add(lamp);
             }
             // Daylight that reaches as far as the player sees needs no other explanation.
-            if (reading.Reach != 0 && Left(daylight) < Math.Max(1, reading.Reach - 1)) reading.Source = Carried(player) ?? reading.Over?.Describe(cell) ?? Sight(cell);
+            if (reading.Reach != 0 && daylight < Math.Max(1, reading.Reach - 1)) reading.Source = Carried(player) ?? reading.Over?.Describe(cell) ?? Sight(cell);
             return reading;
         }
 
@@ -101,6 +101,13 @@ namespace OccularMutation
             var level = LightLevel.Light;
             GetAmbientLightEvent.Send(sun, "Daylight", ref level, ref daylight);
             return daylight;
+        }
+
+        // What daylight is about to do; nothing that shows while a storm darkens it.
+        internal static string Forecast()
+        {
+            int daylight = LightText.DaylightReach(TurnOfDay);
+            return Left(daylight) < daylight ? null : LightText.Forecast(TurnOfDay);
         }
 
         // Squares lit in one direction, and whether darkness rather than a wall or the zone edge ends them.
@@ -170,7 +177,7 @@ namespace OccularMutation
             var now = Measure(cell, player);
             var lines = new List<string> { period, _S(now.Underground ? "Underground" : now.Outside ? "Outdoors" : "Indoors"),
                 LightText.LightLine(now.Band, now.Reach, now.Daylight > 0, now.Source) };
-            if (now.Outside) lines.Add(LightText.Forecast(TurnOfDay));
+            if (now.Outside) lines.Add(Forecast());
             var equipped = player.GetEquippedObjects();
             if (equipped != null)
                 foreach (var obj in equipped)
@@ -186,7 +193,8 @@ namespace OccularMutation
             var now = Measure(cell, player);
             if (now.Underground && lastUnderground != true) lines.Add(_S("Underground"));
             else if (!now.Underground && lastUnderground == true) lines.Add(_S("AboveGround"));
-            bool nightfall = now.Outside && now.Daylight == 0 && lastDaylight > 0;
+            int clock = LightText.DaylightReach(TurnOfDay);
+            bool nightfall = now.Outside && clock == 0 && lastDaylight > 0;
             bool firstLight = now.Outside && now.Daylight > 0 && lastDaylight == 0;
             bool changed = now.Band != lastBand || nightfall;
             if (nightfall) lines.Add(_S("Night"));
@@ -194,7 +202,7 @@ namespace OccularMutation
             if (changed) lines.Add(LightText.LightLine(now.Band, now.Reach, now.Daylight > 0, now.Source));
             // While daylight is what the player sees by, say what it does next.
             if (now.Outside && now.Band != Band.Blind && (firstLight || (changed && now.Daylight > 0 && now.Source == null && now.Band < Band.Full)))
-                lines.Add(LightText.Forecast(TurnOfDay));
+                lines.Add(Forecast());
             bool partial = now.Band == Band.Near || now.Band == Band.Dim;
             if (now.Over != null)
             {
@@ -217,7 +225,7 @@ namespace OccularMutation
             lastBand = now.Band;
             lastUnderground = now.Underground;
             lastLamp = now.Over != null;
-            if (now.Outside) lastDaylight = now.Daylight;
+            if (now.Outside) lastDaylight = clock;
         }
     }
 }

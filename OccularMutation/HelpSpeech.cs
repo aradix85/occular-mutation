@@ -72,7 +72,7 @@ namespace OccularMutation
             piece = 0;
             read = text;
             // Qud's own markup leaves only what is for the device in use: "{{?KB|Press ~CmdLook}}{{?Gamepad|...}}".
-            string written = Clean(ConsoleLib.Console.Markup.Transform(text));
+            string written = Clean(ConsoleLib.Console.Markup.Transform(NameKeys(text)));
             // Cut before the keys are filled in, for they change how long a line is.
             pieces = Pieces(written).ConvertAll(KeyNames.Fill);
         }

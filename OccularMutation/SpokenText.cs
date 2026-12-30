@@ -129,10 +129,12 @@ namespace OccularMutation
         internal static string Clean(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return "";
-            if (text.IndexOf("{{hotkey|", StringComparison.Ordinal) >= 0)
-                text = hotkey.Replace(text, match => KeyNames.Name(match.Groups[1].Value, false));
-            return ForOutput(ColorUtility.StripFormatting(NameBits(text))).Trim();
+            return ForOutput(ColorUtility.StripFormatting(NameBits(NameKeys(text)))).Trim();
         }
+
+        // Before anything else takes the marks out of a text.
+        internal static string NameKeys(string text) => text.IndexOf("{{hotkey|", StringComparison.Ordinal) < 0 ? text
+            : hotkey.Replace(text, match => KeyNames.Name(match.Groups[1].Value, false));
 
         // What stands in a text behind a part of it, or null when that part isn't there.
         internal static string After(string text, string own)

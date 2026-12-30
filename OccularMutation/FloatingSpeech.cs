@@ -3,15 +3,17 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using HarmonyLib;
+using XRL;
 using XRL.World;
 
 namespace OccularMutation
 {
     // Some things Qud only shows as words that float up from a creature, such as "*long sword broken*" or "*mobility impaired*".
-    [HarmonyPatch]
+    [HarmonyPatch, HasGameBasedStaticCache]
     internal static class FloatingSpeech
     {
         private static readonly Regex word = new Regex(@"\p{L}{4,}"), vowel = new Regex("[aeiouy]", RegexOptions.IgnoreCase);
+        [GameBasedStaticCache(ClearInstance = true)]
         private static readonly List<string> shown = new List<string>();
 
         [HarmonyTargetMethods]

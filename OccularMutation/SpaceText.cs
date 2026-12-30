@@ -329,6 +329,5 @@ namespace OccularMutation
         }
 
         private static string Arc(int from, int to) => from == to ? _S(Compass[from]) : _S((to - from + 8) % 8 == 1 ? "And" : "FromTo", _S(Compass[from]), _S(Compass[to]));
-
     }
 }

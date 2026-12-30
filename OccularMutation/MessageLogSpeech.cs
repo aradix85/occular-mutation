@@ -5,9 +5,10 @@ using XRL.Core;
 
 namespace OccularMutation
 {
-    [HasModSensitiveStaticCache]
+    [HasModSensitiveStaticCache, HasGameBasedStaticCache]
     internal static class MessageLogSpeech
     {
+        [GameBasedStaticCache(ClearInstance = true)]
         private static readonly List<string> recent = new List<string>();
 
         [ModSensitiveCacheInit]
