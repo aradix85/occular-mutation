@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using HarmonyLib;
 using Qud.UI;
@@ -129,11 +130,20 @@ namespace OccularMutation
                 cell.ParentZone.CalculateLOS(from, cell.X, cell.Y) ? "dark" : "out of sight";
         }
 
+        // All that Qud would list of a square, the uppermost first; where that is nothing, what is seen there.
+        private static string Things(Cell cell)
+        {
+            if (cell == null || !cell.IsVisible() || !cell.IsLit()) return VisibleTile(cell);
+            var names = cell.Objects.Where(obj => obj.HasPart("Description") && !obj.HasTag("Cosmetic") && obj.ShouldShowInNearbyItemsList())
+                .OrderByDescending(obj => obj.Render?.RenderLayer ?? 0).Select(obj => Clean(obj.DisplayName)).Distinct().ToList();
+            return names.Count == 0 ? VisibleTile(cell) : string.Join(" and ", names);
+        }
+
         private static string Adjacent(Cell cell)
         {
             var tiles = new string[compass.Length];
             for (int i = 0; i < tiles.Length; i++)
-                tiles[i] = compass[i] + ", " + VisibleTile(cell.ParentZone.GetCell(cell.X + dx[i], cell.Y + dy[i]));
+                tiles[i] = compass[i] + ", " + Things(cell.ParentZone.GetCell(cell.X + dx[i], cell.Y + dy[i]));
             return string.Join(". ", tiles);
         }
 

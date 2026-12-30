@@ -155,7 +155,7 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | F4 | Repeat: reads the tutorial instruction, the open popup, the selected menu row with its details, or else the last thing said. |
 | F6 | Your location and status: the zone, your column and row, health, effects, food and water, level and experience, carried weight, money, temperature and time of day. |
 | Shift+F6 | Light and time: the part of the day, how far you can see and by what light, when dawn or dusk will change it, and whether your torch is lit. |
-| F7 | The eight squares around you, clockwise from north. |
+| F7 | The eight squares around you, clockwise from north, with everything on each. |
 | Shift+F7 | How far you can go in each of the eight directions, and what stops you: a wall, a creature, the zone edge, darkness or ground out of sight. |
 | Ctrl+F7 | This place: its shape and exits, the ground, everything of note around you, and the light. |
 | F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are and how they feel about you. |
