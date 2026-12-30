@@ -36,6 +36,11 @@ namespace OccularMutation
                 SpeechWish.Announce("Surroundings: " + SurroundingsSpeech.NextDetail(), true);
                 return;
             }
+            if (Down("OccularMutationAbilities"))
+            {
+                SpeechWish.Announce(AbilitySpeech.Describe(), true);
+                return;
+            }
             string command = Down("OccularMutationStatus") ? "status" : Down("OccularMutationSurroundings") ? "adjacent"
                 : Down("OccularMutationScan") ? "scan" : Down("OccularMutationCreatures") ? "creatures"
                 : Down("OccularMutationDescribe") ? "describe" : Down("OccularMutationLight") ? "light" : null;

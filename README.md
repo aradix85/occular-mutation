@@ -159,6 +159,7 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | Shift+F7 | How far you can go in each of the eight directions, and what stops you: a wall, a creature, the zone edge, darkness or ground out of sight. |
 | Ctrl+F7 | This place: its shape and exits, the ground, everything of note around you, and the light. |
 | F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are and how they feel about you. |
+| Shift+F8 | Your loaded weapons with the ammunition left, then your abilities with the key of each, whether it is on, and how many rounds until it is ready. |
 | F10 | Turn footstep and wall sounds on or off. |
 | Shift+F10 | Change how much of your surroundings is described as you walk: off, brief, standard or full. |
 
