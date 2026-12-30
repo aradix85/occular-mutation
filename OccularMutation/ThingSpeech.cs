@@ -85,9 +85,10 @@ namespace OccularMutation
 
         // What Qud's own pathfinding goes around or stops a walk for: a web, a plant that hurts, a mine that was found, and
         // whatever a mod adds. What is still hidden answers as if it were not there, and nobody walks into what is solid.
+        // Gas, liquid and shafts are judged above.
         private static bool Avoided(Cell cell, GameObject obj, GameObject player)
         {
-            if (obj.HasPart<Gas>() || obj.IsOpenLiquidVolume() || obj.ConsiderSolidFor(player)) return false;
+            if (obj.HasPart<Gas>() || obj.IsOpenLiquidVolume() || obj.HasPart<StairsDown>() || obj.ConsiderSolidFor(player)) return false;
             var weigh = GetNavigationWeightEvent.FromPool();
             weigh.Actor = player;
             weigh.Cell = cell;
