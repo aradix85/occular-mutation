@@ -114,6 +114,8 @@ namespace OccularMutation
             if (choice is SummaryBlockData summary) return Join(Clean(summary.Title), Clean(summary.Description));
 #if BUILD_2_0_211
             if (choice is StartingLocationData location) return Join(Clean(location.Name), Clean(location.Description));
+#else
+            if (choice is OriginElement origin) return Join(Clean(origin.Title), Clean(origin.Description));
 #endif
             if (choice is CategoryMenuData category) return Clean(category.Title);
             if (choice is MenuOption menu) return Join(Clean(menu.Description), menu.KeyDescription, menu.disabled ? "Unavailable" : null);
