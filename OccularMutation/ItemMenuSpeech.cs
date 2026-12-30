@@ -20,6 +20,7 @@ namespace OccularMutation
         private static NavigationContext lastFocus;
         private static NavigationContext pendingFocus;
         private static NavigationContext loneFocus;
+        private static FrameworkContext lastLone;
         private static FrameworkContext loneControl;
         private static string lastText;
         private static float nextRead;
@@ -127,11 +128,11 @@ namespace OccularMutation
                 else if (text.Length == 0) text = Clean(data?.Description);
                 if (text.Length != 0 && !(window is BookScreen)) text += ", " + (index + 1) + " of " + list.length;
             }
-            if (text.Length == 0 && Lone(active) is FrameworkContext lone)
-            {
-                text = DescribeRow(lone.GetComponent<IFrameworkControl>(), active);
-                if (text.Length == 0) text = Labels(lone);
-            }
+            var lone = text.Length == 0 ? Lone(active) : null;
+            if (lone != null) text = Describe(lone);
+            // The checkbox for advanced options sends the focus into the list as it changes.
+            string left = active == lastFocus || lastLone == null ? null : Describe(lastLone);
+            if (left == lastText) left = null;
             string panel = null;
             var number = AskNumberScreen.instance;
             var summary = GameSummaryScreen.instance;
@@ -199,6 +200,7 @@ namespace OccularMutation
             lastCybernetics = cybernetics;
             lastFilter = filters;
             lastFocus = active;
+            lastLone = lone;
             lastWindow = window;
             lastView = view;
             lastPanel = panel;
@@ -210,6 +212,12 @@ namespace OccularMutation
             for (var context = active; context != null; context = context.parentContext)
                 if (rows.TryGetValue(context, out var row) && row != null && row.scrollContext == context) return row;
             return null;
+        }
+
+        private static string Describe(FrameworkContext lone)
+        {
+            string text = DescribeRow(lone.GetComponent<IFrameworkControl>(), lone.context);
+            return text.Length == 0 ? Labels(lone) : text;
         }
 
         // What takes the focus outside a list, such as the checkbox beside the search field of the options.
