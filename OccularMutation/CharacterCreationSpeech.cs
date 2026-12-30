@@ -3,6 +3,7 @@ using UnityEngine;
 using XRL.CharacterBuilds;
 using XRL.CharacterBuilds.Qud.UI;
 using XRL.CharacterBuilds.UI;
+using XRL.Rules;
 using XRL.UI.Framework;
 using static OccularMutation.SpokenText;
 
@@ -14,6 +15,7 @@ namespace OccularMutation
         private static EmbarkBuilderModuleWindowDescriptor lastStage;
         private static NavigationContext lastFocus;
         private static string lastRow;
+        private static AttributeDataElement lastAttribute;
         private static float nextRead;
 
         [HarmonyPostfix]
@@ -31,7 +33,8 @@ namespace OccularMutation
             nextRead = Time.unscaledTime + 0.15f;
             var list = FocusedList(active);
             int index = list?.selectedPosition ?? -1;
-            string row = null;
+            string row = null, about = null;
+            AttributeDataElement stat = null;
             if (list != null && index >= 0 && index < list.data.Count)
             {
                 var choice = list.data[index];
@@ -42,6 +45,9 @@ namespace OccularMutation
                 {
                     if (active.IsInside(attribute.control.addButton?.context)) row = Join(row, "Raise");
                     else if (active.IsInside(attribute.control.subtractButton?.context)) row = Join(row, "Lower");
+                    // What the attribute does and where its bonus comes from is said once, not again while its value changes.
+                    stat = attribute;
+                    if (stat != lastAttribute) about = About(stat);
                 }
                 if (!string.IsNullOrWhiteSpace(row))
                 {
@@ -66,11 +72,22 @@ namespace OccularMutation
             if (!entering && active == lastFocus && row == lastRow) return;
             string heading = entering ? Clean(stage.title) : null;
             if (entering && string.IsNullOrEmpty(heading)) heading = Clean(stage.window?.GetBreadcrumb()?.Title);
-            string phrase = Join(heading, row);
+            string phrase = Join(heading, row, about);
             if (phrase.Length > 0 && !SpeechWish.Announce(phrase, true)) return;
             lastStage = stage;
             lastFocus = active;
             lastRow = row;
+            lastAttribute = stat;
+        }
+
+        internal static string About(AttributeDataElement attribute)
+        {
+#if BUILD_2_0_211
+            string bonuses = attribute.BonusSource;
+#else
+            string bonuses = attribute.Tooltip;
+#endif
+            return Join(Clean(bonuses).Replace("\n", ", "), Clean(attribute.Description));
         }
 
         internal static ScrollContext<FrameworkDataElement, NavigationContext> FocusedList(NavigationContext context)
@@ -92,7 +109,7 @@ namespace OccularMutation
         internal static string Describe(FrameworkDataElement choice)
         {
             if (choice is AttributeDataElement attribute)
-                return attribute.Attribute + ", " + attribute.Value + ", cost to raise " + attribute.APToRaise;
+                return attribute.Attribute + ", " + attribute.Value + ", modifier " + Stat.GetScoreModifier(attribute.Value) + ", cost to raise " + attribute.APToRaise;
             if (choice is ChoiceWithColorIcon icon)
                 return Join(Clean(icon.Title), icon.Chosen != null && icon.IsChosen() ? "Selected" : null, Clean(icon.Description));
             if (choice is PrefixMenuOption entry)
