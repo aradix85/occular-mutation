@@ -136,7 +136,6 @@ namespace OccularMutation
             string sighted = world ? null : Sightings(cell, player, newZone, walking);
             string wounds = Wounds(player);
             if (wounds != null) changes = Join(changes, wounds);
-            string sighted = world ? null : Sightings(cell, player, newZone, messages);
             // Reaching the world map does not start a turn, so its first step can arrive as a zone change.
             string guidance = NearbyNavigation.OnTurn(cell, moved || newZone);
             lastPlayer = player;
@@ -263,8 +262,6 @@ namespace OccularMutation
             {
                 if (obj == player || obj.Render == null || !obj.IsVisible() || obj.IsCreature) continue;
                 if (obj.Physics?.Takeable == true || NearbyKinds.IsStairs(obj) || obj.HasPart("Container"))
-                    names.Add(Clean(obj.DisplayName));
-                if (obj.Physics?.Takeable == true || obj.HasPart("StairsUp") || obj.HasPart("StairsDown") || obj.HasPart("Container"))
                     if (!messages.Exists(line => line.IndexOf(obj.DisplayNameOnlyStripped, StringComparison.OrdinalIgnoreCase) >= 0))
                         names.Add(Clean(obj.DisplayName));
             }

@@ -72,8 +72,15 @@ internal static class WordingChecks
         Same("floating words that the log has too", "",
             FloatingSpeech.Unsaid(new List<string> { "critical hit" }, new List<string> { "You critically hit (x3) for 5 damage!" }));
         Same("the same words twice in a turn", "broke free", FloatingSpeech.Unsaid(new List<string> { "broke free", "broke free" }, none));
+        Same("the same word in another form", "", FloatingSpeech.Unsaid(new List<string> { "long sword broken" }, new List<string> { "Your long sword breaks." }));
+        Same("another word that looks like it", "long sword broken", FloatingSpeech.Unsaid(new List<string> { "long sword broken" }, new List<string> { "You block with your long sword." }));
+        Same("words that float up from somebody else", "snapjaw: mobility impaired",
+            FloatingSpeech.Unsaid(new List<string> { "snapjaw: mobility impaired" }, new List<string> { "You feel mobility impaired." }));
         Same("a figure that floats up", "", FloatingSpeech.Unsaid(new List<string> { "-3" }, none));
         Same("an effect the log named", null, TurnSpeech.EffectChanges(none, poison, new List<string> { "You are poisoned!" }));
+        Same("an effect the log named of somebody else", "Now poisoned", TurnSpeech.EffectChanges(none, poison, new List<string> { "The snapjaw is poisoned!" }));
+        Same("hunger that got worse", "Hungry", TurnSpeech.NewNeeds(new List<string> { "Sated", "Quenched" }, new List<string> { "Hungry", "Quenched" }));
+        Same("hunger that stayed", null, TurnSpeech.NewNeeds(new List<string> { "Sated", "Quenched" }, new List<string> { "Sated", "Quenched" }));
         Same("nothing changed", null, TurnSpeech.EffectChanges(poison, poison, none));
         Same("what was not heard comes after", "Chest, 1 of 2. You find a torch", SpeechWish.WithUnheard("Chest, 1 of 2", new List<string> { "You find a torch" }, false));
         Same("or before", "You find a torch. Chest, 1 of 2", SpeechWish.WithUnheard("Chest, 1 of 2", new List<string> { "You find a torch" }, true));
