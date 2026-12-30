@@ -219,7 +219,7 @@ The tutorial is a good place to get used to the mod. Some tips:
 
 Climbing onto the world map tells you the region, your column and row on the world map, the terrain and any place you know of there. Each step plays a footstep and reads the terrain you pass.
 
-On the world map the locator lists known locations, nearest first: places from your journal and the nearest square of each named landmark. Press Delete to travel there, or Home to hear the remaining distance after each step. When you arrive, you hear the key that descends into the place. If the place sits off-centre in its parasang, you also hear which way to walk once you are inside.
+On the world map the locator lists known locations, nearest first: places from your journal, with "tracked" for those you track, and the nearest square of each named landmark. Press Delete to travel there, or Home to hear the remaining distance after each step. When you arrive, you hear the key that descends into the place. If the place sits off-centre in its parasang, you also hear which way to walk once you are inside.
 
 ## Fighting
 
