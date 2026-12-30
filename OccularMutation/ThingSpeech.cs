@@ -14,6 +14,12 @@ namespace OccularMutation
         // The game's pathfinding gives a square this weight or more when it goes out of its way to avoid the gas there.
         private const int AvoidedGas = 10;
 
+        // What weighs no more than this stands in the way without harm, such as a campfire.
+        private const int Harmless = 10;
+
+        // From this temperature on Qud's pathfinding avoids a thing for its heat.
+        private const int Hot = 200;
+
         // The part of the ranking that depends only on the kind of object.
         private static readonly Dictionary<string, Rank?> kinds = new Dictionary<string, Rank?>();
 
@@ -21,6 +27,7 @@ namespace OccularMutation
         {
             var sights = new List<Sight>();
             var zone = from.ParentZone;
+            int dangerRange = SurroundingsText.Range(Rank.Danger, detail);
             for (int y = 0; y < zone.Height; y++)
             for (int x = 0; x < zone.Width; x++)
             {
@@ -30,8 +37,11 @@ namespace OccularMutation
                 bool ahead = allWater || (x - from.X) * towardsX + (y - from.Y) * towardsY > 0;
                 foreach (var obj in cell.Objects)
                 {
-                    if (obj == player || obj.Render == null || !obj.Render.Visible || obj.IsCreature) continue;
-                    var sight = Danger(cell, obj, player, ahead);
+                    if (obj == player || obj.Render == null || !obj.Render.Visible) continue;
+                    bool near = Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y)) <= dangerRange;
+                    // Some plants that hurt whoever steps on them are creatures to Qud. TurnSpeech tells of the others.
+                    if (obj.IsCreature && !(near && Avoided(cell, obj, player))) continue;
+                    var sight = Danger(cell, obj, player, ahead, near);
                     bool needsSight = sight != null || obj.Physics?.Takeable == true;
                     if (sight == null)
                     {
@@ -53,7 +63,7 @@ namespace OccularMutation
         }
 
         // Fire and gas spread from square to square, so they are remembered by name rather than as single objects.
-        private static Sight Danger(Cell cell, GameObject obj, GameObject player, bool ahead)
+        private static Sight Danger(Cell cell, GameObject obj, GameObject player, bool ahead, bool near)
         {
             string name = null;
             object key = obj;
@@ -75,7 +85,45 @@ namespace OccularMutation
                 }
                 else if (obj.GetPart<StairsDown>()?.PullDown == true) name = LightSpeech.Named(obj);
             }
+            if (name == null && near && Avoided(cell, obj, player))
+            {
+                name = LightSpeech.Named(obj);
+                // Beside a fire the ground itself is too hot; what burns there says more than its name.
+                if (obj.Physics?.Temperature > Hot)
+                {
+                    name = "heat, " + ExplorationSpeech.VisibleTile(cell);
+                    key = "heat";
+                }
+            }
             return name == null ? null : new Sight { Rank = Rank.Danger, Name = name, Key = key };
+        }
+
+        // What Qud's own pathfinding goes around or stops a walk for: a web, a plant that hurts, a mine that was found, and
+        // whatever a mod adds. What is still hidden answers as if it were not there, and nobody walks into what is solid.
+        // Gas, liquid and shafts are judged above.
+        private static bool Avoided(Cell cell, GameObject obj, GameObject player)
+        {
+            // One that is stuck weighs as much as a wall itself.
+            if (obj.IsCreature) return Stops(cell, obj, player);
+            if (obj.HasPart<Gas>() || obj.IsOpenLiquidVolume() || obj.HasPart<StairsDown>() || obj.ConsiderSolidFor(player)) return false;
+            var weigh = GetNavigationWeightEvent.FromPool();
+            weigh.Actor = player;
+            weigh.Cell = cell;
+            weigh.Object = obj;
+            weigh.Nav = Zone.CalculateNav(player, Autoexploring: true, IgnoreCreatures: true);
+            weigh.Weight = obj.GetIntProperty("NavigationWeight");
+            obj.HandleEvent(weigh);
+            bool heavy = weigh.Weight > Harmless;
+            GetNavigationWeightEvent.ResetTo(ref weigh);
+            return heavy || Stops(cell, obj, player);
+        }
+
+        private static bool Stops(Cell cell, GameObject obj, GameObject player)
+        {
+            var stop = PooledEvent<InterruptAutowalkEvent>.FromPool();
+            stop.Actor = player;
+            stop.Cell = cell;
+            return !obj.HandleEvent(stop) && stop.IndicateObject == obj;
         }
 
         private static Rank? RankOf(GameObject obj)

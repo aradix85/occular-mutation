@@ -191,7 +191,7 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 - **Messages.** Everything the game writes in its message log is read as it appears.
 - **Your health.** You hear a warning when your health drops to half and again at a quarter. New and ended status effects, such as being on fire or stuck, are announced too.
 - **New zones.** Entering a zone announces where you are.
-- **Things around you.** As you walk you hear what comes near, with where it is: "Door, 5 west, 2 north. Sign, 4 east. Chest, 6 north." Danger comes first, such as "Danger, acid, 2 east", and again when it is one step away. Each thing is named once, until you have been away from it for a while. Shift+F10 chooses how much you hear:
+- **Things around you.** As you walk you hear what comes near, with where it is: "Door, 5 west, 2 north. Sign, 4 east. Chest, 6 north." Danger comes first, such as "Danger, acid, 2 east", and again when it is one step away. It is whatever the game itself walks around: fire, heat, gas, harmful or deep liquid, shafts, webs, plants that hurt. Each thing is named once, until you have been away from it for a while. Shift+F10 chooses how much you hear:
   - **Brief**, the default, names one thing per step: danger, doors and stairs.
   - **Standard** names up to three, and adds landmarks such as signs, shrines and campfires, containers, items and furniture.
   - **Full** names up to five from further away, and adds large groups of plants, such as "Watervine, 14 together, 4 to 11 west".
