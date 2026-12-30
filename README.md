@@ -242,6 +242,7 @@ The **Build Summary** at the end opens on its first card. Left and Right read wh
 Moving through any list reads the selected item and its position. Popups read their title, text and first choice. When you type a name, each character is read back.
 
 - **Inventory and containers** announce each category as you move into it.
+- **Other mods** can add words to a row, such as how an item compares with yours. They are read with the row.
 - **Item stats** that the game shows as symbols are read by name: armour as "AV 2, DV 0", weapons as "PV 6, damage 1d2+1", with the strength limit where the game shows one.
 - **Bits** are named, such as "bits: 1 scrap metal, 1 scrap electronics", after items you can disassemble once you have the Disassemble skill, and in messages about the bits you receive.
 - **Alt** on an item reads its description and the equipped item it would replace.
