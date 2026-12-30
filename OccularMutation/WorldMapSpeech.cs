@@ -106,20 +106,30 @@ namespace OccularMutation
         }
 
         // Known locations within a few zones of a local map, described by zone offset.
-        // The edge is the one to walk to first on the way there; none for what is right above or below.
-        internal static List<(string Name, string Edge)> NearbyNotes(Zone zone, int reach = 3)
+        internal static List<(string Name, string Edge, JournalMapNote Note)> NearbyNotes(Zone zone, int reach = 3)
         {
-            var result = new List<(int Far, string Name, string Edge)>();
-            if (zone == null || zone.IsWorldMap() || zone is InteriorZone) return new List<(string, string)>();
+            var result = new List<(int Far, JournalMapNote Note)>();
+            if (zone == null || zone.IsWorldMap() || zone is InteriorZone) return new List<(string, string, JournalMapNote)>();
             foreach (var note in Notes(World(zone)))
             {
                 int dx = note.ResolvedX - zone.ResolvedX, dy = note.ResolvedY - zone.ResolvedY, dz = note.ZoneZ - zone.Z;
                 if (Math.Abs(dx) > reach || Math.Abs(dy) > reach || (dx == 0 && dy == 0 && dz == 0)) continue;
-                string edge = dx == 0 && dy == 0 ? null : Math.Abs(dx) >= Math.Abs(dy) ? (dx < 0 ? "west" : "east") : dy < 0 ? "north" : "south";
-                result.Add((Math.Max(Math.Abs(dx), Math.Abs(dy)) * 100 + Math.Abs(dz), Join(Clean(note.Text), ZoneOffset(dx, dy, dz)), edge));
+                result.Add((Math.Max(Math.Abs(dx), Math.Abs(dy)) * 100 + Math.Abs(dz), note));
             }
             result.Sort((a, b) => a.Far.CompareTo(b.Far));
-            return result.ConvertAll(entry => (entry.Name, entry.Edge));
+            return result.ConvertAll(entry =>
+            {
+                var (name, edge) = From(zone, entry.Note);
+                return (name, edge, entry.Note);
+            });
+        }
+
+        // The place with the way there, and the edge of the zone to walk to first; none for what is right above or below.
+        internal static (string Name, string Edge) From(Zone zone, JournalMapNote note)
+        {
+            int dx = note.ResolvedX - zone.ResolvedX, dy = note.ResolvedY - zone.ResolvedY;
+            string edge = dx == 0 && dy == 0 ? null : Math.Abs(dx) >= Math.Abs(dy) ? (dx < 0 ? "west" : "east") : dy < 0 ? "north" : "south";
+            return (Join(Clean(note.Text), ZoneOffset(dx, dy, note.ZoneZ - zone.Z)), edge);
         }
     }
 }
