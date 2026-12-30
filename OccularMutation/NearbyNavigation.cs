@@ -295,7 +295,8 @@ namespace OccularMutation
                 Popup.Show(CategoryName(from) + ": nothing found.");
                 return;
             }
-            int chosen = Popup.PickOption(CategoryName(from), Options: labels, AllowEscape: true, ForceNewPopup: true);
+            int chosen = Popup.PickOption(CategoryName(from), Options: labels, AllowEscape: true, ForceNewPopup: true,
+                DefaultSelected: Math.Max(0, choices.FindIndex(item => item.Same(selected))));
             from = player.CurrentCell;
             if (chosen < 0) return;
             if (chosen == choices.Count)
