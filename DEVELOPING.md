@@ -55,10 +55,10 @@ It lists each check and ends with "All checks passed" or the number that failed.
 
 ```sh
 dotnet build dev/WordingChecks.csproj -p:QudDir="path/to/Caves of Qud"
-dev/bin/Debug/net8.0/OccularMutation-WordingChecks.exe
+dotnet run --project dev/GameRuntime.csproj -- "path/to/Caves of Qud" dev/bin/Debug/netstandard2.1/OccularMutation-WordingChecks.dll
 ```
 
-The same for menus, the status keys, messages, popups, aiming and places. It loads the game's assemblies, but doesn't start the game.
+The same for menus, the status keys, messages, popups, aiming and places. It doesn't start the game, but runs on the Mono that comes with it: since 2.0.213 no .NET can load the game's assemblies.
 
 ## Speech check
 
