@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using HarmonyLib;
 using Qud.UI;
@@ -146,10 +147,9 @@ namespace OccularMutation
         // All that Qud would list of a square, the uppermost first; where that is nothing, what is seen there.
         private static string Things(Cell cell)
         {
-            var names = new List<string>();
-            if (cell != null && cell.IsVisible() && cell.IsLit())
-                foreach (var obj in cell.Objects)
-                    if (obj.HasPart("Description") && obj.ShouldShowInNearbyItemsList() && !names.Contains(Clean(obj.DisplayName))) names.Insert(0, Clean(obj.DisplayName));
+            if (cell == null || !cell.IsVisible() || !cell.IsLit()) return VisibleTile(cell);
+            var names = cell.Objects.Where(obj => obj.HasPart("Description") && !obj.HasTag("Cosmetic") && obj.ShouldShowInNearbyItemsList())
+                .OrderByDescending(obj => obj.Render?.RenderLayer ?? 0).Select(obj => Clean(obj.DisplayName)).Distinct().ToList();
             return names.Count == 0 ? VisibleTile(cell) : string.Join(" and ", names);
         }
 

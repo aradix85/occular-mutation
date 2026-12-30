@@ -17,7 +17,7 @@ namespace OccularMutation
         private static readonly Regex word = new Regex(@"\p{L}{2,}");
         private const int MostRows = 3;
         private static readonly HashSet<string> readElsewhere = new HashSet<string> { "WorldCreationProgress", "Sifrah" };
-        private static string lastView;
+        private static string lastView, failedView;
         private static HashSet<(string, bool)> lastRows;
         private static Point2D lastFocus;
 
@@ -26,7 +26,13 @@ namespace OccularMutation
         {
             // An error here would stop the game from drawing.
             try { Read(Buffer); }
-            catch (System.Exception error) { UnityEngine.Debug.LogError("[OccularMutation] Text screen: " + error); }
+            catch (System.Exception error)
+            {
+                // It is drawn many times a second.
+                string view = GameManager.Instance?.CurrentGameView;
+                if (view != failedView) UnityEngine.Debug.LogError("[OccularMutation] Text screen " + view + ": " + error);
+                failedView = view;
+            }
         }
 
         private static void Read(ScreenBuffer Buffer)

@@ -156,10 +156,10 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | F4 | Repeat: reads the tutorial instruction, the open popup, the selected menu row with its details, or else the last thing said. |
 | F6 | Your location and status: the zone, your column and row, health, effects, food and water, level and experience, carried weight, money, temperature and time of day, and the short figures of the status bar, such as AV and DV. |
 | Shift+F6 | Light and time: the part of the day, how far you can see and by what light, when dawn or dusk will change it, and whether your torch is lit. |
-| F7 | The eight squares around you, clockwise from north. |
+| F7 | The eight squares around you, clockwise from north, with everything on each. |
 | Shift+F7 | How far you can go in each of the eight directions, and what stops you: a wall, a creature, the zone edge, darkness or ground out of sight. |
 | Ctrl+F7 | This place: its shape and exits, the ground, everything of note around you, and the light. |
-| F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are and how they feel about you. |
+| F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are, how they feel about you and how dangerous an enemy is, and last those you only hear, smell or sense, however far. |
 | Ctrl+F8 | Your loaded weapons with the ammunition left, then all your abilities with the key of each, whether it is on, and how many rounds until it is ready. Those beyond the first ten have no number. |
 | F10 | Turn footstep and wall sounds on or off. |
 | Shift+F10 | Change how much of your surroundings is described as you walk: off, brief, standard or full. |
@@ -189,12 +189,13 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 ## What you hear while you play
 
 - **Footsteps.** Each step plays a footstep, or a splash when you walk through liquid. Walking into a wall or other solid object plays a dull knock, and the game usually says what stopped you. F10 turns these sounds off.
-- **What you walk past.** The game itself says what you pass, such as "You pass by a torch". If you turn on the game's terse messages option, which leaves that line out, Occular Mutation says "Here: torch" instead.
-- **Creatures coming into view.** Hostile creatures are announced with where they are, for example "In view: snapjaw scavenger, hostile, 4 east, 1 north". When a hostile creature slips out of view you hear where it was: "Lost sight of snapjaw scavenger, last 6 east". Settings can include every creature, or turn this off.
-- **Messages.** Everything the game writes in its message log is read as it appears.
-- **Your health.** You hear a warning when your health drops to half and again at a quarter. New and ended status effects, such as being on fire or stuck, are announced too.
+- **What you walk past.** The game itself says what you pass, such as "You pass by a torch". Where that line is missing, because of the game's terse messages option or a mod, Occular Mutation says "Here: torch" instead.
+- **Creatures coming into view.** Hostile creatures are announced with where they are, for example "In view: snapjaw scavenger, hostile, 4 east, 1 north". A creature that comes and goes behind corners while you walk automatically is announced once. When a hostile creature slips out of view you hear where it was: "Lost sight of snapjaw scavenger, last 6 east". Settings can include every creature, or turn this off. With sharp hearing or another such sense you also hear of enemies you can't see, once you know what they are: "snapjaw scavenger, heard, 4 west".
+- **Messages.** Everything the game writes in its message log is read as it appears, and so are words that it only shows floating over you or another creature, such as "mobility impaired".
+- **Your health.** You hear a warning when your health drops to half and again at a quarter. New and ended status effects, such as being on fire, frozen or stuck, are announced too, and hunger and thirst whenever they change.
 - **New zones.** Entering a zone announces where you are.
-- **Things around you.** As you walk you hear what comes near, with where it is: "Door, 5 west, 2 north. Sign, 4 east. Chest, 6 north." Danger comes first, such as "Danger, acid, 2 east", and again when it is one step away. Each thing is named once, until you have been away from it for a while. Shift+F10 chooses how much you hear:
+- **Your companions.** You hear when the health of a companion in view drops to half and to a quarter.
+- **Things around you.** As you walk you hear what comes near, with where it is: "Door, 5 west, 2 north. Sign, 4 east. Chest, 6 north." Danger comes first, such as "Danger, acid, 2 east", and again when it is one step away. It is whatever the game itself walks around: fire, heat, gas, harmful or deep liquid, shafts, webs, plants that hurt. Each thing is named once, until you have been away from it for a while. Shift+F10 chooses how much you hear:
   - **Brief**, the default, names one thing per step: danger, doors and stairs.
   - **Standard** names up to three, and adds landmarks such as signs, shrines and campfires, containers, items and furniture.
   - **Full** names up to five from further away, and adds large groups of plants, such as "Watervine, 14 together, 4 to 11 west".
@@ -205,6 +206,8 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 - **The ground.** At the standard and full levels, when the ground changes you hear what you are walking on and which way a path runs, such as "Dirt path, north to south", "Path crosses here: north, south, east, west", "Off the path" or "Salty water".
 - **Time of day.** Outdoors and on the world map you hear each new part of the day in Qud's words and in plain ones, such as "Hindsun, mid-afternoon". Around dawn and dusk you also hear what the light will do: "Jeweled Dusk, early evening. Light starts to fail in about 10 turns. Full dark in about 90 turns." Underground, new parts of the day are only announced at the full level of description.
 - **Light.** When the light changes you hear how far you can see before darkness, and what lights the way: "Dark beyond 4 squares, lit by your torch", "Dim. You see about 38 squares" or "Full daylight". Going underground, total darkness and blindness are announced too. In the dark you also hear of lights further off, such as "Light in the dark, 9 east, 2 north, torch sconce".
+
+Notices that slide into a corner of the screen, such as achievements, are read as well.
 
 Press F4 at any time to hear the last thing again.
 
@@ -222,7 +225,7 @@ The tutorial is a good place to get used to the mod. Some tips:
 
 Climbing onto the world map tells you the region, your column and row on the world map, the terrain and any place you know of there. Each step plays a footstep and reads the terrain you pass.
 
-On the world map the locator lists known locations, nearest first: places from your journal and the nearest square of each named landmark. Press Delete to travel there, or Home to hear the remaining distance after each step. When you arrive, you hear the key that descends into the place. If the place sits off-centre in its parasang, you also hear which way to walk once you are inside.
+On the world map the locator lists known locations, nearest first: places from your journal, with "tracked" for those you track, and the nearest square of each named landmark. Press Delete to travel there, or Home to hear the remaining distance after each step. When you arrive, you hear the key that descends into the place. If the place sits off-centre in its parasang, you also hear which way to walk once you are inside.
 
 ## Fighting
 
@@ -230,13 +233,15 @@ Walk into a creature to attack it with your weapon. **F8** tells you where nearb
 
 When you throw something (T) or fire a missile weapon (F), you hear what you are using and its range. Each move of the aiming cursor reads where it is, the creature there with its wounds, attitude and difficulty, whether it is out of range, what is in the way, and how much cover protects the target. Space or Enter fires, and Escape cancels. Abilities that need a target are aimed the same way.
 
+What changes in the bar on the screen while you aim is read too: the ways of firing you have learned and when they are ready, whether your target is marked, and whether the cursor is locked. **F4** reads the whole bar.
+
 Look (L) works the same way when you only want to look. Where the game has a description, you hear it with the creature's attitude, difficulty and wounds.
 
 ## Character creation
 
 Everything in character creation is read: each step, every choice, mutation costs and levels, and starting locations. Choosing a preset character is the quickest way to start.
 
-The **Attributes** screen: Left and Right move between attributes, Up and Down choose Raise or Lower, and the Accept button applies it. You hear each score, the cost to raise it and the points left.
+The **Attributes** screen: Left and Right move between attributes, Up and Down choose Raise or Lower, and the Accept button applies it. You hear each score, its modifier, the cost to raise it and the points left, and on arriving at an attribute where its bonuses come from and what it does.
 
 The **Build Summary** at the end opens on its first card. Left and Right read whole cards, Up and Down read the lines on a card, and Right from the last card reaches Next.
 
@@ -247,14 +252,16 @@ Moving through any list reads the selected item and its position. Popups read th
 - **Inventory and containers** announce each category as you move into it.
 - **Item stats** that the game shows as symbols are read by name: armour as "AV 2, DV 0", weapons as "PV 6, damage 1d2+1", with the strength limit where the game shows one.
 - **Bits** are named, such as "bits: 1 scrap metal, 1 scrap electronics", after items you can disassemble once you have the Disassemble skill, and in messages about the bits you receive.
-- **Alt** on an item reads its description and the equipped item it would replace.
-- **Equipment** tells you the weight you carry, your limit and your drams of water when it opens, and reads each body part and what is in it. F4 repeats the selected slot or item, then these totals.
+- **Alt** or **F4** on an item reads its description and the equipped item it would replace.
+- **Equipment** tells you the weight you carry, your limit and your drams of water when it opens, and reads each body part and what is in it. F4 repeats the selected slot or item with its description, then these totals.
 - **The character sheet** tabs read your attributes, skills, abilities, journal, quests, reputation with each faction and the message history. Attributes and Skills tell you how many points you have to spend when you open them and after you spend some. Each skill and power says whether you have learned it, what it costs, whether you can afford it, and which of its requirements you meet. In Attributes, Skills, Abilities and Tinkering, F4 adds the selected entry's details.
 - **Sections and filters** are named when they change: the section of the journal, building or modifying in Tinkering, equipment or cybernetics, and the categories a list is filtered to. Press Ctrl+Tab in the Tinkering list to switch between building and modifying, or on Equipment to switch between equipment and cybernetics.
 - **Journal** notes say whether you can trade them, and locations whether you are tracking them. Enter on a location starts or stops tracking it.
 - **Tinkering** reads each recipe with its cost in words, such as "Cost 2 scrap metal, 1 scrap electronics", and F4 adds the description, which ingredients you have, and how many of the needed bits you have. On a category, F4 lists all your bits.
 - **Trading** marks each row and category as Theirs or Yours. Whenever the selection changes you hear the offer you are putting together, such as "Offer: theirs 11.43 drams, yours 1.75 drams. You would pay 10 drams. You have 96 drams." Nothing changes hands until you make the offer.
 - **Conversations**, books, terminals, saved games and the mod manager are read too.
+
+Screens that a mod draws itself as text are read whole when they open, then whatever changes on them.
 
 ## Sifrah games
 

@@ -14,9 +14,9 @@ internal static class GameRuntime
     private static int Main(string[] arguments)
     {
         string game = Path.GetFullPath(arguments[0]), program = Path.GetFullPath(arguments[1]);
-        string managed = Path.Combine(game, "CoQ_Data", "Managed"), mono = Path.Combine(game, "MonoBleedingEdge");
-        var library = NativeLibrary.Load(OperatingSystem.IsWindows() ? Path.Combine(mono, "EmbedRuntime", "mono-2.0-bdwgc.dll")
-            : Path.Combine(game, "CoQ_Data", "MonoBleedingEdge", "x86_64", "libmonobdwgc-2.0.so"));
+        bool windows = OperatingSystem.IsWindows();
+        string managed = Path.Combine(game, "CoQ_Data", "Managed"), mono = Path.Combine(game, windows ? "" : "CoQ_Data", "MonoBleedingEdge");
+        var library = NativeLibrary.Load(windows ? Path.Combine(mono, "EmbedRuntime", "mono-2.0-bdwgc.dll") : Path.Combine(mono, "x86_64", "libmonobdwgc-2.0.so"));
         T Call<T>(string name) where T : Delegate => Marshal.GetDelegateForFunctionPointer<T>(NativeLibrary.GetExport(library, name));
         Call<SetDirs>("mono_set_dirs")(managed, Path.Combine(mono, "etc"));
         Call<SetPath>("mono_set_assemblies_path")(managed);

@@ -45,15 +45,19 @@ namespace OccularMutation
         {
             var names = new List<string> { Terrain(cell) };
             var places = new List<string>();
+            bool named = false;
             foreach (var note in Notes(World(cell?.ParentZone)))
             {
                 string name = Clean(note.Text);
+                // The square of a village has its name already.
+                if (note.ParasangX == cell.X && note.ParasangY == cell.Y && note.Tracked && name.Equals(names[0], StringComparison.OrdinalIgnoreCase)) named = true;
                 if (note.ParasangX == cell.X && note.ParasangY == cell.Y && !names.Exists(n => n.Equals(name, StringComparison.OrdinalIgnoreCase)))
                 {
                     names.Add(name);
                     places.Add(name + Tracked(note));
                 }
             }
+            if (named) places.Insert(0, "Tracked");
             return places.Count == 0 ? null : Join(places.ToArray());
         }
 

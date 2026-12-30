@@ -15,8 +15,11 @@ namespace OccularMutation
                 if (obj == player || obj.CurrentCell == null || (obj.IsVisible() && obj.CurrentCell.IsLit())) continue;
                 string how = null;
                 bool known = false;
+                // Some are kept from these senses, and Qud then draws nothing.
+                bool sharp = obj.CanHypersensesDetect();
                 foreach (var effect in obj.Effects)
                 {
+                    if (!sharp && !(effect is SenseRobotEffect)) continue;
                     var (sense, identified) = Sense(effect, player);
                     if (sense == null || (how != null && !identified)) continue;
                     how = sense;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Qud.UI;
 using XRL;
 using XRL.World.Parts;
@@ -21,6 +22,7 @@ namespace OccularMutation
                     (ability.Command, Name: Clean(ability.DisplayName), ability.Enabled, ability.CooldownRounds, On: ability.Toggleable ? ability.ToggleState : (bool?)null)).ToList();
                 manager.uiQueue.queueTask(() =>
                 {
+                    if (manager.CurrentGameView != XRL.UI.Options.StageViewID) return;
                     parts.AddRange(abilities.Select(ability => Ability(Key(ability.Command), ability.Name, ability.Enabled, ability.CooldownRounds, ability.On)));
                     SpeechWish.Announce(parts.Count == 0 ? "No abilities" : string.Join(". ", parts), true);
                 });
@@ -43,13 +45,15 @@ namespace OccularMutation
             (key.Length > 0 ? key + ", " : "") + name + (on == null ? "" : on.Value ? ", on" : ", off") +
             (!enabled ? ", disabled" : rounds > 0 ? ", ready in " + rounds + (rounds == 1 ? " round" : " rounds") : "");
 
+        private static readonly Regex firstKey = new Regex(@"^.*?(?=,| or |$)");
+
         // An ability's own key, or the number that the page of the bar gives it; "1 or Shift+1" is one number, for Shift shows the next page.
         private static string Key(string command)
         {
             string own = KeyNames.For(command);
             if (own.Length > 0) return own;
             foreach (var number in AbilityBar.hotkeyAbilityCommands)
-                if (number.Value.Command == command) return KeyNames.For(number.Key).Split(' ')[0];
+                if (number.Value.Command == command) return firstKey.Match(KeyNames.For(number.Key)).Value;
             return "";
         }
     }
