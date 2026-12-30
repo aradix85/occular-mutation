@@ -5,12 +5,12 @@ Occular Mutation speaks the game through your screen reader. These keys work whi
 
 {{W|Finding things}}
 
-~OccularMutationNext and ~OccularMutationPrevious step through targets in the current category, nearest first, with their direction and distance.
-~OccularMutationNextCategory and ~OccularMutationPreviousCategory change the category: everything, creatures, items, doors and stairs, points of interest, and map notes. On the world map the category is known locations.
+~OccularMutationNext and ~OccularMutationPrevious step through the current list, nearest first, with direction and distance.
+~OccularMutationNextCategory and ~OccularMutationPreviousCategory change the list: loot, people and creatures, enemies, water and plants, ways out, other things, and marked places. Empty lists are passed over. On the world map the list is known locations.
 ~OccularMutationGuide starts or stops guidance to the target. While guiding, each step speaks the remaining distance.
 ~OccularMutationWhere speaks the way to the guided or selected target.
 ~OccularMutationAutowalk walks to the target. Any key stops the walk.
-~OccularMutationNearby lists the category as a menu, with Look for creatures.
+~OccularMutationNearby shows the list as a menu. Choosing something there walks to it and does what fits: open, take, talk, use; an enemy is looked at.
 
 {{W|Reading the map}}
 

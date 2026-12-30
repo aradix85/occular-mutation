@@ -80,11 +80,8 @@ namespace OccularMutation
 
         private static Rank? RankOf(GameObject obj)
         {
-            switch (NearbyNavigation.Classify(obj))
-            {
-                case NearbyNavigation.Kind.Exit: return obj.GetPart<StairsDown>()?.PullDown == true ? (Rank?)null : Rank.Exit;
-                case NearbyNavigation.Kind.Item: return Rank.Goods;
-            }
+            if (NearbyKinds.IsExit(obj)) return obj.GetPart<StairsDown>()?.PullDown == true ? (Rank?)null : Rank.Exit;
+            if (obj.IsTakeable()) return Rank.Goods;
             if (obj.GetPart<Harvestable>()?.Ripe == true) return Rank.Furnishing;
             if (!kinds.TryGetValue(obj.Blueprint, out var rank)) kinds[obj.Blueprint] = rank = Kind(obj);
             return rank;
