@@ -116,12 +116,12 @@ namespace OccularMutation
                 text = Join(Clean(button.menuOption?.Description), "Button");
             }
             var row = text.Length == 0 ? FocusedRow(active) : null;
-            string added = row == null ? "" : AddedLabels(row);
+            string labelled = null;
             if (row != null)
             {
                 owner = row.GetComponentInParent<WindowBase>();
                 text = DescribeRow(row.FrameworkControl, active);
-                if (text.Length == 0) text = RowLabels(row);
+                if (text.Length == 0) text = labelled = RowLabels(row);
             }
             if (owner != null) window = owner;
             bool status = statusWindow != null && active != null && active.IsInside(statusWindow.screenGlobalContext);
@@ -133,12 +133,12 @@ namespace OccularMutation
                 if (data is ButtonBar.ButtonBarButtonData tab) text = Join(Clean(tab.label), "Tab");
                 else if (data is SaveInfoData save && save.SaveGame != null)
                     text = Join(Clean(save.SaveGame.Name), Clean(save.SaveGame.Description), Clean(save.SaveGame.Info),
-                        "Last saved " + save.SaveGame.SaveTime);
+                        "Last saved " + save.SaveGame.SaveTime, row?.FrameworkControl is SaveManagementRow saved && saved.modsDiffer.activeSelf ? "Mods differ" : null);
                 else if (text.Length == 0 && data is EquipmentLineData slot && slot.bodyPart != null) text = Equipment(slot);
                 else if (data is CyberneticsTerminalLineData terminalRow) text = Clean(terminalRow.Text);
                 else if (data is MenuOption action) text = CharacterCreationSpeech.Describe(action);
                 else if (text.Length == 0) text = Clean(data?.Description);
-                if (!text.Contains(added)) text = Join(text, added);
+                if (row != null && text != labelled) text = Join(text, AddedLabels(row));
                 if (text.Length != 0 && !(window is BookScreen)) text += ", " + (index + 1) + " of " + list.length;
             }
             string panel = null;
@@ -364,6 +364,16 @@ namespace OccularMutation
             return RowLabels(row, held);
         }
 
+        private static string DescribePick(PickGameObjectLineData data, UITextSkin label)
+        {
+            var item = data.go;
+            if (item == null) return Expander(Label(label));
+            string context = PickGameObjectScreen.ShowContext ? item.GetListDisplayContext(XRL.The.Player) : null;
+            bool owned = PickGameObjectScreen.NotePlayerOwned && item.OwnedByPlayer;
+            return Join(Clean(item.DisplayName), owned ? "Owned by you" : null, Clean(context),
+                Behind(label, context != null ? "[" + context + "]" : owned ? "[owned by you]" : item.DisplayName), item.GetWeight() + " lb");
+        }
+
         private static string Equipment(EquipmentLineData slot)
         {
             var part = slot.bodyPart;
@@ -384,7 +394,7 @@ namespace OccularMutation
                 return Join(Label(item.text), Label(item.itemWeightText));
             }
             if (control is EquipmentLine gear && gear.GetNavigationContext() is EquipmentLine.Context equipment && equipment.data?.bodyPart != null)
-                return Join(Equipment(equipment.data), Behind(gear.text, equipment.data.bodyPart.GetCardinalDescription()));
+                return Join(Equipment(equipment.data), Behind(gear.text, equipment.data.bodyPart.GetCardinalDescription()), Behind(gear.itemText, gear.tooltipGo?.DisplayName ?? "-"));
             if (control is CharacterAttributeLine attribute && attribute.GetNavigationContext() is CharacterAttributeLine.Context stat)
                 return Join(stat.data?.stat == "CP" ? "Compute Power" : Clean(stat.data?.data?.GetDisplayName() ?? stat.data?.stat), Label(attribute.valueText), VisibleLabel(attribute.modifierText),
                     Behind(attribute.attributeText, stat.data?.data?.GetShortDisplayName() ?? stat.data?.stat));
@@ -392,7 +402,7 @@ namespace OccularMutation
                 bit.data != null && XRL.World.Tinkering.BitType.BitMap.TryGetValue(bit.data.cBit, out var bitType))
                 return Join(Clean(bitType.Description), Label(bits.amountText));
             if (control is FactionsLine faction)
-                return Join(Label(faction.barText), Label(faction.barReputationText), Label(faction.expanderText) == "+" ? "Collapsed" : "Expanded",
+                return Join(Label(faction.barText), Label(faction.barReputationText), Label(faction.expanderText).Contains("+") ? "Collapsed" : "Expanded",
                     VisibleLabel(faction.detailsText), VisibleLabel(faction.detailsText2), VisibleLabel(faction.detailsText3));
             if (control is FilterBarCategoryButton filter)
                 return Join(CharacterSheetSpeech.Category(filter.category), "Filter", filter.categoryEnabled ? "On" : "Off");
@@ -412,11 +422,12 @@ namespace OccularMutation
                 return Join(side, Label(trade.text), Label(trade.rightFloatText),
                     data.numberSelected > 0 ? data.numberSelected + " selected" : null);
             }
-            if (control is PickGameObjectLine pick) return Join(Expander(Label(pick.text)), Label(pick.rightFloatText).Replace("#", " lb"));
+            if (control is PickGameObjectLine pick && pick.GetNavigationContext() is PickGameObjectLine.Context picked && picked.data != null)
+                return DescribePick(picked.data, pick.text);
             if (control is AbilityManagerLine ability && ability.GetNavigationContext() is AbilityManagerLine.Context entry)
             {
                 var data = entry.data;
-                if (data?.category != null) return Join(Clean(data.category), data.collapsed ? "Collapsed" : "Expanded");
+                if (data?.category != null) return Expander(Label(ability.text));
                 return Label(ability.text);
             }
             if (control is TinkeringLine recipe && recipe.GetNavigationContext() is TinkeringLine.Context schematic && schematic.data != null)
@@ -435,7 +446,8 @@ namespace OccularMutation
                 return Join(Expander(Label(quest.titleText)), VisibleLabel(quest.giverText), VisibleLabel(quest.bodyText));
             if (control is JournalLine note)
                 return note.GetNavigationContext() is JournalLine.Context journal && journal.data?.entry != null
-                    ? Join(CharacterSheetSpeech.Note(journal.data.entry), Behind(note.text, journal.data.entry.GetDisplayText())) : Join(Expander(VisibleLabel(note.headerText)), VisibleLabel(note.text));
+                    ? Join(CharacterSheetSpeech.Note(journal.data.entry), Behind(note.text, journal.data.entry.GetDisplayText()),
+                        Behind(note.headerText, (journal.data.entry as Qud.API.JournalRecipeNote)?.Recipe?.GetDisplayName())) : Join(Expander(VisibleLabel(note.headerText)), VisibleLabel(note.text));
             if (control is MessageLogLine log) return Label(log.text);
             if (control is SkillsAndPowersLine skill && skill.GetNavigationContext() is SkillsAndPowersLine.Context skillEntry)
                 return Join(CharacterSheetSpeech.Skill(skillEntry.data), skillEntry.data?.entry?.Skill != null ? Behind(skill.skillText, skillEntry.data.entry.Name)
@@ -464,7 +476,7 @@ namespace OccularMutation
         }
 
         // Mods write behind Qud's own text in a label. Rows that are described from their data say that part as well.
-        private static string Behind(UITextSkin label, string own) => label == null ? null : After(label.text, own);
+        private static string Behind(UITextSkin label, string own) => label == null || !label.isActiveAndEnabled ? null : After(label.text, own);
 
         internal static string VisibleLabel(UITextSkin text) => text != null && text.isActiveAndEnabled ? Label(text) : "";
 
