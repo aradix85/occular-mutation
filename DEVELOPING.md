@@ -13,7 +13,7 @@ Caves of Qud compiles a mod's C# files itself when it loads them, so the release
 
 | Path | What it is |
 | --- | --- |
-| `OccularMutation/` | The mod: C# sources, the game's XML for commands, options and the help topic, `manifest.json` and the sounds. |
+| `OccularMutation/` | The mod: C# sources, the game's XML for commands, options and the help topic, `Strings.xml` with everything that is said, `manifest.json` and the sounds. |
 | `OccularMutation.csproj` | A compile check against the game's assemblies. |
 | `installer/` | The Windows installer, a .NET Framework 4.8 program that carries the mod files, and its checks in `installer/tests`. |
 | `linux/setup.sh` | The Linux installer. |
@@ -38,7 +38,9 @@ To try the mod, copy the `OccularMutation` folder into Qud's mods folder, with a
 
 Every feature is a set of Harmony patches on the game's screens and systems, one file per area: menus, character creation, exploration, the world map, targeting, Sifrah games, the tutorial and so on. `SpeechWish.cs` owns the speech session. It loads Prism once, queues and deduplicates announcements, and keeps separate channels so that a health warning isn't cut off by the next message. `SpokenText.cs` turns the game's markup and font glyphs into words. `KeyNames.cs` names keys from the player's current bindings.
 
-`SurroundingsSpeech.cs` describes the world as the player moves. Qud calls its start-of-turn callbacks before it works out light and sight for the turn, so `TurnSpeech.cs` only marks a reading as due, and the reading runs in a callback after the next redraw. `LightSpeech.cs` reads the light and `ThingSpeech.cs` finds and ranks what is near, and `GroundSpeech.cs` follows the ground underfoot. The wording and rules are in `SurroundingsText.cs` and `SpaceText.cs`, which use none of the game's types so that they can be checked on their own.
+The code holds no words itself. `Strings.xml` has every text, in the form of the game's own `<strings>` tables, and the code asks for one by its ID through `Wording.cs`: `_S("Place", 2, 5)` is "2 of 5", and `Count("Drams", 1)` takes `Drams.1` where the file has it. A file of another mod or a translation can replace any of them.
+
+`SurroundingsSpeech.cs` describes the world as the player moves. Qud calls its start-of-turn callbacks before it works out light and sight for the turn, so `TurnSpeech.cs` only marks a reading as due, and the reading runs in a callback after the next redraw. `LightSpeech.cs` reads the light and `ThingSpeech.cs` finds and ranks what is near, and `GroundSpeech.cs` follows the ground underfoot. The rules are in `SurroundingsText.cs` and `SpaceText.cs`, which use none of the game's types so that they can be checked on their own.
 
 The key bindings in `Commands.xml` follow the convention of other screen reader mods, with the locator on Page Up, Page Down, Home, End and Delete, and F1 left to the game's help. Never bind Insert, which screen readers use.
 

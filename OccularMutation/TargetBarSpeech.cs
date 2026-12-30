@@ -5,6 +5,7 @@ using HarmonyLib;
 using Qud.UI;
 using XRL.UI;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -48,7 +49,7 @@ namespace OccularMutation
         // The bar names what the key will do next, so "Unlock" means that the view is locked. Said when it changes, not on opening.
         private static string Worded(string part, bool opening) =>
             !Regex.IsMatch(part, locks, RegexOptions.IgnoreCase) ? part : opening ? null :
-            part.IndexOf("unlock", System.StringComparison.OrdinalIgnoreCase) >= 0 ? "Locked" : "Unlocked";
+            TargetSpeech.Lock(part.IndexOf("unlock", System.StringComparison.OrdinalIgnoreCase) >= 0);
 
         // The bars for a direction and for placing a field are read whole.
         private static bool Divided => GameManager.Instance.CurrentGameView != "PickTarget" || PickTargetWindow.currentMode == PickTargetWindow.TargetMode.PickCells;

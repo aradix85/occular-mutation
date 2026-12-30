@@ -5,6 +5,7 @@ using XRL.World.Parts;
 using static OccularMutation.SpokenText;
 using Rank = OccularMutation.SurroundingsText.Rank;
 using Sight = OccularMutation.SurroundingsText.Sight;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -69,7 +70,7 @@ namespace OccularMutation
             object key = obj;
             if (obj.IsAflame())
             {
-                name = "fire, " + LightSpeech.Named(obj);
+                name = _S("OnFire", LightSpeech.Named(obj));
                 key = "fire";
             }
             else if (obj.HasPart<Gas>())
@@ -81,7 +82,7 @@ namespace OccularMutation
                 if (obj.IsOpenLiquidVolume() && !cell.HasBridge())
                 {
                     if (obj.IsDangerousOpenLiquidVolume()) name = Clean(obj.LiquidVolume.GetLiquidName());
-                    else if (ahead && obj.IsSwimmingDepthLiquid()) name = "deep water, " + Clean(obj.LiquidVolume.GetLiquidName());
+                    else if (ahead && obj.IsSwimmingDepthLiquid()) name = _S("DeepWater", Clean(obj.LiquidVolume.GetLiquidName()));
                 }
                 else if (obj.GetPart<StairsDown>()?.PullDown == true) name = LightSpeech.Named(obj);
             }
@@ -91,7 +92,7 @@ namespace OccularMutation
                 // Beside a fire the ground itself is too hot; what burns there says more than its name.
                 if (obj.Physics?.Temperature > Hot)
                 {
-                    name = "heat, " + ExplorationSpeech.VisibleTile(cell);
+                    name = _S("Heat", ExplorationSpeech.VisibleTile(cell));
                     key = "heat";
                 }
             }

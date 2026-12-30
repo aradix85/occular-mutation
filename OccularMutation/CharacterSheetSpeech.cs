@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Qud.API;
 using Qud.UI;
 using XRL;
@@ -10,6 +11,7 @@ using XRL.World.Skills;
 using XRL.World.Tinkering;
 using static OccularMutation.ItemMenuSpeech;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -36,15 +38,14 @@ namespace OccularMutation
         {
             var player = (tab as InventoryAndEquipmentStatusScreen)?.GO;
             if (player == null) return null;
-            int drams = player.GetFreeDrams();
-            return Join("Carrying " + player.GetCarriedWeight() + " of " + player.GetMaxCarriedWeight() + " lb", drams + (drams == 1 ? " dram" : " drams") + " of water");
+            return Join(_S("Carrying", player.GetCarriedWeight(), player.GetMaxCarriedWeight()), Count("DramsOfWater", player.GetFreeDrams()));
         }
 
         // The part of a tab that its list is showing, where the tab has more than one.
         internal static string Mode(IStatusScreen tab)
         {
             if (tab is JournalStatusScreen journal) return Clean(JournalScreen.GetTabDisplayName(journal.currentInfo.Name));
-            if (tab is TinkeringStatusScreen tinkering) return tinkering.CurrentCategory == 0 ? "Build" : "Modifications";
+            if (tab is TinkeringStatusScreen tinkering) return _S(tinkering.CurrentCategory == 0 ? "Build" : "Modifications");
             return "";
         }
 
@@ -54,10 +55,12 @@ namespace OccularMutation
             if (!(tab is InventoryAndEquipmentStatusScreen) && !(tab is TinkeringStatusScreen)) return "";
             var names = new List<string>();
             foreach (var category in sheet.filterBar.enabledCategories) names.Add(Category(category));
-            return "Filter: " + string.Join(", ", names);
+            return _S("FilteredBy", string.Join(", ", names));
         }
 
-        internal static string Category(string name) => name == "*All" ? "All" : Clean(name);
+        internal static string Category(string name) => name == "*All" ? _S("AllCategories") : Clean(name);
+
+        private static readonly Regex rank = new Regex(@"^RANK (\d+)/(\d+)$");
 
         // The focused row's own details. The sheet shows a pane for each list side by side, and does not always refresh
         // the pane when its first row changes, so this refreshes the row's pane and reads only that one.
@@ -75,7 +78,7 @@ namespace OccularMutation
             {
                 powers.HandleHighlightMutation(power.data);
                 // Shown as "[Physical Mutation]" and "RANK 3/10".
-                return Join(Label(powers.mutationTypeText).Trim('[', ']'), Label(powers.mutationRankText).Replace("RANK", "Rank").Replace("/", " of "),
+                return Join(Label(powers.mutationTypeText).Trim('[', ']'), rank.Replace(Label(powers.mutationRankText), found => _S("Rank", _S("Place", found.Groups[1], found.Groups[2]))),
                     Label(powers.mutationsDetails));
             }
             if (row is SkillsAndPowersLine skill && tab is SkillsAndPowersStatusScreen skills &&
@@ -109,7 +112,7 @@ namespace OccularMutation
                 if (cost == null ? count > 0 : cost.TryGetValue(bit, out int needed) && needed > 0)
                     counts.Add(count + " " + BitName(bit));
             }
-            return counts.Count > 0 ? "You have " + string.Join(", ", counts) : cost == null ? "You have no bits" : null;
+            return counts.Count > 0 ? _S("YouHave", string.Join(", ", counts)) : cost == null ? _S("NoBits") : null;
         }
 
         // Qud puts a dollar sign before every note and shows only by its colour whether the note can be traded.
@@ -117,10 +120,10 @@ namespace OccularMutation
         internal static string Note(IBaseJournalEntry entry)
         {
             if (entry is JournalRecipeNote recipe && recipe.Recipe != null)
-                return Join(Clean(recipe.Recipe.GetDisplayName()), "Ingredients: " + Clean(recipe.Recipe.GetIngredients()),
-                    "Effects: " + Clean(recipe.Recipe.GetDescription()));
-            return Join(entry.Has("sultanTombPropaganda") ? "Tomb engraving" : null, Clean(entry.GetDisplayText()),
-                entry is JournalMapNote place ? place.Tracked ? "Tracked" : "Not tracked" : null, entry.Tradable ? "Tradable" : null);
+                return Join(Clean(recipe.Recipe.GetDisplayName()), _S("Ingredients", Clean(recipe.Recipe.GetIngredients())),
+                    _S("Effects", Clean(recipe.Recipe.GetDescription())));
+            return Join(entry.Has("sultanTombPropaganda") ? _S("TombEngraving") : null, Clean(entry.GetDisplayText()),
+                entry is JournalMapNote place ? _S(place.Tracked ? "Tracked" : "NotTracked") : null, entry.Tradable ? _S("Tradable") : null);
         }
 
         // Qud shows only by colour whether a skill is learned, affordable and allowed.
@@ -130,7 +133,7 @@ namespace OccularMutation
             var player = data?.go;
             if (node == null || player == null) return "";
             bool learned = node.IsLearned(player) == SPNode.LearnedStatus.Learned;
-            string state = learned ? "Learned" : "Not learned";
+            string state = _S(learned ? "Learned" : "NotLearned");
             if (node.Skill == null)
                 return Join(Clean(node.Name), state, learned ? null : Cost(node.Power.Cost, node.Power.IsSkillInitiatory, player),
                     learned ? null : Requirements(node.Power, player));
@@ -140,20 +143,20 @@ namespace OccularMutation
                 powers++;
                 if (power.IsLearned(player) == SPNode.LearnedStatus.Learned) known++;
             }
-            return Join(Clean(node.Name), node.Expand ? "Expanded" : "Collapsed", state,
+            return Join(Clean(node.Name), _S(node.Expand ? "Expanded" : "Collapsed"), state,
                 learned ? null : Cost(node.Skill.Cost, node.Skill.Initiatory, player),
-                learned || known > 0 ? known + " of " + powers + " powers learned" : null);
+                learned || known > 0 ? _S("PowersLearned", known, powers) : null);
         }
 
         private static string Cost(int cost, bool initiation, GameObject player) =>
-            initiation ? "Learned only by initiation" : "Cost " + cost + (player.Stat("SP") >= cost ? ", affordable" : ", not enough points");
+            initiation ? _S("LearnedByInitiation") : _S(player.Stat("SP") >= cost ? "Affordable" : "NotEnoughPoints", _S("Cost", cost));
 
         private static string Requirements(PowerEntry power, GameObject player)
         {
             var needs = new List<string>();
             // Until the player has the skill, Qud offers that in place of the power.
             if (power.ParentSkill != null && !power.IsSkillInitiatory && !player.HasSkill(power.ParentSkill.Class))
-                needs.Add("the " + Clean(power.ParentSkill.Name) + " skill" + Met(false));
+                needs.Add(Met(false, _S("TheSkill", Clean(power.ParentSkill.Name))));
             // Any one of these sets of attributes is enough.
             var sets = new List<string>();
             foreach (var set in power.requirements)
@@ -161,27 +164,31 @@ namespace OccularMutation
                 var attributes = new List<string>();
                 for (int i = 0; i < set.Attributes.Count; i++)
                     // Some powers list a minimum of 0.
-                    if (set.Minimums[i] > 0) attributes.Add(set.Minimums[i] + " " + set.Attributes[i] + Met(player.BaseStat(set.Attributes[i]) >= set.Minimums[i]));
-                if (attributes.Count > 0) sets.Add(string.Join(" and ", attributes));
+                    if (set.Minimums[i] > 0) attributes.Add(Met(player.BaseStat(set.Attributes[i]) >= set.Minimums[i], set.Minimums[i] + " " + set.Attributes[i]));
+                if (attributes.Count > 0) sets.Add(Chain("And", attributes));
             }
-            if (sets.Count > 0) needs.Add(string.Join(", or ", sets));
+            if (sets.Count > 0) needs.Add(Chain("OrLast", sets));
             if (!string.IsNullOrEmpty(power.Requires))
                 foreach (var name in power.Requires.CachedCommaExpansion())
                 {
                     // Powers learned by initiation come in order, which Qud doesn't list as a requirement.
                     int index = power.IsSkillInitiatory ? power.ParentSkill.PowerList.IndexOf(power) : 0;
                     if (index > 0 && SkillFactory.Factory.TryGetFirstEntry(name, out var before) && power.ParentSkill.PowerList[index - 1] == before) continue;
-                    needs.Add(Named(name, player, out bool has) + Met(has));
+                    string need = Named(name, player, out bool has);
+                    needs.Add(Met(has, need));
                 }
             var excluded = new List<string>();
             if (!string.IsNullOrEmpty(power.Exclusion))
                 foreach (var name in power.Exclusion.CachedCommaExpansion())
-                    excluded.Add(Named(name, player, out bool has) + (has ? ", which you have" : ""));
-            return Join(needs.Count == 0 ? null : "Requires " + string.Join("; ", needs),
-                excluded.Count == 0 ? null : "Not allowed with " + string.Join("; ", excluded));
+                {
+                    string barred = Named(name, player, out bool has);
+                    excluded.Add(has ? _S("WhichYouHave", barred) : barred);
+                }
+            return Join(needs.Count == 0 ? null : _S("Requires", string.Join("; ", needs)),
+                excluded.Count == 0 ? null : _S("NotAllowedWith", string.Join("; ", excluded)));
         }
 
-        private static string Met(bool met) => met ? ", met" : ", not met";
+        private static string Met(bool met, string need) => _S(met ? "Met" : "NotMet", need);
 
         // A requirement names a skill, a power or a mutation.
         private static string Named(string id, GameObject player, out bool has)

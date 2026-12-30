@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -29,7 +30,7 @@ namespace OccularMutation
         // How far, in steps, a way must lead to be one.
         private const int WayLength = 5;
         private const int CorridorLength = 5, CorridorWidth = 2, LargestRoom = 200, TinyRoom = 6, SmallRoom = 12, LargeRoom = 60, Sight = 80;
-        private static readonly string[] names = { "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest" };
+        internal static readonly string[] Compass = { "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest" };
         private static readonly int[] dx = { 0, 1, 1, 1, 0, -1, -1, -1 };
         private static readonly int[] dy = { -1, -1, 0, 1, 1, 1, 0, -1 };
 
@@ -42,17 +43,17 @@ namespace OccularMutation
             // The other half of a double door stands beside this one like a wall.
             bool betweenRows = Solid(plan(x, y - 1)) && Solid(plan(x, y + 1)), betweenColumns = Solid(plan(x - 1, y)) && Solid(plan(x + 1, y));
             if (plan(x, y) == Tile.Door)
-                return new Space { Kind = Kind.Doorway, Text = "Doorway" + (betweenRows == betweenColumns ? "" : betweenRows ? ", east to west" : ", north to south") };
+                return new Space { Kind = Kind.Doorway, Text = betweenRows == betweenColumns ? _S("Doorway") : _S("DoorwayRuns", Runs(betweenRows)) };
 
             var end = DeadEnd(plan, x, y);
             if (end != null) return end;
             int row = Corridor(plan, x, y, true), column = Corridor(plan, x, y, false);
             if (Math.Max(row, column) >= CorridorLength && row != column)
             {
-                var corridor = new Space { Kind = Kind.Corridor, Runs = row > column ? "east to west" : "north to south" };
-                corridor.Text = "Corridor, " + corridor.Runs;
+                var corridor = new Space { Kind = Kind.Corridor, Runs = Runs(row > column) };
+                corridor.Text = _S("Corridor", corridor.Runs);
                 foreach (int side in row > column ? new[] { 0, 4 } : new[] { 2, 6 })
-                    if (Opens(plan, x, y, side)) corridor.Openings.Add(names[side]);
+                    if (Opens(plan, x, y, side)) corridor.Openings.Add(_S(Compass[side]));
                 return corridor;
             }
             var space = narrowRow || narrowColumn ? new Space { Kind = Kind.Gap } : Room(plan, x, y, outside) ?? new Space { Kind = Kind.Open };
@@ -63,6 +64,8 @@ namespace OccularMutation
             }
             return space;
         }
+
+        internal static string Runs(bool alongRow) => _S(alongRow ? "EastToWest" : "NorthToSouth");
 
         // One side to leave by, with nothing open anywhere else around.
         private static Space DeadEnd(Func<int, int, Tile> plan, int x, int y)
@@ -77,7 +80,7 @@ namespace OccularMutation
             if (back < 0) return null;
             for (int i = 1; i < 8; i += 2)
                 if (plan(x + dx[i], y + dy[i]) != Tile.Wall && dx[i] * dx[back] + dy[i] * dy[back] <= 0) return null;
-            return new Space { Kind = Kind.DeadEnd, Text = "Dead end. The way back is " + names[back] };
+            return new Space { Kind = Kind.DeadEnd, Text = _S("DeadEnd", _S(Compass[back])) };
         }
 
         // How wide the space is across a corridor at one square, or more than a corridor's width.
@@ -171,14 +174,13 @@ namespace OccularMutation
             // A winding passage fills little of the space it spans.
             if (found.Count * 20 < width * height * 11) return null;
             bool regular = found.Count * 4 >= width * height * 3;
-            string noun = found.Count <= SmallRoom ? (regular ? "Small room" : "Small chamber")
-                : found.Count > LargeRoom ? (regular ? "Large room" : "Large chamber") : regular ? "Room" : "Chamber";
-            if (outside && !regular) noun = "Enclosed space";
+            string noun = _S(outside && !regular ? "EnclosedSpace" : found.Count <= SmallRoom ? (regular ? "SmallRoom" : "SmallChamber")
+                : found.Count > LargeRoom ? (regular ? "LargeRoom" : "LargeChamber") : regular ? "Room" : "Chamber");
             long id = long.MaxValue;
             foreach (var square in found) id = Math.Min(id, Key(square[0], square[1]));
             string ways = Exits(exits, (minX + maxX) / 2.0, (minY + maxY) / 2.0);
             return new Space { Id = id, Kind = regular ? Kind.Room : Kind.Chamber, Exits = ways,
-                Text = noun + ", " + (unseen > 0 ? "at least " : "") + width + " by " + height + ". " + ways };
+                Text = _S(unseen > 0 ? "RoomSizeAtLeast" : "RoomSize", noun, width, height, ways) };
         }
 
         private static long Key(int x, int y) => ((long)x << 32) ^ (uint)y;
@@ -186,7 +188,7 @@ namespace OccularMutation
         private static string Exits(List<int[]> exits, double centreX, double centreY)
         {
             var parts = new List<string>();
-            var doors = new Dictionary<string, int>();
+            var ways = new Dictionary<(bool Door, string Side), int>();
             // Always in the same order, whichever way the player came in.
             exits.Sort((a, b) => Order(a).CompareTo(Order(b)));
             int Order(int[] exit) => (Sector(Math.Atan2(exit[0] - centreX, centreY - exit[1])) * 100 + exit[0]) * 100 + exit[1];
@@ -197,27 +199,24 @@ namespace OccularMutation
                 for (int j = 0; j < i; j++)
                     half |= exits[j][2] == exits[i][2] && Math.Abs(exits[j][0] - exits[i][0]) + Math.Abs(exits[j][1] - exits[i][1]) == 1;
                 if (half) continue;
-                string exit = (exits[i][2] == 1 ? "door " : "gap ") + Side(exits[i][0] - centreX, exits[i][1] - centreY);
-                doors.TryGetValue(exit, out int count);
-                doors[exit] = count + 1;
-                if (count == 0) parts.Add(exit);
+                var way = (exits[i][2] == 1, Side(exits[i][0] - centreX, exits[i][1] - centreY));
+                ways.TryGetValue(way, out int count);
+                ways[way] = count + 1;
             }
             // Several doors on one side are counted; gaps there are most likely one ragged opening.
             int total = 0;
-            for (int i = 0; i < parts.Count; i++)
+            foreach (var way in ways)
             {
-                int count = parts[i].StartsWith("door", StringComparison.Ordinal) ? doors[parts[i]] : 1;
-                total += count;
-                if (count > 1) parts[i] = count + " doors" + parts[i].Substring(4);
+                total += way.Key.Door ? way.Value : 1;
+                parts.Add(way.Key.Door ? Count("DoorsTo", way.Value, way.Key.Side) : _S("GapTo", way.Key.Side));
             }
-            if (parts.Count == 0) return "No way out in sight";
-            return (total == 1 ? "One exit, " : total + " exits: ") + string.Join(", ", parts);
+            return total == 0 ? _S("NoWayOut") : Count("Exits", total, string.Join(", ", parts));
         }
 
         private static string Side(double x, double y)
         {
             int sector = (int)Math.Round(Math.Atan2(x, -y) / (Math.PI / 4));
-            return names[(sector + 8) % 8];
+            return _S(Compass[(sector + 8) % 8]);
         }
 
         // Where the player could be after a few steps, joined into the separate ways that lead there. Squares not seen yet
@@ -307,28 +306,28 @@ namespace OccularMutation
 
         internal static string Describe(List<Way> ways)
         {
-            if (ways.Count == 0) return "Closed in";
+            if (ways.Count == 0) return _S("ClosedIn");
             var narrow = new List<string>();
             var wide = new List<string>();
             foreach (var way in ways)
-                if (way.Width >= 8) return "Open all round";
-                else if (way.Width == 1) narrow.Add(names[way.From]);
+                if (way.Width >= 8) return _S("OpenAllRound");
+                else if (way.Width == 1) narrow.Add(_S(Compass[way.From]));
                 // "North to south" could be either side, so when most sides are open, name the wall.
                 else if (way.Width > 4)
                 {
                     // A wall on one side also blocks the corners beside it, unless there is a way through it.
                     int from = (way.To + 1) % 8, to = (way.From + 7) % 8;
-                    wide.Add("Open, wall " + (way.Width == 5 && ways.Count == 1 ? names[(from + 1) % 8] : Arc(from, to)));
+                    wide.Add(_S("OpenWithWall", way.Width == 5 && ways.Count == 1 ? _S(Compass[(from + 1) % 8]) : Arc(from, to)));
                 }
-                else wide.Add("Open " + Arc(way.From, way.To));
-            if (wide.Count > 0) return string.Join(". ", wide) + (narrow.Count == 0 ? "" : ", way " + List(narrow));
-            return narrow.Count == 1 ? "One way, " + narrow[0] : (narrow.Count == 2 ? "Passage, " : "Junction, ") + List(narrow);
+                else wide.Add(_S("OpenTo", Arc(way.From, way.To)));
+            if (wide.Count > 0) return narrow.Count == 0 ? string.Join(". ", wide) : _S("AndWayTo", string.Join(". ", wide), List(narrow));
+            return _S(narrow.Count == 1 ? "OneWay" : narrow.Count == 2 ? "Passage" : "Junction", List(narrow));
         }
 
-        private static string Arc(int from, int to) => from == to ? names[from] : names[from] + ((to - from + 8) % 8 == 1 ? " and " : " to ") + names[to];
+        private static string Arc(int from, int to) => from == to ? _S(Compass[from]) : _S((to - from + 8) % 8 == 1 ? "And" : "FromTo", _S(Compass[from]), _S(Compass[to]));
 
         private static string List(List<string> parts) => parts.Count == 1 ? parts[0]
-            : string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[parts.Count - 1];
+            : _S("And", string.Join(", ", parts.GetRange(0, parts.Count - 1)), parts[parts.Count - 1]);
 
         // Walking shifts every direction a little, so only a larger turn or another number of ways is news.
         private static bool Same(List<Way> a, List<Way> b)
@@ -371,7 +370,7 @@ namespace OccularMutation
             {
                 bool first = !started;
                 started = true;
-                string opening = space.Openings.Count == 0 ? null : string.Join(" and ", space.Openings);
+                string opening = space.Openings.Count == 0 ? null : _S("Opening", Chain("And", space.Openings));
                 bool opens = opening != null && opening != openings && !first && last == Kind.Corridor;
                 openings = opening;
                 if (space.Ways != null) return Follow(space, first, outside, brief);
@@ -383,7 +382,7 @@ namespace OccularMutation
                     pending = null;
                     left = false;
                     if (enclosed && !brief) return NewExits(space);
-                    return opens && !brief ? "Opening, " + opening : null;
+                    return opens && !brief ? opening : null;
                 }
                 // Back in the room announced last, after a step into its doorway or a narrow place.
                 if (enclosed && left && space.Id == room)
@@ -401,7 +400,7 @@ namespace OccularMutation
                 Settle(space);
                 if (enclosed) exits = space.Exits;
                 if (back || (brief && space.Kind != Kind.Doorway && space.Kind != Kind.DeadEnd)) return null;
-                return space.Text + (opening == null ? "" : ". Opening, " + opening);
+                return space.Text + (opening == null ? "" : ". " + opening);
             }
 
             // Where there is no corridor or room, such as in most caves, follow the ways the player can go.

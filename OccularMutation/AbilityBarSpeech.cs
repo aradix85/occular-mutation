@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using Qud.UI;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -35,9 +36,9 @@ namespace OccularMutation
                 int page = ___offset / ___numPerPage;
                 if (page == last) return;
                 last = page;
-                string pages = (page + 1) + " of " + ((___lastCount - 1) / ___numPerPage + 1);
-                if (byKey) AbilitySpeech.ReadPage("Page " + pages, ___offset, ___numPerPage, choosing ? ___SelectedAbility : -1);
-                else SpeechWish.Announce("Ability bar, page " + pages, false); // the page that was up is gone, with the abilities on it
+                string place = _S("Place", page + 1, (___lastCount - 1) / ___numPerPage + 1);
+                if (byKey) AbilitySpeech.ReadPage(_S("Page", place), ___offset, ___numPerPage, choosing ? ___SelectedAbility : -1);
+                else SpeechWish.Announce(_S("AbilityBarPage", place), false); // the page that was up is gone, with the abilities on it
             }
         }
 

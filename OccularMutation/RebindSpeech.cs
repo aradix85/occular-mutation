@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using HarmonyLib;
 using Qud.UI;
 using XRL.UI;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -18,7 +19,7 @@ namespace OccularMutation
         private static void Waiting(GameCommand command, ControlManager.InputDeviceType deviceType, out List<string> __state)
         {
             __state = Bindings(command, deviceType);
-            SpeechWish.Announce("Press a key", true);
+            SpeechWish.Announce(_S("PressAKey"), true);
         }
 
         [HarmonyPostfix]
@@ -28,7 +29,7 @@ namespace OccularMutation
             var bindings = Bindings(command, deviceType);
             int place = bindings.FindIndex(binding => !__state.Contains(binding));
             // The row itself says the key when it went where the player chose.
-            Outcome = !changed ? "Nothing changed" : place < 0 || place == bindIndex ? null : KeyNames.Name(bindings[place], false) + " is now binding " + (place + 1);
+            Outcome = !changed ? _S("NothingChanged") : place < 0 || place == bindIndex ? null : _S("NowBinding", KeyNames.Name(bindings[place], false), place + 1);
         }
 
         private static List<string> Bindings(GameCommand command, ControlManager.InputDeviceType deviceType) =>

@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using ConsoleLib.Console;
 using XRL.World.Tinkering;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -33,36 +34,32 @@ namespace OccularMutation
         private static readonly Regex bitTag = new Regex(@"\s*((?:\{\{[A-Za-z]?\||[&^][A-Za-z])*)<(" + bitRun + ")>");
         private static readonly Regex looseBits = new Regex(@"(?<=\s)" + bitRun + @"(?= bits?\b)");
         private static readonly char[] statGlyphs = { '\u0004', '\u2666', '\u25cb', '\u001a', '\u2192', '\u0003', '\u2665' };
-        private static readonly char[] keyboardIcons = { '\ue816', '\ue818', '\ue802', '\ue809', '\ue814' };
+        private static readonly Regex keyboardIcon = new Regex("[\ue802\ue809\ue814\ue816\ue818]");
 
         // Signs that stand for a word: a heart before a favorite recipe, a check before a finished step, a cent for credits.
-        private static readonly (Regex Sign, string Word)[] signs =
-        {
-            (new Regex(@"\u2665 (?=\S)"), "Favorite, "), (new Regex(@"(?m)^\u2713 "), "Done, "), (new Regex(@"\b1[\u009b\u00a2]"), "1 credit"),
-            (new Regex(@"(\d)[\u009b\u00a2]"), "$1 credits")
-        };
+        private static readonly Regex favorite = new Regex(@"\u2665 (?=\S)"), done = new Regex(@"(?m)^\u2713 "), credits = new Regex(@"(\d+)[\u009b\u00a2]");
 
         internal static string ForOutput(string text)
         {
             if (text == null) return null;
             if (text.IndexOf(KeyMark) >= 0) text = markedKey.Replace(text, match => KeyNames.InText(match.Groups[1].Value));
-            foreach (var (sign, meaning) in signs) text = sign.Replace(text, meaning);
+            text = favorite.Replace(text, _S("Favorite") + ", ");
+            text = done.Replace(text, _S("Done") + ", ");
+            text = credits.Replace(text, match => Count("Credits", int.Parse(match.Groups[1].Value)));
             if (text.IndexOfAny(bullets) >= 0) text = listBullet.Replace(text, "$1");
             if (text.IndexOfAny(statGlyphs) >= 0) text = Stats(text);
-            if (text.IndexOf('[') >= 0) text = tick.Replace(text, match => match.Groups[1].Value == " " ? "Unchecked, " : "Checked, ");
-            if (text.IndexOfAny(keyboardIcons) < 0) return text;
-            return text.Replace("\ue816", "Ctrl").Replace("\ue818", "Alt").Replace("\ue802", "Shift")
-                .Replace("\ue809", "left mouse button").Replace("\ue814", "right mouse button");
+            if (text.IndexOf('[') >= 0) text = tick.Replace(text, match => _S(match.Groups[1].Value == " " ? "Unchecked" : "Checked") + ", ");
+            return keyboardIcon.Replace(text, match => _S("Key." + match.Value));
         }
 
         private static string Stats(string text)
         {
-            text = armorStats.Replace(text, m => ", AV " + m.Groups[1].Value + (m.Groups[2].Success ? ", DV " + m.Groups[2].Value : ""));
-            text = dodgeStat.Replace(text, "DV $1");
+            text = armorStats.Replace(text, m => ", " + _S("Armor", m.Groups[1]) + (m.Groups[2].Success ? ", " + _S("Dodge", m.Groups[2]) : ""));
+            text = dodgeStat.Replace(text, m => _S("Dodge", m.Groups[1]));
             text = penetration.Replace(text, m => !m.Groups[1].Success && !m.Groups[2].Success ? m.Value :
-                ", PV " + (m.Groups[1].Success ? "adaptive " : "") + m.Groups[2].Value +
-                (!m.Groups[3].Success ? "" : !char.IsDigit(m.Groups[3].Value[0]) ? ", no strength cap" : ", up to " + m.Groups[3].Value));
-            text = damage.Replace(text, ", damage $1");
+                ", " + _S("Penetration", m.Groups[1].Success ? _S("Adaptive", m.Groups[2]) : m.Groups[2].Value) +
+                (!m.Groups[3].Success ? "" : ", " + _S(char.IsDigit(m.Groups[3].Value[0]) ? "StrengthCap" : "NoStrengthCap", m.Groups[3])));
+            text = damage.Replace(text, m => ", " + _S("Damage", m.Groups[1]));
             // A stat right after an opening bracket or at the start needs no comma.
             return text.Replace("(, ", "(").TrimStart(',', ' ');
         }
@@ -77,9 +74,9 @@ namespace OccularMutation
                 string bits = BitNames(match.Groups[2].Value, false);
                 if (bits == null) return match.Value;
                 string before = ColorUtility.StripFormatting(text.Substring(0, match.Index));
-                string link = before.EndsWith("bits", System.StringComparison.Ordinal) ? ": "
-                    : string.CompareOrdinal(text, match.Index + match.Length, " bits", 0, 5) == 0 ? " " : ", bits: ";
-                return match.Groups[1].Value + link + bits;
+                string named = before.EndsWith("bits", System.StringComparison.Ordinal) ? ": " + bits
+                    : string.CompareOrdinal(text, match.Index + match.Length, " bits", 0, 5) == 0 ? " " + bits : ", " + _S("Bits", bits);
+                return match.Groups[1].Value + named;
             });
             return looseBits.Replace(text, match => BitNames(match.Value, true) ?? match.Value);
         }

@@ -1,6 +1,7 @@
 using HarmonyLib;
 using Qud.UI;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -39,7 +40,7 @@ namespace OccularMutation
                 if (button >= menu.bottomContextOptions.Count) return;
                 text = Clean(menu.bottomContextOptions[button].text);
             }
-            if ((index != lastIndex || lastText != text) && SpeechWish.Announce(Join(lastIndex < 0 ? "Mods" : null, text), true))
+            if ((index != lastIndex || lastText != text) && SpeechWish.Announce(Join(lastIndex < 0 ? _S("Mods") : null, text), true))
             {
                 lastIndex = index;
                 lastText = text;

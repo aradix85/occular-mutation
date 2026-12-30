@@ -4,6 +4,7 @@ using HarmonyLib;
 using XRL;
 using XRL.World;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -13,7 +14,6 @@ namespace OccularMutation
     internal static class SifrahSpeech
     {
         internal const string View = "Sifrah";
-        private const string Keys = "Left and Right choose a slot. Enter picks an option for it. Space completes the turn. I uses insight. Escape quits.";
 
         private static SifrahGame game;
         private static int lastTurn, lastSlot;
@@ -30,14 +30,14 @@ namespace OccularMutation
             bool first = __instance != game;
             string overview = Overview(__instance);
             string slot = Slot(__instance, __instance.SlotSelected);
-            string ending = __instance.Finished ? (__instance.Solved ? "Completed!" : "Incomplete.") + " Press Space or Enter to continue." : null;
+            string ending = __instance.Finished ? _S(__instance.Solved ? "SifrahCompleted" : "SifrahIncomplete") : null;
             bool ready = !__instance.Finished && __instance.TurnReady;
             string phrase;
-            if (first) phrase = Join(Clean(__instance.Description), overview, slot, Keys);
+            if (first) phrase = Join(Clean(__instance.Description), overview, slot, _S("SifrahKeys"));
             else if (__instance.Finished != lastFinished) phrase = Join(ending, overview);
             else if (__instance.Turn != lastTurn) phrase = Join(overview, slot);
-            else if (__instance.SlotSelected != lastSlot || slot != lastSlotText) phrase = Join(slot, ready && !lastReady ? "All choices made. Space completes the turn." : null);
-            else if (ready != lastReady) phrase = ready ? "All choices made. Space completes the turn." : null;
+            else if (__instance.SlotSelected != lastSlot || slot != lastSlotText) phrase = Join(slot, ready && !lastReady ? _S("SifrahReady") : null);
+            else if (ready != lastReady) phrase = ready ? _S("SifrahReady") : null;
             else phrase = null;
             game = __instance;
             lastTurn = __instance.Turn;
@@ -68,18 +68,18 @@ namespace OccularMutation
                     int split = text.LastIndexOf(' ');
                     lines.Add(split > 0 ? text.Substring(0, split).Trim() + " " + text.Substring(split + 1) : text);
                 }
-                if (lines.Count > 0) chances = "Chances: " + string.Join(", ", lines);
+                if (lines.Count > 0) chances = _S("SifrahChances", string.Join(", ", lines));
             }
-            return Join("Turn " + game.Turn + " of " + game.MaxTurns, "Solved " + game.SlotsSolved + " of " + game.Slots.Count,
-                game.Finished ? null : "Choices made " + game.ChoicesMadeForTurn + " of " + game.TotalChoicesNeededForTurn, chances);
+            return Join(_S("SifrahTurn", game.Turn, game.MaxTurns), _S("SifrahSolved", game.SlotsSolved, game.Slots.Count),
+                game.Finished ? null : _S("SifrahChoicesMade", game.ChoicesMadeForTurn, game.TotalChoicesNeededForTurn), chances);
         }
 
         internal static string Slot(SifrahGame game, int index)
         {
             if (index < 0 || index >= game.Slots.Count) return null;
             var slot = game.Slots[index];
-            string state = slot.Solved ? "Solved with " + Token(game, slot.Token)
-                : slot.CurrentMove >= 0 ? "Chosen: " + Token(game, slot.CurrentMove) : "No choice yet";
+            string state = slot.Solved ? _S("SifrahSolvedWith", Token(game, slot.Token))
+                : slot.CurrentMove >= 0 ? _S("SifrahChosen", Token(game, slot.CurrentMove)) : _S("SifrahNoChoice");
             var tried = new List<string>();
             for (int move = 0; move < slot.Moves.Count; move++)
             {
@@ -87,16 +87,16 @@ namespace OccularMutation
                 if (token == slot.Token) continue;
                 tried.Add(Token(game, token) + ", " + Outcome(game.Tokens[token].EliminatedAt, move));
             }
-            return Join("Slot " + (index + 1) + " of " + game.Slots.Count, Clean(slot.Description), state,
-                tried.Count == 0 ? null : "Tried: " + string.Join("; ", tried));
+            return Join(_S("SifrahSlot", index + 1, game.Slots.Count), Clean(slot.Description), state,
+                tried.Count == 0 ? null : _S("SifrahTried", string.Join("; ", tried)));
         }
 
         // A wrong option stays in play while it may still answer another unsolved slot.
         internal static string Outcome(int eliminatedAt, int move) =>
-            eliminatedAt == -1 || eliminatedAt > move ? "fits another slot" : "eliminated";
+            _S(eliminatedAt == -1 || eliminatedAt > move ? "SifrahFitsAnother" : "SifrahEliminated");
 
         private static string Token(SifrahGame game, int index) =>
-            index >= 0 && index < game.Tokens.Count ? Clean(game.Tokens[index].Description) : "unknown";
+            index >= 0 && index < game.Tokens.Count ? Clean(game.Tokens[index].Description) : _S("SifrahUnknown");
     }
 }
 #else

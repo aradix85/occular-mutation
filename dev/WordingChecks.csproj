@@ -17,7 +17,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="WordingChecks.cs;..\OccularMutation\**\*.cs" />
-    <Reference Include="mscorlib;netstandard;System;System.Core;Assembly-CSharp;0Harmony;UnityEngine.CoreModule;Unity.TextMeshPro;UnityEngine.UI;Unity.InputSystem">
+    <None Include="..\OccularMutation\Strings.xml" CopyToOutputDirectory="PreserveNewest" />
+    <Reference Include="mscorlib;netstandard;System;System.Core;System.Xml;Assembly-CSharp;0Harmony;UnityEngine.CoreModule;Unity.TextMeshPro;UnityEngine.UI;Unity.InputSystem">
       <HintPath>$(QudDir)\CoQ_Data\Managed\%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>

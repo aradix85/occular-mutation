@@ -9,6 +9,7 @@ using XRL.CharacterBuilds.UI;
 using XRL.UI;
 using XRL.UI.Framework;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -49,20 +50,22 @@ namespace OccularMutation
         private static readonly HashSet<UITextSkin> held = new HashSet<UITextSkin>();
         private static readonly Dictionary<System.Type, List<FieldInfo>> labelFields = new Dictionary<System.Type, List<FieldInfo>>();
 
+        private static readonly Regex pounds = new Regex(@"([\d.,]+)#");
+
         [HarmonyPostfix, HarmonyPatch(typeof(StatusScreensScreen), nameof(StatusScreensScreen.UpdateActiveScreen))]
         private static void StatusChanged(StatusScreensScreen __instance, IStatusScreen ___activeScreen)
         {
             statusWindow = __instance;
             pendingTitle = Clean(___activeScreen?.GetTabString());
             if (___activeScreen is CharacterStatusScreen sheet)
-                pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), Label(sheet.levelText).Replace(" ¯ ", ". ").Replace(" » ", ". ").Replace("#", " lb"));
+                pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), pounds.Replace(Label(sheet.levelText), found => _S("Weight", found.Groups[1])).Replace(" ¯ ", ". ").Replace(" » ", ". "));
             lastPoints = CharacterSheetSpeech.Points(___activeScreen);
             lastMode = CharacterSheetSpeech.Mode(___activeScreen);
             // Qud keeps the cybernetics view when the sheet closes, but may open on the carried items, so Read names it on a body part.
             lastCybernetics = ___activeScreen is InventoryAndEquipmentStatusScreen gear && gear.showCybernetics;
-            if (___activeScreen is InventoryAndEquipmentStatusScreen) lastMode = "Equipment";
+            if (___activeScreen is InventoryAndEquipmentStatusScreen) lastMode = _S("Equipment");
             lastFilter = CharacterSheetSpeech.Filter(__instance, ___activeScreen);
-            pendingTitle = Join(pendingTitle, lastMode == "Equipment" ? null : lastMode, lastPoints, CharacterSheetSpeech.Load(___activeScreen));
+            pendingTitle = Join(pendingTitle, ___activeScreen is InventoryAndEquipmentStatusScreen ? null : lastMode, lastPoints, CharacterSheetSpeech.Load(___activeScreen));
             nextRead = 0;
         }
 
@@ -115,12 +118,12 @@ namespace OccularMutation
             if (active == lastFocus && Time.unscaledTime < nextRead) return;
             nextRead = Time.unscaledTime + 0.15f;
             string text = active is FrameworkSearchInput.SearchContext search
-                ? Join("Search", string.IsNullOrEmpty(search.inputText) ? "Blank" : search.inputText) : "";
+                ? Join(_S("Search"), string.IsNullOrEmpty(search.inputText) ? _S("Blank") : search.inputText) : "";
             WindowBase owner = null;
             if (buttons.TryGetValue(active, out var button) && button != null && button.navigationContext == active)
             {
                 owner = button.GetComponentInParent<WindowBase>();
-                text = Join(Clean(button.menuOption?.Description), "Button");
+                text = Join(Clean(button.menuOption?.Description), _S("Button"));
             }
             var row = text.Length == 0 ? FocusedRow(active) : null;
             string labelled = null;
@@ -139,16 +142,16 @@ namespace OccularMutation
             if (list != null && index >= 0 && index < list.length)
             {
                 var data = list.data[index];
-                if (data is ButtonBar.ButtonBarButtonData tab) text = Join(Clean(tab.label), "Tab");
+                if (data is ButtonBar.ButtonBarButtonData tab) text = Join(Clean(tab.label), _S("Tab"));
                 else if (data is SaveInfoData save && save.SaveGame != null)
                     text = Join(Clean(save.SaveGame.Name), Clean(save.SaveGame.Description), Clean(save.SaveGame.Info),
-                        "Last saved " + save.SaveGame.SaveTime, row?.FrameworkControl is SaveManagementRow saved && saved.modsDiffer.activeSelf ? "Mods differ" : null);
+                        _S("LastSaved", save.SaveGame.SaveTime), row?.FrameworkControl is SaveManagementRow saved && saved.modsDiffer.activeSelf ? _S("ModsDiffer") : null);
                 else if (text.Length == 0 && data is EquipmentLineData slot && slot.bodyPart != null) text = Equipment(slot);
                 else if (data is CyberneticsTerminalLineData terminalRow) text = Clean(terminalRow.Text);
                 else if (data is MenuOption action) text = CharacterCreationSpeech.Describe(action);
                 else if (text.Length == 0) text = Clean(data?.Description);
                 if (row != null && text != labelled) text = Join(text, AddedLabels(row));
-                if (text.Length != 0 && !(window is BookScreen) && !(row?.FrameworkControl is HelpRow topic && HelpSpeech.Within(topic))) text += ", " + (index + 1) + " of " + list.length;
+                if (text.Length != 0 && !(window is BookScreen) && !(row?.FrameworkControl is HelpRow topic && HelpSpeech.Within(topic))) text += ", " + _S("Place", index + 1, list.length);
             }
             var lone = text.Length == 0 ? Lone(active) : null;
             if (lone != null) text = Describe(lone);
@@ -172,7 +175,7 @@ namespace OccularMutation
             {
                 string title = book.Book?.Title;
                 if (title == null && book.BookID != null && BookUI.Books.TryGetValue(book.BookID, out var volume)) title = volume.Title;
-                panel = Join(Clean(title), "Page " + Label(book.leftPageNumber) + " of " + Label(book.rightPageNumber));
+                panel = Join(Clean(title), _S("Page", _S("Place", Label(book.leftPageNumber), Label(book.rightPageNumber))));
             }
             else if (window is PickGameObjectScreen picker) panel = Label(picker.titleText);
             else if (window is TradeScreen shop) panel = Label(shop.traderNames[0]);
@@ -204,7 +207,7 @@ namespace OccularMutation
                 cybernetics = inventory.showCybernetics;
                 var bodyPart = Slot(active);
                 mode = bodyPart == null && cybernetics == lastCybernetics ? lastMode
-                    : bodyPart?.showCybernetics ?? cybernetics ? "Cybernetics" : "Equipment";
+                    : _S(bodyPart?.showCybernetics ?? cybernetics ? "Cybernetics" : "Equipment");
             }
             bool changedMode = mode != lastMode || cybernetics != lastCybernetics;
             string filters = status ? CharacterSheetSpeech.Filter(statusWindow, sheetTab) : lastFilter;
@@ -289,7 +292,7 @@ namespace OccularMutation
             {
                 var tab = CharacterSheetSpeech.Tab(statusWindow);
                 // Rows don't say which of the two views they are in.
-                if (Slot(lastFocus)?.showCybernetics == true) view = "Cybernetics";
+                if (Slot(lastFocus)?.showCybernetics == true) view = _S("Cybernetics");
                 // Only a row has details. On a tab, filter or search field, the panes still show the last row's.
                 detail = CharacterSheetSpeech.Details(FocusedRow(lastFocus)?.FrameworkControl, tab);
                 points = Join(CharacterSheetSpeech.Points(tab), CharacterSheetSpeech.Load(tab));
@@ -307,7 +310,7 @@ namespace OccularMutation
         internal static string Choice(string description)
         {
             var on = chosen.Match(description ?? "");
-            return Clean(description) + (on.Success ? ", now " + Clean(on.Value) : "");
+            return on.Success ? _S("NowChosen", Clean(description), Clean(on.Value)) : Clean(description);
         }
 
         // The keys at the bottom of a screen that the arrows pass over. They tell what else can be done, often with the focused row.
@@ -341,7 +344,7 @@ namespace OccularMutation
                     Add(option);
                 }
             }
-            return keys.Count == 0 ? null : "Keys: " + string.Join("; ", keys);
+            return keys.Count == 0 ? null : _S("Keys", string.Join("; ", keys));
         }
 
         // Holding Alt on an item opens its description, beside the item Qud compares it with. Both are read as Qud shows them.
@@ -381,7 +384,7 @@ namespace OccularMutation
         private static string Description(XRL.World.GameObject item, XRL.World.GameObject compared)
         {
             string other = XRL.World.GameObject.Validate(compared) && compared.HasPart<XRL.World.Parts.Description>() ? NamedDescription(compared) : null;
-            return Join(Described(Look.GenerateTooltipInformation(item)), other == null ? null : "Compared with", other);
+            return Join(Described(Look.GenerateTooltipInformation(item)), other == null ? null : _S("ComparedWith"), other);
         }
 
         private static string NamedDescription(XRL.World.GameObject item)
@@ -404,8 +407,8 @@ namespace OccularMutation
             {
                 if (except != null && except.Contains(label)) continue;
                 string value = VisibleLabel(label);
-                if (value == "[+]") value = "Collapsed";
-                else if (value == "[-]") value = "Expanded";
+                if (value == "[+]") value = _S("Collapsed");
+                else if (value == "[-]") value = _S("Expanded");
                 if (value.Length != 0 && !parts.Contains(value)) parts.Add(value);
             }
             return parts.Count == 0 ? "" : parts.Count == 1 ? parts[0] : Join(parts.ToArray());
@@ -433,16 +436,16 @@ namespace OccularMutation
             if (item == null) return Expander(Label(label));
             string context = PickGameObjectScreen.ShowContext ? item.GetListDisplayContext(XRL.The.Player) : null;
             bool owned = PickGameObjectScreen.NotePlayerOwned && item.OwnedByPlayer;
-            return Join(Clean(item.DisplayName), owned ? "Owned by you" : null, Clean(context),
-                Behind(label, PickGameObjectScreen.ShowContext ? "[" + context + "]" : owned ? "[owned by you]" : item.DisplayName), item.GetWeight() + " lb");
+            return Join(Clean(item.DisplayName), owned ? _S("OwnedByYou") : null, Clean(context),
+                Behind(label, PickGameObjectScreen.ShowContext ? "[" + context + "]" : owned ? "[owned by you]" : item.DisplayName), _S("Weight", item.GetWeight()));
         }
 
         private static string Equipment(EquipmentLineData slot)
         {
             var part = slot.bodyPart;
             var item = slot.showCybernetics ? part.Cybernetics : part.Equipped ?? part.DefaultBehavior;
-            return Join(Clean(part.GetCardinalDescription()), part.Primary ? "Primary" : null,
-                item == null ? "Empty" : item.DisplayNameOnlyStripped);
+            return Join(Clean(part.GetCardinalDescription()), part.Primary ? _S("Primary") : null,
+                item == null ? _S("Empty") : item.DisplayNameOnlyStripped);
         }
 
         internal static string Label(UITextSkin text) => text == null ? "" : Clean(text.text);
@@ -452,38 +455,38 @@ namespace OccularMutation
             if (control is InventoryLine item)
             {
                 if (item.categoryMode.activeSelf)
-                    return Join(Label(item.categoryLabel), Label(item.categoryExpandLabel) == "[+]" ? "Collapsed" : "Expanded",
+                    return Join(Label(item.categoryLabel), _S(Label(item.categoryExpandLabel) == "[+]" ? "Collapsed" : "Expanded"),
                         Label(item.categoryWeightText).Replace('|', ' ').Trim());
                 return Join(Label(item.text), Label(item.itemWeightText));
             }
             if (control is EquipmentLine gear && gear.GetNavigationContext() is EquipmentLine.Context equipment && equipment.data?.bodyPart != null)
                 return Join(Equipment(equipment.data), Behind(gear.text, equipment.data.bodyPart.GetCardinalDescription()), Behind(gear.itemText, gear.tooltipGo?.DisplayName ?? "-"));
             if (control is CharacterAttributeLine attribute && attribute.GetNavigationContext() is CharacterAttributeLine.Context stat)
-                return Join(stat.data?.stat == "CP" ? "Compute Power" : Clean(stat.data?.data?.GetDisplayName() ?? stat.data?.stat), Label(attribute.valueText), VisibleLabel(attribute.modifierText),
+                return Join(stat.data?.stat == "CP" ? _S("ComputePower") : Clean(stat.data?.data?.GetDisplayName() ?? stat.data?.stat), Label(attribute.valueText), VisibleLabel(attribute.modifierText),
                     Behind(attribute.attributeText, stat.data?.data?.GetShortDisplayName() ?? stat.data?.stat));
             if (control is TinkeringBitsLine bits && bits.GetNavigationContext() is TinkeringBitsLine.Context bit &&
                 bit.data != null && XRL.World.Tinkering.BitType.BitMap.TryGetValue(bit.data.cBit, out var bitType))
                 return Join(Clean(bitType.Description), Label(bits.amountText));
             if (control is FactionsLine faction)
-                return Join(Label(faction.barText), Label(faction.barReputationText), Label(faction.expanderText).Contains("+") ? "Collapsed" : "Expanded",
+                return Join(Label(faction.barText), Label(faction.barReputationText), _S(Label(faction.expanderText).Contains("+") ? "Collapsed" : "Expanded"),
                     VisibleLabel(faction.detailsText), VisibleLabel(faction.detailsText2), VisibleLabel(faction.detailsText3));
             if (control is FilterBarCategoryButton filter)
-                return Join(CharacterSheetSpeech.Category(filter.category), "Filter", filter.categoryEnabled ? "On" : "Off");
+                return Join(CharacterSheetSpeech.Category(filter.category), _S("Filter"), _S(filter.categoryEnabled ? "On" : "Off"));
             if (control is KeybindRow bind && active is KeybindRow.KeybindRowSubContext box && box.contextType != KeybindRow.SubContextTypes.category)
             {
                 int slot = (int)box.contextType;
                 var binding = new[] { bind.box1, bind.box2, bind.box3, bind.box4 }[slot];
-                return Join(Label(bind.description), "Binding " + (slot + 1), KeyNames.Name(binding.boxText, false));
+                return Join(Label(bind.description), _S("Binding", slot + 1), KeyNames.Name(binding.boxText, false));
             }
             if (control is TradeLine trade && trade.context.data != null)
             {
                 var data = trade.context.data;
                 // Qud flags only item rows as the trader's; a category row knows its column, the trader's being 0.
                 bool theirs = data.type == TradeLineDataType.Category ? data.side == 0 : data.traderInventory;
-                string side = theirs ? "Theirs" : "Yours";
+                string side = _S(theirs ? "Theirs" : "Yours");
                 if (data.type == TradeLineDataType.Category) return Join(side, Expander(Label(trade.categoryText)));
                 return Join(side, Label(trade.text), Price(Label(trade.rightFloatText)),
-                    data.numberSelected > 0 ? data.numberSelected + " selected" : null);
+                    data.numberSelected > 0 ? _S("NumberSelected", data.numberSelected) : null);
             }
             if (control is PickGameObjectLine pick && pick.GetNavigationContext() is PickGameObjectLine.Context picked && picked.data != null)
                 return DescribePick(picked.data, pick.text);
@@ -497,10 +500,10 @@ namespace OccularMutation
             {
                 var data = schematic.data;
                 if (data.category)
-                    return data.categoryName == "~<none>" ? "You don't have any schematics."
-                        : Join(Clean(data.categoryName), data.categoryExpanded ? "Expanded" : "Collapsed", data.categoryCount + " entries",
+                    return data.categoryName == "~<none>" ? _S("NoSchematics")
+                        : Join(Clean(data.categoryName), _S(data.categoryExpanded ? "Expanded" : "Collapsed"), _S("Entries", data.categoryCount),
                             Behind(recipe.categoryText, "[" + data.categoryCount + "]"));
-                if (data.mode == 1 && data.modObject == null) return "No applicable items";
+                if (data.mode == 1 && data.modObject == null) return _S("NoApplicableItems");
                 // The bits an item breaks down into are easily taken for the cost, which follows its name.
                 string name = Clean(WithoutBits(data.mode == 1 ? data.modObject.DisplayName : data.data?.DisplayName));
                 return Join(name, Bits(data.cost), Behind(recipe.text, "[" + data.costString + "]"));
@@ -519,19 +522,19 @@ namespace OccularMutation
             // Every option sits in a row that holds the control of its own type.
             if (control is OptionsRow optionRow) return DescribeRow(optionRow.CurrentControl, active);
             if (control is OptionsCheckboxControl check && check.data != null)
-                return Join(Clean(check.data.Title), check.data.Value ? "Checked" : "Unchecked");
+                return Join(Clean(check.data.Title), _S(check.data.Value ? "Checked" : "Unchecked"));
             if (control is OptionsSliderControl slider && slider.data != null)
-                return Join(Clean(slider.data.Title), slider.data.Value + ", range " + slider.data.Min + " to " + slider.data.Max);
+                return Join(Clean(slider.data.Title), _S("SliderRange", slider.data.Value, slider.data.Min, slider.data.Max));
             if (control is OptionsCategoryControl category && category.data != null)
-                return Join(Clean(category.data.Title), category.data.categoryExpanded ? "Expanded" : "Collapsed");
+                return Join(Clean(category.data.Title), _S(category.data.categoryExpanded ? "Expanded" : "Collapsed"));
             if (control is OptionsButtonControl button && button.data != null)
-                return Join(Clean(button.data.Title), "Button");
+                return Join(Clean(button.data.Title), _S("Button"));
             if (control is OptionsComboBoxControl combo && combo.data != null)
             {
                 var list = CharacterCreationSpeech.FocusedList(active);
                 int index = list?.selectedPosition ?? -1;
                 if (list != null && index >= 0 && index < list.length && list.data[index] is MenuOption option)
-                    return Join(Clean(combo.data.Title), Clean(option.Description), option.Id == combo.data.Value ? "Selected" : null);
+                    return Join(Clean(combo.data.Title), Clean(option.Description), option.Id == combo.data.Value ? _S("Selected") : null);
                 int selected = System.Array.IndexOf(combo.data.Options, combo.data.Value);
                 return Join(Clean(combo.data.Title), selected >= 0 && selected < combo.data.DisplayOptions.Length
                     ? Clean(combo.data.DisplayOptions[selected]) : Clean(combo.data.Value));
@@ -551,7 +554,7 @@ namespace OccularMutation
             foreach (char bit in XRL.World.Tinkering.BitType.BitOrder)
                 if (cost.TryGetValue(bit, out int count) && count > 0)
                     counts.Add(count + " " + BitName(bit));
-            return counts.Count == 0 ? null : "Cost " + string.Join(", ", counts);
+            return counts.Count == 0 ? null : _S("Cost", string.Join(", ", counts));
         }
 
         // The detail pane marks carried ingredients with a check glyph and missing ones with X.
@@ -564,12 +567,12 @@ namespace OccularMutation
             {
                 string line = raw.Trim().Trim('|').Trim();
                 if (line.Length == 0) continue;
-                if (line == "-or-") items.Add("or");
-                else if (line.StartsWith("û ") || line.StartsWith("✓ ")) items.Add(line.Substring(2).Trim() + ", carried");
-                else if (line.StartsWith("X ")) items.Add(line.Substring(2).Trim() + ", missing");
+                if (line == "-or-") items.Add(_S("IngredientOr"));
+                else if (line.StartsWith("û ") || line.StartsWith("✓ ")) items.Add(_S("Carried", line.Substring(2).Trim()));
+                else if (line.StartsWith("X ")) items.Add(_S("Missing", line.Substring(2).Trim()));
                 else items.Add(line);
             }
-            return items.Count == 0 ? null : "Ingredients: " + string.Join("; ", items);
+            return items.Count == 0 ? null : _S("Ingredients", string.Join("; ", items));
         }
 
         // The totals describe the offer being put together; nothing changes hands until it is offered.
@@ -577,23 +580,20 @@ namespace OccularMutation
         {
             var totals = trade?.Totals;
             if (totals == null || totals.Length < 2) return null;
-            string funds = "You have " + Drams(XRL.The.Player?.GetFreeDrams() ?? 0);
-            if (totals[0] <= 0 && totals[1] <= 0) return Join("Nothing in the offer", funds);
+            string funds = _S("YouHave", Count("Drams", XRL.The.Player?.GetFreeDrams() ?? 0));
+            if (totals[0] <= 0 && totals[1] <= 0) return Join(_S("NothingOffered"), funds);
             int net = TradeUI.CalculateTrade(totals[0], totals[1]);
-            return Join("Offer: theirs " + TradeUI.FormatPrice(totals[0], TradeScreen.CostMultiple) + " drams, yours " +
-                TradeUI.FormatPrice(totals[1], TradeScreen.CostMultiple) + " drams",
-                net > 0 ? "You would pay " + Drams(net) : net < 0 ? "You would receive " + Drams(-net) : "Even trade", funds);
+            return Join(_S("Offer", TradeUI.FormatPrice(totals[0], TradeScreen.CostMultiple), TradeUI.FormatPrice(totals[1], TradeScreen.CostMultiple)),
+                net > 0 ? _S("WouldPay", Count("Drams", net)) : net < 0 ? _S("WouldReceive", Count("Drams", -net)) : _S("EvenTrade"), funds);
         }
 
         // "[2.86]", before 2.0.213 "[$2.86]". Where nothing is paid the weight stands there, "[5 lbs.]".
-        internal static string Price(string shown) => System.Text.RegularExpressions.Regex.Replace(shown, @"\[\$?([\d.,]+)\]", "$1 drams");
-
-        private static string Drams(int count) => count + (count == 1 ? " dram" : " drams");
+        internal static string Price(string shown) => Regex.Replace(shown, @"\[\$?([\d.,]+)\]", found => _S("Drams", found.Groups[1]));
 
         internal static string Expander(string title)
         {
-            if (title.StartsWith("[+] ")) return Join(title.Substring(4), "Collapsed");
-            if (title.StartsWith("[-] ")) return Join(title.Substring(4), "Expanded");
+            if (title.StartsWith("[+] ")) return Join(title.Substring(4), _S("Collapsed"));
+            if (title.StartsWith("[-] ")) return Join(title.Substring(4), _S("Expanded"));
             return title;
         }
     }

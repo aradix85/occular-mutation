@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -30,10 +31,12 @@ namespace OccularMutation
             foreach (string part in parts)
             {
                 string text = part?.Trim().TrimEnd('.');
-                if (!string.IsNullOrEmpty(text)) result.Add(char.ToUpperInvariant(text[0]) + text.Substring(1));
+                if (!string.IsNullOrEmpty(text)) result.Add(Capital(text));
             }
             return result.Count == 0 ? null : string.Join(". ", result) + ".";
         }
+
+        internal static string Capital(string text) => char.ToUpperInvariant(text[0]) + text.Substring(1);
 
         private static Band ReachBand(int reach) => reach <= 0 ? Band.Dark : reach <= NearReach ? Band.Near : reach <= DimReach ? Band.Dim : Band.Full;
 
@@ -56,17 +59,14 @@ namespace OccularMutation
         {
             switch (band)
             {
-                case Band.Blind: return "Blind. You can't see anything";
-                case Band.Dark: return "Darkness. You can't see around you";
-                case Band.Full: return daylight ? "Full daylight" : "Well lit";
+                case Band.Blind: return _S("Blind");
+                case Band.Dark: return _S("Darkness");
+                case Band.Full: return _S(daylight ? "FullDaylight" : "WellLit");
             }
-            string by = source == null ? "" : ", lit by " + source;
-            if (reach < 0) return "Lit as far as the walls" + (source == null ? "" : " by " + source);
-            string squares = Squares(reach);
-            return band == Band.Dim ? "Dim. You see about " + squares + by : "Dark beyond " + squares + by;
+            if (reach < 0) return source == null ? _S("LitToTheWalls") : _S("LitToTheWallsBy", source);
+            string line = _S(band == Band.Dim ? "Dim" : "DarkBeyond", Count("Squares", reach));
+            return source == null ? line : _S("AndLitBy", line, source);
         }
-
-        internal static string Squares(int count) => count + (count == 1 ? " square" : " squares");
 
         // Qud's daylight is a circle around the player that grows by a square each turn after dawn and shrinks again at dusk.
         internal static int DaylightReach(int turnOfDay)
@@ -80,41 +80,25 @@ namespace OccularMutation
         private const int FirstLight = 251, FullDaylight = 293, DuskBegins = 913, Nightfall = 993;
 
         // The game's names for the parts of the day, in plain words.
-        internal static string PlainTime(string period)
-        {
-            switch (period)
-            {
-                case "Beetle Moon Zenith": return "middle of the night";
-                case "Waning Beetle Moon": return "late night";
-                case "The Shallows": return "just before dawn";
-                case "Harvest Dawn": return "early morning";
-                case "Waxing Salt Sun": return "mid-morning";
-                case "High Salt Sun": return "midday";
-                case "Waning Salt Sun": return "early afternoon";
-                case "Hindsun": return "mid-afternoon";
-                case "Jeweled Dusk": return "early evening";
-                case "Waxing Beetle Moon": return "night";
-                default: return null;
-            }
-        }
+        internal static string PlainTime(string period) => Find("Time." + period);
 
         internal static string Period(string period)
         {
             string plain = PlainTime(period);
-            return plain == null ? period : period + ", " + plain;
+            return plain == null ? period : _S("TimeInPlainWords", period, plain);
         }
 
         // What daylight is about to do outdoors, or null while nothing changes soon.
         internal static string Forecast(int turnOfDay)
         {
-            if (turnOfDay > 150 && turnOfDay < FirstLight) return "First light " + In(FirstLight - turnOfDay);
-            if (turnOfDay >= FirstLight && turnOfDay < FullDaylight) return "Full daylight " + In(FullDaylight - turnOfDay);
+            if (turnOfDay > 150 && turnOfDay < FirstLight) return _S("FirstLightIn", In(FirstLight - turnOfDay));
+            if (turnOfDay >= FirstLight && turnOfDay < FullDaylight) return _S("FullDaylightIn", In(FullDaylight - turnOfDay));
             if (turnOfDay > 900 && turnOfDay < DuskBegins)
-                return "Light starts to fail " + In(DuskBegins - turnOfDay) + ". Full dark " + In(Nightfall - turnOfDay);
-            return turnOfDay >= DuskBegins && turnOfDay < Nightfall ? "Full dark " + In(Nightfall - turnOfDay) : null;
+                return _S("LightFailsIn", In(DuskBegins - turnOfDay), In(Nightfall - turnOfDay));
+            return turnOfDay >= DuskBegins && turnOfDay < Nightfall ? _S("FullDarkIn", In(Nightfall - turnOfDay)) : null;
         }
 
-        private static string In(int turns) => turns < 5 ? "in a few turns" : "in about " + Math.Max(10, (turns + 5) / 10 * 10) + " turns";
+        private static string In(int turns) => turns < 5 ? _S("InAFewTurns") : _S("InAboutTurns", Math.Max(10, (turns + 5) / 10 * 10));
 
         internal static Detail ParseDetail(string option) => Enum.TryParse(option, true, out Detail detail) ? detail : Detail.Brief;
 
@@ -127,22 +111,27 @@ namespace OccularMutation
 
         internal static string Offset(int x, int y)
         {
-            if (x == 0 && y == 0) return "here";
-            return Pair(x == 0 ? null : Math.Abs(x) + (x < 0 ? " west" : " east"), y == 0 ? null : Math.Abs(y) + (y < 0 ? " north" : " south"));
+            if (x == 0 && y == 0) return _S("OwnSquare");
+            return Pair(x == 0 ? null : AlongRow(Math.Abs(x), x), y == 0 ? null : AlongColumn(Math.Abs(y), y));
         }
+
+        // A distance to one side, "3 west"; it can be a text itself, "2 to 4".
+        internal static string AlongRow(object distance, int x) => _S(x < 0 ? "ToWest" : "ToEast", distance);
+
+        internal static string AlongColumn(object distance, int y) => _S(y < 0 ? "ToNorth" : "ToSouth", distance);
 
         private static string Pair(string horizontal, string vertical) =>
             horizontal == null ? vertical : vertical == null ? horizontal : horizontal + ", " + vertical;
 
         // Where a stretch of squares lies, leaving out a direction in which it reaches past the player on both sides.
         internal static string Extent(int minX, int maxX, int minY, int maxY) =>
-            Pair(Span(minX, maxX, " west", " east"), Span(minY, maxY, " north", " south")) ?? "all around";
+            Pair(Span(minX, maxX, AlongRow), Span(minY, maxY, AlongColumn)) ?? _S("AllAround");
 
-        private static string Span(int min, int max, string below, string above)
+        private static string Span(int min, int max, Func<object, int, string> along)
         {
             if (min <= 0 && max >= 0) return null;
             int near = Math.Min(Math.Abs(min), Math.Abs(max)), far = Math.Max(Math.Abs(min), Math.Abs(max));
-            return (near == far ? near.ToString() : near + " to " + far) + (max < 0 ? below : above);
+            return along(near == far ? near.ToString() : _S("FromTo", near, far), max);
         }
 
         // Something in the zone, placed by its offset from the player.
@@ -196,8 +185,7 @@ namespace OccularMutation
                     if (close) mention.Keys.Add(near);
                 }
                 if (close ? warned : told) continue;
-                mention.Text = danger ? "Danger, " + nearest.Name + ", " + Offset(nearest.X, nearest.Y)
-                    : nearest.Name + ", " + cluster.Count + " together, " + Extent(cluster);
+                mention.Text = danger ? _S("Danger", nearest.Name, Offset(nearest.X, nearest.Y)) : _S("Together", nearest.Name, cluster.Count, Extent(cluster));
                 result.Add(mention);
             }
             var named = new Dictionary<string, List<Sight>>(StringComparer.OrdinalIgnoreCase);
@@ -212,7 +200,7 @@ namespace OccularMutation
             {
                 var nearest = Nearest(group);
                 result.Add(new Mention { Rank = nearest.Rank, Distance = nearest.Distance, Keys = group.ConvertAll(sight => sight.Key),
-                    Text = nearest.Name + ", " + (group.Count == 1 ? "" : group.Count + " of them, nearest ") + Offset(nearest.X, nearest.Y) });
+                    Text = group.Count == 1 ? nearest.Name + ", " + Offset(nearest.X, nearest.Y) : _S("SeveralOfThem", nearest.Name, group.Count, Offset(nearest.X, nearest.Y)) });
             }
             result.Sort((a, b) =>
             {
@@ -291,7 +279,7 @@ namespace OccularMutation
             if (longest < PathLength)
             {
                 if (Math.Max(rising, falling) >= PathLength && rising != falling)
-                    result.Runs = rising > falling ? "southwest to northeast" : "northwest to southeast";
+                    result.Runs = _S(rising > falling ? "SouthwestToNortheast" : "NorthwestToSoutheast");
                 return result;
             }
             bool upright = vertical >= horizontal;
@@ -306,7 +294,7 @@ namespace OccularMutation
 
             void Follow(bool vertically)
             {
-                result.Runs = vertically ? "north to south" : "east to west";
+                result.Runs = SpaceText.Runs(!vertically);
                 // Another path leaves where this row or column reaches further to a side than those just before and after it.
                 int back = 0, forth = 0;
                 for (int step = -2; step <= 2; step++)
@@ -319,17 +307,17 @@ namespace OccularMutation
                 bool backward = (vertically ? west : north) >= back + 2, forward = (vertically ? east : south) >= forth + 2;
                 result.Branches.Clear();
                 result.Arms.Clear();
-                if (backward) result.Branches.Add(vertically ? "west" : "north");
-                if (forward) result.Branches.Add(vertically ? "east" : "south");
-                if (vertically ? north > 1 : backward) result.Arms.Add("north");
-                if (vertically ? south > 1 : forward) result.Arms.Add("south");
-                if (vertically ? forward : east > 1) result.Arms.Add("east");
-                if (vertically ? backward : west > 1) result.Arms.Add("west");
+                if (backward) result.Branches.Add(_S(vertically ? "west" : "north"));
+                if (forward) result.Branches.Add(_S(vertically ? "east" : "south"));
+                if (vertically ? north > 1 : backward) result.Arms.Add(_S("north"));
+                if (vertically ? south > 1 : forward) result.Arms.Add(_S("south"));
+                if (vertically ? forward : east > 1) result.Arms.Add(_S("east"));
+                if (vertically ? backward : west > 1) result.Arms.Add(_S("west"));
             }
         }
 
         internal static string PathBranches(Path path) => path.Branches.Count == 0 ? null
-            : path.Arms.Count > 3 ? "Path crosses here: " + string.Join(", ", path.Arms) : "Path branches " + string.Join(" and ", path.Branches);
+            : path.Arms.Count > 3 ? _S("PathCrosses", string.Join(", ", path.Arms)) : _S("PathBranches", Chain("And", path.Branches));
 
         // What has been mentioned. A thing is mentioned again only after it has been out of range for a while.
         internal sealed class Memory

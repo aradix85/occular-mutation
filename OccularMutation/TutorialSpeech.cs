@@ -4,6 +4,7 @@ using XRL;
 using XRL.UI;
 using XRL.World;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -55,7 +56,7 @@ namespace OccularMutation
             if (control != null && control.StartsWith(row, System.StringComparison.Ordinal))
             {
                 string label = PopupSpeech.FindChoice(control.Substring(row.Length));
-                return string.IsNullOrEmpty(label) ? null : "Tutorial choice: " + label;
+                return string.IsNullOrEmpty(label) ? null : _S("TutorialChoice", label);
             }
             bool campfire = control == null && manager.highlightStyle == "cell" && TutorialManager.currentStep is JoppaTutorial.MakeCamp camp &&
                 camp.step == 300 && camp.campfire != null;
@@ -65,23 +66,23 @@ namespace OccularMutation
             {
                 keyHintControl = key;
                 keyHintUntil = UnityEngine.Time.unscaledTime + 1;
-                keyHint = campfire ? "Stand next to it and press " + KeyNames.For("CmdUse") : KeyHint(key, manager.highlightText?.text);
+                keyHint = campfire ? _S("StandNextToIt", KeyNames.For("CmdUse")) : KeyHint(key, manager.highlightText?.text);
             }
             return keyHint;
         }
 
         private static string KeyHint(string id, string shown)
         {
-            if (id == "Trade:Offer") return "Press " + KeyNames.For("CmdTradeOffer");
-            if (id == "TAKE_ALL") return "Press " + KeyNames.For("Take All");
+            if (id == "Trade:Offer") return _S("Press", KeyNames.For("CmdTradeOffer"));
+            if (id == "TAKE_ALL") return _S("Press", KeyNames.For("Take All"));
             const string button = "AbilityBar:Button:";
             if (!id.StartsWith(button, System.StringComparison.Ordinal)) return null;
             string command = id.Substring(button.Length);
             foreach (var slot in Qud.UI.AbilityBar.hotkeyAbilityCommands)
                 if (slot.Value?.Command == command)
-                    return KeyNames.Mentions(shown, slot.Key) ? null : "Press " + KeyNames.For(slot.Key) + " for " + Clean(slot.Value.DisplayName);
+                    return KeyNames.Mentions(shown, slot.Key) ? null : _S("PressFor", KeyNames.For(slot.Key), Clean(slot.Value.DisplayName));
             string own = KeyNames.For(command);
-            return "Press " + (own.Length > 0 ? own : KeyNames.For("CmdAbilities") + " for the ability list");
+            return own.Length > 0 ? _S("Press", own) : _S("PressForAbilities", KeyNames.For("CmdAbilities"));
         }
 
         internal static string Edge(int x, int y, int width, int height) =>
@@ -92,15 +93,15 @@ namespace OccularMutation
         private static void Refused(bool __result, TutorialManager ___instance)
         {
             if (__result || ___instance == null || Traverse.Create(___instance).Field("ShowingPopup").GetValue<bool>()) return;
-            SpeechWish.Announce(Join("Not available in this lesson", CurrentPrompt()), true);
+            SpeechWish.Announce(Join(_S("NotInThisLesson"), CurrentPrompt()), true);
         }
 
         internal static string Guidance(Cell from)
         {
             if (targetZone == null || from == null || from.ParentZone != targetZone || !Visible(owner) || owner.highlightStyle != "cell" ||
                 !TutorialManager.IsActive || phrase == null || !OnMap(GameManager.Instance?.CurrentGameView)) return null;
-            string edge = MapEdge;
-            return "Tutorial target, " + ExplorationSpeech.Offset(targetX - from.X, targetY - from.Y) + (edge == null ? "" : ", past the " + edge + " edge");
+            string edge = MapEdge, offset = ExplorationSpeech.Offset(targetX - from.X, targetY - from.Y);
+            return edge == null ? _S("TutorialTargetAt", offset) : _S("TutorialTargetPastEdge", offset, _S(edge));
         }
 
         // Look reads cursor offsets from the player too, so the target's offset tells where to move the cursor.

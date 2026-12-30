@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Qud.API;
 using XRL.World;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -32,7 +33,7 @@ namespace OccularMutation
         }
 
         // What the player ticked in the Journal, or a mod did, Qud marks on the world map.
-        private static string Tracked(JournalMapNote note) => note.Tracked ? ", tracked" : "";
+        private static string Tracked(JournalMapNote note, string name) => note.Tracked ? _S("TrackedPlace", name) : name;
 
         internal static string Terrain(Cell cell) => ExplorationSpeech.TileName(cell, false);
 
@@ -54,30 +55,29 @@ namespace OccularMutation
                 if (note.ParasangX == cell.X && note.ParasangY == cell.Y && !names.Exists(n => n.Equals(name, StringComparison.OrdinalIgnoreCase)))
                 {
                     names.Add(name);
-                    places.Add(name + Tracked(note));
+                    places.Add(Tracked(note, name));
                 }
             }
-            if (named) places.Insert(0, "Tracked");
+            if (named) places.Insert(0, _S("Tracked"));
             return places.Count == 0 ? null : Join(places.ToArray());
         }
 
         internal static string ZoneOffset(int x, int y, int z)
         {
-            string horizontal = x == 0 ? "" : Math.Abs(x) + (Math.Abs(x) == 1 ? " zone" : " zones") + (x < 0 ? " west" : " east");
-            string vertical = y == 0 ? "" : Math.Abs(y) + (Math.Abs(y) == 1 ? " zone" : " zones") + (y < 0 ? " north" : " south");
-            string depth = z == 0 ? "" : Math.Abs(z) + (Math.Abs(z) == 1 ? " level" : " levels") + (z > 0 ? " down" : " up");
             var parts = new List<string>();
-            foreach (var part in new[] { horizontal, vertical, depth }) if (part.Length > 0) parts.Add(part);
-            return parts.Count == 0 ? "this zone" : string.Join(", ", parts);
+            if (x != 0) parts.Add(SurroundingsText.AlongRow(Count("Zones", Math.Abs(x)), x));
+            if (y != 0) parts.Add(SurroundingsText.AlongColumn(Count("Zones", Math.Abs(y)), y));
+            if (z != 0) parts.Add(_S(z > 0 ? "ToBelow" : "ToAbove", Count("Levels", Math.Abs(z))));
+            return parts.Count == 0 ? _S("ThisZone") : string.Join(", ", parts);
         }
 
         // Descending from the world map lands in the centre surface zone of the parasang.
         internal static string ArrivalHint(JournalMapNote note)
         {
             string key = KeyNames.For("CmdMoveD");
-            string enter = "Move down" + (string.IsNullOrEmpty(key) ? "" : ", " + key) + ", to enter";
+            string enter = string.IsNullOrEmpty(key) ? _S("MoveDownToEnter") : _S("MoveDownWithKeyToEnter", key);
             if (note == null || (note.ZoneX == 1 && note.ZoneY == 1 && note.ZoneZ == 10)) return enter;
-            return Join(enter, "Then " + ZoneOffset(note.ZoneX - 1, note.ZoneY - 1, note.ZoneZ - 10));
+            return Join(enter, _S("ThenGo", ZoneOffset(note.ZoneX - 1, note.ZoneY - 1, note.ZoneZ - 10)));
         }
 
         internal sealed class Place
@@ -96,7 +96,7 @@ namespace OccularMutation
             {
                 string name = Clean(note.Text);
                 if (seen.Add(name + "@" + note.ParasangX + "," + note.ParasangY))
-                    result.Add(new Place { Name = name + Tracked(note), X = note.ParasangX, Y = note.ParasangY, Note = note });
+                    result.Add(new Place { Name = Tracked(note, name), X = note.ParasangX, Y = note.ParasangY, Note = note });
             }
             var nearest = new Dictionary<string, Place>(StringComparer.OrdinalIgnoreCase);
             for (int y = 0; y < world.Height; y++)
@@ -104,7 +104,7 @@ namespace OccularMutation
             {
                 var cell = world.GetCell(x, y);
                 string name = Terrain(cell);
-                if (!IsLandmark(name) || name == "clear" || seen.Contains(name + "@" + x + "," + y)) continue;
+                if (!IsLandmark(name) || name == _S("ClearSquare") || seen.Contains(name + "@" + x + "," + y)) continue;
                 int distance = Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y));
                 if (!nearest.TryGetValue(name, out var best) || distance < Math.Max(Math.Abs(best.X - from.X), Math.Abs(best.Y - from.Y)))
                     nearest[name] = new Place { Name = name, X = x, Y = y };
@@ -139,7 +139,7 @@ namespace OccularMutation
         {
             int dx = note.ResolvedX - zone.ResolvedX, dy = note.ResolvedY - zone.ResolvedY;
             string edge = dx == 0 && dy == 0 ? null : Math.Abs(dx) >= Math.Abs(dy) ? (dx < 0 ? "west" : "east") : dy < 0 ? "north" : "south";
-            return (Join(Clean(note.Text) + Tracked(note), ZoneOffset(dx, dy, note.ZoneZ - zone.Z)), edge);
+            return (Join(Tracked(note, Clean(note.Text)), ZoneOffset(dx, dy, note.ZoneZ - zone.Z)), edge);
         }
     }
 }

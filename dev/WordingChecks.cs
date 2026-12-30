@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using OccularMutation;
 using Qud.UI;
 
@@ -18,6 +19,8 @@ internal static class WordingChecks
 
     private static int Main()
     {
+        string here = Path.GetDirectoryName(typeof(WordingChecks).Assembly.Location);
+        using (var texts = System.Xml.XmlReader.Create(Path.Combine(here, "Strings.xml"))) Wording.Read(texts);
         Text();
         Status();
         Messages();
@@ -132,9 +135,9 @@ internal static class WordingChecks
         Same("a line's length", "Line, length 9", AreaSpeech.Shape(XRL.UI.PickTarget.PickStyle.Line, 9, 9999));
         Same("a burst", "Burst, radius 2. Range 8", AreaSpeech.Shape(XRL.UI.PickTarget.PickStyle.Burst, 2, 8));
         Same("a square without a reach", null, AreaSpeech.Shape(XRL.UI.PickTarget.PickStyle.EmptyCell, 1, 9999));
-        Same("nobody else", null, AreaSpeech.Caught("in the area", new List<string>(), new List<string>()));
-        Same("enemies and others", "Also in the area: Mehmet; not hostile: you", AreaSpeech.Caught("in the area", new List<string> { "Mehmet" }, new List<string> { "you" }));
-        Same("only others", "Also on the line, not hostile: you", AreaSpeech.Caught("on the line", new List<string>(), new List<string> { "you" }));
+        Same("nobody else", null, AreaSpeech.Caught("Also in the area", new List<string>(), new List<string>()));
+        Same("enemies and others", "Also in the area: Mehmet; not hostile: you", AreaSpeech.Caught("Also in the area", new List<string> { "Mehmet" }, new List<string> { "you" }));
+        Same("only others", "Also on the line, not hostile: you", AreaSpeech.Caught("Also on the line", new List<string>(), new List<string> { "you" }));
     }
 
     private static void Abilities()

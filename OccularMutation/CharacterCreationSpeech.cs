@@ -6,6 +6,7 @@ using XRL.CharacterBuilds.UI;
 using XRL.Rules;
 using XRL.UI.Framework;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -43,8 +44,8 @@ namespace OccularMutation
                     ? DescribeTutorialPreset(choice, list, tutorial) : Describe(choice);
                 if (choice is AttributeDataElement attribute && attribute.control != null)
                 {
-                    if (active.IsInside(attribute.control.addButton?.context)) row = Join(row, "Raise");
-                    else if (active.IsInside(attribute.control.subtractButton?.context)) row = Join(row, "Lower");
+                    if (active.IsInside(attribute.control.addButton?.context)) row = Join(row, _S("Raise"));
+                    else if (active.IsInside(attribute.control.subtractButton?.context)) row = Join(row, _S("Lower"));
                     // What the attribute does and where its bonus comes from is said once, not again while its value changes.
                     stat = attribute;
                     if (stat != lastAttribute) about = About(stat);
@@ -53,7 +54,7 @@ namespace OccularMutation
                 {
                     // The letter that Qud writes under a choice chooses it at once.
                     if (choice is IFrameworkDataHotkey shortcut) row = Join(row, Clean(shortcut.Hotkey).Trim('[', ']').Replace("Alpha", ""));
-                    row += ", " + (index + 1) + " of " + list.data.Count;
+                    row += ", " + _S("Place", index + 1, list.data.Count);
                     if (list != __instance.menuBar?.scrollContext && __instance.menuBar != null)
                     {
                         foreach (var item in __instance.menuBar.choices)
@@ -66,9 +67,9 @@ namespace OccularMutation
                 }
             }
             else if (__instance.backButton != null && active.IsInside(__instance.backButton.navigationContext))
-                row = "Back, button";
+                row = _S("BackButton");
             else if (__instance.nextButton != null && active.IsInside(__instance.nextButton.navigationContext))
-                row = "Next, button";
+                row = _S("NextButton");
 
             bool entering = stage != lastStage;
             if (!entering && active == lastFocus && row == lastRow) return;
@@ -106,16 +107,16 @@ namespace OccularMutation
         {
             if (!(choice is ChoiceWithColorIcon card) || tutorial.AllowOnSelected(choice)) return Describe(choice);
             var allowed = list.data.Find(item => item is ChoiceWithColorIcon && tutorial.AllowOnSelected(item)) as ChoiceWithColorIcon;
-            return Join(Clean(card.Title), "Unavailable in the tutorial", allowed == null ? null : "Choose " + Clean(allowed.Title),
+            return Join(Clean(card.Title), _S("UnavailableInTutorial"), allowed == null ? null : _S("ChooseInTutorial", Clean(allowed.Title)),
                 Clean(card.Description));
         }
 
         internal static string Describe(FrameworkDataElement choice)
         {
             if (choice is AttributeDataElement attribute)
-                return attribute.Attribute + ", " + attribute.Value + ", modifier " + Stat.GetScoreModifier(attribute.Value) + ", cost to raise " + attribute.APToRaise;
+                return _S("AttributeToRaise", attribute.Attribute, attribute.Value, Stat.GetScoreModifier(attribute.Value), attribute.APToRaise);
             if (choice is ChoiceWithColorIcon icon)
-                return Join(Clean(icon.Title), icon.Chosen != null && icon.IsChosen() ? "Selected" : null, Clean(icon.Description));
+                return Join(Clean(icon.Title), icon.Chosen != null && icon.IsChosen() ? _S("Selected") : null, Clean(icon.Description));
             if (choice is PrefixMenuOption entry)
             {
                 string prefix = Clean(entry.Prefix);
@@ -125,11 +126,11 @@ namespace OccularMutation
                     int.TryParse(prefix.Substring(split + 2, prefix.Length - split - 3), out int cost))
                 {
                     string rank = prefix.Substring(1, split - 1).Trim();
-                    return Join(Clean(entry.Description), rank == "" ? "Unselected" : rank == "■" ? "Selected" : "Rank " + rank,
-                        cost < 0 ? "Grants " + -cost + " points" : "Cost " + cost,
-                        entry.Prefix.StartsWith("{{K|") ? "Unavailable" : null, Clean(entry.LongDescription));
+                    return Join(Clean(entry.Description), rank == "" ? _S("Unselected") : rank == "■" ? _S("Selected") : _S("Rank", rank),
+                        cost < 0 ? _S("GrantsPoints", -cost) : _S("Cost", cost),
+                        entry.Prefix.StartsWith("{{K|") ? _S("Unavailable") : null, Clean(entry.LongDescription));
                 }
-                prefix = prefix.Replace("[■]", "Selected").Replace("[ ]", "Unselected");
+                prefix = prefix.Replace("[■]", _S("Selected")).Replace("[ ]", _S("Unselected"));
                 return Join((prefix + " " + Clean(entry.Description)).Trim(), Clean(entry.LongDescription));
             }
             if (choice is SummaryBlockData summary) return Join(Clean(summary.Title), Clean(summary.Description));
@@ -139,7 +140,7 @@ namespace OccularMutation
             if (choice is OriginElement origin) return Join(Clean(origin.Title), Clean(origin.Description));
 #endif
             if (choice is CategoryMenuData category) return Clean(category.Title);
-            if (choice is MenuOption menu) return Join(ItemMenuSpeech.Choice(menu.Description), menu.KeyDescription, menu.disabled ? "Unavailable" : null);
+            if (choice is MenuOption menu) return Join(ItemMenuSpeech.Choice(menu.Description), menu.KeyDescription, menu.disabled ? _S("Unavailable") : null);
             return Clean(choice?.Description);
         }
     }

@@ -8,6 +8,7 @@ using XRL.UI;
 using XRL.World;
 using ConsoleLib.Console;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -43,12 +44,12 @@ namespace OccularMutation
 
         private static void End() => session = session?.Before;
 
-        internal static string Lock(bool locked) => locked ? "Locked" : "Unlocked";
+        internal static string Lock(bool locked) => _S(locked ? "Locked" : "Unlocked");
 
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
         private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, System.Predicate<GameObject> ExtraVisibility, string Label, bool Locked)
         {
-            session = new Session { Introduction = Join("Aim", Clean(Label), AreaSpeech.Shape(Style, Radius, Range), Lock(Locked)),
+            session = new Session { Introduction = Join(_S("Aim"), Clean(Label), AreaSpeech.Shape(Style, Radius, Range), Lock(Locked)),
                 Style = Style, Radius = Radius, Range = Range, Locked = Locked, Sensed = ExtraVisibility, Before = session };
         }
 
@@ -71,15 +72,15 @@ namespace OccularMutation
         // An arrow key that left the cursor where it was: at the edge, or because nothing in reach lies that way.
         internal static void Stay(ref bool arrow)
         {
-            if (arrow) GameManager.Instance.uiQueue.queueTask(() => SpeechWish.Announce("No farther", true));
+            if (arrow) GameManager.Instance.uiQueue.queueTask(() => SpeechWish.Announce(_S("NoFarther"), true));
             arrow = false;
         }
 
         [HarmonyPrefix, HarmonyPatch(typeof(Look), nameof(Look.ShowLooker))]
-        private static void StartLook() => session = new Session { Introduction = Join("Look", Lock(Look.bLocked)), Before = session };
+        private static void StartLook() => session = new Session { Introduction = Join(_S("Look"), Lock(Look.bLocked)), Before = session };
 
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowFieldPicker))]
-        private static void StartField(string What) => session = new Session { Introduction = Join("Place field", Clean(What)), Before = session };
+        private static void StartField(string What) => session = new Session { Introduction = Join(_S("PlaceField"), Clean(What)), Before = session };
 
         [HarmonyFinalizer, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowFieldPicker))]
         private static void EndField() => End();

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using XRL.World;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -89,7 +90,7 @@ namespace OccularMutation
                 if (sure)
                 {
                     if (name != null) lines.Add(Line(name, trace));
-                    else if (currentPath) lines.Add("Off the path");
+                    else if (currentPath) lines.Add(_S("OffThePath"));
                     current = name;
                     runs = trace?.Runs;
                     currentPath = path;

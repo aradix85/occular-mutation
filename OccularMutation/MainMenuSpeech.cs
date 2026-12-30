@@ -2,6 +2,7 @@ using HarmonyLib;
 using Qud.UI;
 using UnityEngine;
 using XRL.UI.Framework;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -16,7 +17,7 @@ namespace OccularMutation
         [HarmonyPostfix, HarmonyPatch(nameof(MainMenu.Show))]
         private static void Shown(MainMenu __instance)
         {
-            __instance.versionText.SetText(__instance.versionText.text + "   Occular Mutation active");
+            __instance.versionText.SetText(__instance.versionText.text + "   " + _S("ActiveOnTitle"));
             lastChoice = null;
             retryAt = 0;
             Debug.Log("[OccularMutation] Active at main menu. Assembly " + typeof(MainMenuSpeech).Assembly.ManifestModule.ModuleVersionId);
@@ -55,7 +56,7 @@ namespace OccularMutation
             {
                 choice = __instance.diasporaCardContext;
                 if (choice == lastChoice) return;
-                label = "Diaspora expansion. " + __instance.diasporaText.text;
+                label = _S("DiasporaExpansion", __instance.diasporaText.text);
             }
             else
             {
@@ -63,8 +64,7 @@ namespace OccularMutation
                 return;
             }
 
-            string prefix = announced ? "" : "Occular Mutation active. Main menu. ";
-            if (SpeechWish.Announce(prefix + label, true))
+            if (SpeechWish.Announce(announced ? label : _S("ActiveAtMenu", label), true))
             {
                 announced = true;
                 lastChoice = choice;
@@ -75,7 +75,7 @@ namespace OccularMutation
 
         internal static string DescribeOption(MainMenuOptionData option, int index, int count)
         {
-            return option.Text + (option.Enabled ? "" : ", unavailable") + ", " + (index + 1) + " of " + count;
+            return (option.Enabled ? option.Text : _S("UnavailableOption", option.Text)) + ", " + _S("Place", index + 1, count);
         }
     }
 }

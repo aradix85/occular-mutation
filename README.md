@@ -286,6 +286,10 @@ Other options in the game that help:
 - **Terse messages** shortens the message log. Occular Mutation then reads what you walk past itself.
 - **Sifrah games** can be turned off.
 
+### Changing what it says
+
+Every text of Occular Mutation stands in `Strings.xml` in its folder, so you can shorten, change or translate it. An update replaces that file, so put your own texts in a mod of your own: a folder in the `Mods` folder of your saves with an XML file in the same form that holds only the texts you change.
+
 ## When something goes wrong
 
 **No speech at all.** Start your screen reader before the game. Check that Occular Mutation is installed: the installer shows the installed version. Run the installer again to make sure "Allow scripting mods" is on. On Linux, run `bash setup.sh` again and listen for the test sentence.

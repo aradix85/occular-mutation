@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using XRL.World;
 using XRL.World.Effects;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -33,17 +34,17 @@ namespace OccularMutation
         {
             switch (effect)
             {
-                case HeightenedHearingEffect hearing when hearing.Listener == player: return ("heard", hearing.Identified);
-                case HeightenedSmellEffect smell when smell.Smeller == player: return ("smelled", smell.Identified);
-                case SensePsychicEffect mind when mind.Listener == player: return ("sensed", mind.Identified);
-                case SenseRobotEffect machine when machine.Listener == player: return ("sensed", machine.Identified);
+                case HeightenedHearingEffect hearing when hearing.Listener == player: return (_S("Heard"), hearing.Identified);
+                case HeightenedSmellEffect smell when smell.Smeller == player: return (_S("Smelled"), smell.Identified);
+                case SensePsychicEffect mind when mind.Listener == player: return (_S("Sensed"), mind.Identified);
+                case SenseRobotEffect machine when machine.Listener == player: return (_S("Sensed"), machine.Identified);
                 default: return (null, false);
             }
         }
 
         // "snapjaw scavenger, heard, 4 west".
         internal static string Name(GameObject creature, string how, bool known, Cell from) =>
-            (known ? creature.DisplayNameOnlyStripped : "something") + ", " + how + ", " +
+            (known ? creature.DisplayNameOnlyStripped : _S("Something")) + ", " + how + ", " +
             ExplorationSpeech.Offset(creature.CurrentCell.X - from.X, creature.CurrentCell.Y - from.Y);
     }
 }

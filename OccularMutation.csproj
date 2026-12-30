@@ -16,7 +16,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="OccularMutation\**\*.cs" />
-    <Reference Include="mscorlib;netstandard;System;System.Core;Assembly-CSharp;0Harmony;UnityEngine.CoreModule;Unity.TextMeshPro;UnityEngine.UI;Unity.InputSystem">
+    <Reference Include="mscorlib;netstandard;System;System.Core;System.Xml;Assembly-CSharp;0Harmony;UnityEngine.CoreModule;Unity.TextMeshPro;UnityEngine.UI;Unity.InputSystem">
       <HintPath>$(QudManaged)\%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>

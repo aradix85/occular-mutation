@@ -8,6 +8,7 @@ using XRL.UI;
 using XRL.World;
 using XRL.World.Capabilities;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -47,9 +48,9 @@ namespace OccularMutation
         {
             var parts = new List<string>();
             foreach (var name in after)
-                if (!before.Contains(name) && !Mentioned(name, messages)) parts.Add("Now " + name);
+                if (!before.Contains(name) && !Mentioned(name, messages)) parts.Add(_S("NowAffected", name));
             foreach (var name in before)
-                if (!after.Contains(name) && !Mentioned(name, messages)) parts.Add("No longer " + name);
+                if (!after.Contains(name) && !Mentioned(name, messages)) parts.Add(_S("NoLongerAffected", name));
             return parts.Count == 0 ? null : Join(parts.ToArray());
         }
 
@@ -125,7 +126,7 @@ namespace OccularMutation
             int band = player.GetIntProperty("Analgesia") > 0 ? 0 : HealthBand(player.hitpoints, player.baseHitpoints);
             string health = null;
             if (band > (newPlayer ? 0 : lastHealthBand))
-                health = (band == 2 ? "Critical health, " : "Low health, ") + player.hitpoints + " of " + player.baseHitpoints;
+                health = _S(band == 2 ? "CriticalHealth" : "LowHealth", player.hitpoints, player.baseHitpoints);
             var effects = ExplorationSpeech.EffectNames(player);
             var needs = Needs(player);
             // Famished is an effect as well.
@@ -222,7 +223,7 @@ namespace OccularMutation
             foreach (var obj in seen) if (obj.IsHostileTowards(player)) hostiles[obj] = obj.CurrentCell;
             if (arrivals.Count == 0) return lost;
             arrivals.Sort((a, b) => a.DistanceTo(player).CompareTo(b.DistanceTo(player)));
-            return Join(lost, Sighting(arrivals.ConvertAll(obj => obj.DisplayNameOnlyStripped + (obj.IsHostileTowards(player) ? ", hostile, " : ", ") +
+            return Join(lost, Sighting(arrivals.ConvertAll(obj => (obj.IsHostileTowards(player) ? _S("Hostile", obj.DisplayNameOnlyStripped) : obj.DisplayNameOnlyStripped) + ", " +
                 ExplorationSpeech.Offset(obj.CurrentCell.X - cell.X, obj.CurrentCell.Y - cell.Y))));
         }
 
@@ -235,7 +236,7 @@ namespace OccularMutation
                 var obj = entry.Key;
                 if (seen.Contains(obj) || obj == Sidebar.CurrentTarget || !obj.IsValid() || obj.IsInGraveyard() ||
                     obj.CurrentCell?.ParentZone != cell.ParentZone) continue;
-                lost.Add(obj.DisplayNameOnlyStripped + ", last " + ExplorationSpeech.Offset(entry.Value.X - cell.X, entry.Value.Y - cell.Y));
+                lost.Add(_S("LastSeen", obj.DisplayNameOnlyStripped, ExplorationSpeech.Offset(entry.Value.X - cell.X, entry.Value.Y - cell.Y)));
             }
             return LostSight(lost);
         }
@@ -262,8 +263,8 @@ namespace OccularMutation
             const int shown = 3;
             if (creatures.Count == 0) return null;
             var parts = creatures.GetRange(0, Math.Min(shown, creatures.Count));
-            if (creatures.Count > shown) parts.Add((creatures.Count - shown) + " more");
-            return "Lost sight of " + string.Join("; ", parts);
+            if (creatures.Count > shown) parts.Add(_S("More", creatures.Count - shown));
+            return _S("LostSightOf", string.Join("; ", parts));
         }
 
         internal static string Sighting(List<string> creatures)
@@ -271,8 +272,8 @@ namespace OccularMutation
             const int shown = 4;
             if (creatures.Count == 0) return null;
             var parts = creatures.GetRange(0, Math.Min(shown, creatures.Count));
-            if (creatures.Count > shown) parts.Add((creatures.Count - shown) + " more");
-            return "In view: " + string.Join("; ", parts);
+            if (creatures.Count > shown) parts.Add(_S("More", creatures.Count - shown));
+            return _S("InView", string.Join("; ", parts));
         }
 
         // Items, stairs and containers in the square the player just stepped onto, unless Qud's own
@@ -296,8 +297,8 @@ namespace OccularMutation
             names = names.FindAll(name => !string.IsNullOrWhiteSpace(name));
             if (names.Count == 0) return null;
             var parts = names.GetRange(0, Math.Min(shown, names.Count));
-            if (names.Count > shown) parts.Add((names.Count - shown) + " more");
-            return "Here: " + string.Join(", ", parts);
+            if (names.Count > shown) parts.Add(_S("More", names.Count - shown));
+            return _S("Underfoot", string.Join(", ", parts));
         }
     }
 }

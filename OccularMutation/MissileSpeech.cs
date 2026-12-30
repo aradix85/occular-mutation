@@ -6,6 +6,7 @@ using XRL.Rules;
 using XRL.World;
 using XRL.World.Parts;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -41,9 +42,9 @@ namespace OccularMutation
         {
             // Firing passes the loaded projectile, or the shooter when the weapon has none; then the weapons are named.
             string item = Projectile == null || Projectile.IsPlayer() ? (throwing > 0 ? null : Weapons()) : Projectile.DisplayNameOnlyStripped;
-            string action = Join(throwing > 0 ? "Throw" : "Fire", item);
+            string action = Join(_S(throwing > 0 ? "Throw" : "Fire"), item);
             // Bows and guns report 999, Qud's unlimited range.
-            session = new Session { Introduction = Join(action, Range < UnlimitedRange ? "Range " + Range : null, TargetSpeech.Lock((bool)locked.GetValue(null))), Range = Range };
+            session = new Session { Introduction = Join(action, Range < UnlimitedRange ? _S("Range", Range) : null, TargetSpeech.Lock((bool)locked.GetValue(null))), Range = Range };
         }
 
         [HarmonyFinalizer, HarmonyPatch(typeof(MissileWeapon), nameof(MissileWeapon.ShowPicker))]
@@ -53,7 +54,7 @@ namespace OccularMutation
         {
             var weapons = The.Player?.GetMissileWeapons();
             if (weapons == null || weapons.Count == 0) return null;
-            return string.Join(" and ", weapons.ConvertAll(weapon => weapon.DisplayNameOnlyStripped));
+            return Chain("And", weapons.ConvertAll(weapon => weapon.DisplayNameOnlyStripped));
         }
 
         [HarmonyTranspiler, HarmonyPatch(typeof(MissileWeapon), nameof(MissileWeapon.ShowPicker))]
@@ -118,7 +119,7 @@ namespace OccularMutation
                 if (path?.Cover != null && path.Cover.Count > 0) cover = path.Cover[Math.Min(path.Cover.Count - 1, distance - 1)];
             }
             string text = Join(current.Introduction, ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y), Aimed(cell, player),
-                distance > current.Range ? "Out of range" : null, blockers.Count == 0 ? null : "In the way: " + string.Join(", ", blockers), distance > 0 && clear ? CoverBand(cover) : null);
+                distance > current.Range ? _S("OutOfRange") : null, blockers.Count == 0 ? null : _S("InTheWay", string.Join(", ", blockers)), distance > 0 && clear ? CoverBand(cover) : null);
             current.Introduction = null;
             GameManager.Instance.uiQueue.queueTask(() =>
             {
@@ -138,7 +139,7 @@ namespace OccularMutation
         {
             var target = Target(cell, player, sensed);
             if (target == null) return ExplorationSpeech.VisibleTile(cell);
-            if (target == player) return "you";
+            if (target == player) return _S("You");
             var description = target.GetPart<Description>();
             return Join(target.DisplayNameOnlyStripped, Clean(Strings.WoundLevel(target)), Clean(description?.GetFeelingDescription()),
                 Clean(description?.GetDifficultyDescription()));
@@ -146,6 +147,6 @@ namespace OccularMutation
 
         // The picker colours the path by cumulative cover with these thresholds.
         internal static string CoverBand(float cover) =>
-            cover >= 1f ? "Blocked" : cover >= 0.8f ? "Heavy cover" : cover >= 0.5f ? "Partial cover" : cover >= 0.2f ? "Light cover" : "Clear shot";
+            _S(cover >= 1f ? "NoShot" : cover >= 0.8f ? "HeavyCover" : cover >= 0.5f ? "PartialCover" : cover >= 0.2f ? "LightCover" : "ClearShot");
     }
 }

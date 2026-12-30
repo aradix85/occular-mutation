@@ -4,6 +4,7 @@ using ColorUtility = ConsoleLib.Console.ColorUtility;
 using HarmonyLib;
 using Qud.UI;
 using UnityEngine;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -71,7 +72,7 @@ namespace OccularMutation
             string value = index >= 0 && index < fields ? popup.inputBox.text : null;
             string choice = DescribeChoice(index, fields, controller.menuData, controller.bottomContextOptions, value);
             if (choice.Length == 0 && controller.optionsCount == 0 && !popup.cancellationToken.CanBeCanceled)
-                return "Press any key.";
+                return _S("PressAnyKey");
             return choice;
         }
 
@@ -109,31 +110,31 @@ namespace OccularMutation
         {
             before = before ?? "";
             after = after ?? "";
-            if (after.Length == 0) return "Blank";
+            if (after.Length == 0) return _S("Blank");
             if (after.Length > before.Length && after.StartsWith(before, System.StringComparison.Ordinal))
                 return Character(after.Substring(before.Length));
             if (before.Length > after.Length && before.StartsWith(after, System.StringComparison.Ordinal))
-                return "Deleted " + Character(before.Substring(after.Length));
+                return _S("Deleted", Character(before.Substring(after.Length)));
             return after;
         }
 
-        private static string Character(string text) => text == " " ? "space" : text;
+        private static string Character(string text) => text == " " ? _S("Space") : text;
 
         internal static string DescribeChoice(int index, int fieldCount, List<QudMenuItem> items, List<QudMenuItem> buttons, string value)
         {
             if (index < 0) return "";
-            if (index < fieldCount) return string.IsNullOrEmpty(value) ? "Edit field, blank." : "Edit field, " + value;
+            if (index < fieldCount) return string.IsNullOrEmpty(value) ? _S("EditFieldBlank") : _S("EditField", value);
             index -= fieldCount;
             int count = items?.Count ?? 0;
             if (index < count)
             {
                 var label = SpokenText.Clean(items[index].text);
                 var separator = label.Length > 0 && ".!?".IndexOf(label[label.Length - 1]) >= 0 ? " " : ", ";
-                return label + separator + (index + 1) + " of " + count;
+                return label + separator + _S("Place", index + 1, count);
             }
             index -= count;
             if (buttons == null || index >= buttons.Count) return "";
-            return ColorUtility.StripFormatting(buttons[index].text) + ", button";
+            return _S("NamedButton", ColorUtility.StripFormatting(buttons[index].text));
         }
     }
 }

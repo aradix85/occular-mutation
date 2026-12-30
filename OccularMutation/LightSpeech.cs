@@ -6,6 +6,7 @@ using XRL.World.Effects;
 using XRL.World.Parts;
 using static OccularMutation.SpokenText;
 using Band = OccularMutation.SurroundingsText.Band;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -149,17 +150,17 @@ namespace OccularMutation
             if (equipped == null) return null;
             foreach (var obj in equipped)
                 if (Source(obj) != null && (best == null || Radius(obj) > Radius(best))) best = obj;
-            return best == null ? null : "your " + Named(best);
+            return best == null ? null : _S("YourLight", Named(best));
         }
 
         private static string Sight(Cell cell)
         {
             switch (cell.GetLight())
             {
-                case LightLevel.Darkvision: return "your night vision";
-                case LightLevel.Dimvision: return "your dark vision";
+                case LightLevel.Darkvision: return _S("YourNightVision");
+                case LightLevel.Dimvision: return _S("YourDarkVision");
                 case LightLevel.Radar:
-                case LightLevel.LitRadar: return "your radar";
+                case LightLevel.LitRadar: return _S("YourRadar");
                 default: return null;
             }
         }
@@ -170,7 +171,7 @@ namespace OccularMutation
             string period = SurroundingsText.Period(Calendar.GetTime());
             if (cell.ParentZone.IsWorldMap()) return SurroundingsText.Sentences(period);
             var now = Measure(cell, player);
-            var lines = new List<string> { period, now.Underground ? "Underground, no daylight" : now.Outside ? "Outdoors" : "Indoors",
+            var lines = new List<string> { period, _S(now.Underground ? "Underground" : now.Outside ? "Outdoors" : "Indoors"),
                 SurroundingsText.LightLine(now.Band, now.Reach, now.Daylight > 0, now.Source) };
             if (now.Outside) lines.Add(SurroundingsText.Forecast(TurnOfDay));
             var equipped = player.GetEquippedObjects();
@@ -178,7 +179,7 @@ namespace OccularMutation
                 foreach (var obj in equipped)
                     foreach (var part in obj.PartsList)
                         if (part is ILightSource source && !source.IsDarkvision())
-                            lines.Add("Your " + Named(obj) + (source.IsActive() ? " is lit and reaches " + SurroundingsText.Squares(source.GetRadius()) : " is not lit"));
+                            lines.Add(source.IsActive() ? _S("LampIsLit", Named(obj), Count("Squares", source.GetRadius())) : _S("LampIsOut", Named(obj)));
             return SurroundingsText.Sentences(lines);
         }
 
@@ -186,13 +187,13 @@ namespace OccularMutation
         internal static void Changes(Cell cell, GameObject player, SurroundingsText.Memory memory, long turn, List<string> lines)
         {
             var now = Measure(cell, player);
-            if (now.Underground && lastUnderground != true) lines.Add("Underground, no daylight");
-            else if (!now.Underground && lastUnderground == true) lines.Add("Above ground");
+            if (now.Underground && lastUnderground != true) lines.Add(_S("Underground"));
+            else if (!now.Underground && lastUnderground == true) lines.Add(_S("AboveGround"));
             bool nightfall = now.Outside && now.Daylight == 0 && lastDaylight > 0;
             bool firstLight = now.Outside && now.Daylight > 0 && lastDaylight == 0;
             bool changed = now.Band != lastBand || nightfall;
-            if (nightfall) lines.Add("Night");
-            else if (firstLight && now.Band < Band.Full) lines.Add("First light");
+            if (nightfall) lines.Add(_S("Night"));
+            else if (firstLight && now.Band < Band.Full) lines.Add(_S("FirstLight"));
             if (changed) lines.Add(SurroundingsText.LightLine(now.Band, now.Reach, now.Daylight > 0, now.Source));
             // While daylight is what the player sees by, say what it does next.
             if (now.Outside && now.Band != Band.Blind && (firstLight || (changed && now.Daylight > 0 && now.Source == null && now.Band < Band.Full)))
@@ -201,7 +202,7 @@ namespace OccularMutation
             if (now.Over != null)
             {
                 memory.InRange(now.Over.Object, turn);
-                if (partial && !changed && !lastLamp && memory.Fresh(now.Over.Object, turn)) lines.Add("Lit by " + now.Over.Describe(cell));
+                if (partial && !changed && !lastLamp && memory.Fresh(now.Over.Object, turn)) lines.Add(_S("LitBy", now.Over.Describe(cell)));
                 if (partial) memory.Tell(now.Over.Object, turn);
             }
             if (now.Band == Band.Dark || partial)
@@ -212,7 +213,7 @@ namespace OccularMutation
                     memory.InRange(lamp.Object, turn);
                     if (shown == DistantShown || !memory.Fresh(lamp.Object, turn)) continue;
                     memory.Tell(lamp.Object, turn);
-                    lines.Add("Light in the dark, " + ExplorationSpeech.Offset(lamp.Cell.X - cell.X, lamp.Cell.Y - cell.Y) + ", " + Named(lamp.Object));
+                    lines.Add(_S("LightInTheDark", ExplorationSpeech.Offset(lamp.Cell.X - cell.X, lamp.Cell.Y - cell.Y), Named(lamp.Object)));
                     shown++;
                 }
             }

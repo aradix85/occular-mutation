@@ -8,6 +8,7 @@ using XRL.UI;
 using XRL.World;
 using Detail = OccularMutation.SurroundingsText.Detail;
 using GameObject = XRL.World.GameObject;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -165,7 +166,7 @@ namespace OccularMutation
         {
             var here = SpaceAt(cell);
             lines.Add(here.Text);
-            if (here.Openings.Count > 0) lines.Add("Opening, " + string.Join(" and ", here.Openings));
+            if (here.Openings.Count > 0) lines.Add(_S("Opening", Chain("And", here.Openings)));
             if (detail > Detail.Brief) GroundSpeech.Describe(cell, player, lines);
             var keys = new List<object>();
             var things = SurroundingsText.Mentions(ThingSpeech.Sights(cell, player, detail, 0, 0, allWater: true), detail, new SurroundingsText.Memory(), 0);

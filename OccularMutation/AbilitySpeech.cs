@@ -6,6 +6,7 @@ using Qud.UI;
 using XRL;
 using XRL.World.Parts;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -30,8 +31,9 @@ namespace OccularMutation
                 manager.uiQueue.queueTask(() =>
                 {
                     if (manager.CurrentGameView != XRL.UI.Options.StageViewID) return;
-                    parts.AddRange(abilities.Select((ability, at) => Ability(Key(ability.Command), ability.Name, ability.Enabled, ability.CooldownRounds, ability.On) + (at == chosen ? ", chosen" : "")));
-                    SpeechWish.Announce(parts.Count == 0 ? "No abilities" : string.Join(". ", parts), true);
+                    parts.AddRange(abilities.Select(ability => Ability(Key(ability.Command), ability.Name, ability.Enabled, ability.CooldownRounds, ability.On))
+                        .Select((said, at) => at == chosen ? _S("AbilityChosen", said) : said));
+                    SpeechWish.Announce(parts.Count == 0 ? _S("NoAbilities") : string.Join(". ", parts), true);
                 });
             });
         }
@@ -43,16 +45,17 @@ namespace OccularMutation
             {
                 var shown = new MissileWeaponArea.MissileWeaponAreaWeaponStatus();
                 string text = Clean(weapon.GetPart<MissileWeapon>()?.Status(shown));
-                parts.Add(shown.ammoTotal > 0 ? weapon.DisplayNameOnlyStripped + ", " + shown.ammoRemaining + " of " + shown.ammoTotal : text);
+                parts.Add(shown.ammoTotal > 0 ? weapon.DisplayNameOnlyStripped + ", " + _S("Place", shown.ammoRemaining, shown.ammoTotal) : text);
             }
             return parts;
         }
 
-        internal static string Ability(string key, string name, bool enabled, int rounds, bool? on) =>
-            (key.Length > 0 ? key + ", " : "") + name + (on == null ? "" : on.Value ? ", on" : ", off") +
-            (!enabled ? ", disabled" : rounds > 0 ? ", ready in " + rounds + (rounds == 1 ? " round" : " rounds") : "");
-
-        private static readonly Regex firstKey = new Regex(@"^.*?(?=,| or |$)");
+        internal static string Ability(string key, string name, bool enabled, int rounds, bool? on)
+        {
+            if (key.Length > 0) name = key + ", " + name;
+            if (on != null) name = _S(on.Value ? "AbilityOn" : "AbilityOff", name);
+            return !enabled ? _S("AbilityDisabled", name) : rounds > 0 ? Count("AbilityReadyIn", rounds, name) : name;
+        }
 
         // An ability's own key, or the number that the page of the bar gives it; "1 or Shift+1" is one number, for Shift shows the next page.
         private static string Key(string command)
@@ -60,7 +63,7 @@ namespace OccularMutation
             string own = KeyNames.For(command);
             if (own.Length > 0) return own;
             foreach (var number in AbilityBar.hotkeyAbilityCommands)
-                if (number.Value.Command == command) return firstKey.Match(KeyNames.For(number.Key)).Value;
+                if (number.Value.Command == command) return KeyNames.All(number.Key).FirstOrDefault() ?? "";
             return "";
         }
     }

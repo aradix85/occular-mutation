@@ -25,6 +25,7 @@ internal static class SurroundingsChecks
 
     private static int Main()
     {
+        using (var texts = System.Xml.XmlReader.Create(System.IO.Path.Combine(AppContext.BaseDirectory, "Strings.xml"))) Wording.Read(texts);
         Sentences();
         Light();
         Time();

@@ -1,0 +1,435 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything that Occular Mutation says. {0}, {1} and so on are filled in while playing: names, numbers, or another text of this file.
+     An ID that ends in a number, such as "Drams.1", is the text for that number of things.
+     To change or translate a text, put it in a file like this one in a mod of your own; since 2.0.213, <strings Lang="nl"> is for one language only. -->
+<strings>
+  <!-- In many places -->
+  <string Context="OccularMutation" ID="Place" Value="{0} of {1}" />
+  <string Context="OccularMutation" ID="And" Value="{0} and {1}" />
+  <string Context="OccularMutation" ID="Or" Value="{0} or {1}" />
+  <string Context="OccularMutation" ID="OrLast" Value="{0}, or {1}" />
+  <string Context="OccularMutation" ID="FromTo" Value="{0} to {1}" />
+  <string Context="OccularMutation" ID="More" Value="{0} more" />
+  <string Context="OccularMutation" ID="You" Value="you" />
+  <string Context="OccularMutation" ID="Cost" Value="Cost {0}" />
+  <string Context="OccularMutation" ID="YouHave" Value="You have {0}" />
+  <string Context="OccularMutation" ID="Drams" Value="{0} drams" />
+  <string Context="OccularMutation" ID="Drams.1" Value="{0} dram" />
+  <string Context="OccularMutation" ID="Weight" Value="{0} lb" />
+  <string Context="OccularMutation" ID="Rank" Value="Rank {0}" />
+  <string Context="OccularMutation" ID="Range" Value="Range {0}" />
+  <string Context="OccularMutation" ID="OutOfRange" Value="Out of range" />
+
+  <!-- Lists, menus and popups -->
+  <string Context="OccularMutation" ID="Selected" Value="Selected" />
+  <string Context="OccularMutation" ID="Unselected" Value="Unselected" />
+  <string Context="OccularMutation" ID="Checked" Value="Checked" />
+  <string Context="OccularMutation" ID="Unchecked" Value="Unchecked" />
+  <string Context="OccularMutation" ID="Collapsed" Value="Collapsed" />
+  <string Context="OccularMutation" ID="Expanded" Value="Expanded" />
+  <string Context="OccularMutation" ID="On" Value="On" />
+  <string Context="OccularMutation" ID="Off" Value="Off" />
+  <string Context="OccularMutation" ID="Blank" Value="Blank" />
+  <string Context="OccularMutation" ID="Button" Value="Button" />
+  <string Context="OccularMutation" ID="NamedButton" Value="{0}, button" />
+  <string Context="OccularMutation" ID="Tab" Value="Tab" />
+  <string Context="OccularMutation" ID="Page" Value="Page {0}" />
+  <string Context="OccularMutation" ID="Search" Value="Search" />
+  <string Context="OccularMutation" ID="Filter" Value="Filter" />
+  <string Context="OccularMutation" ID="Unavailable" Value="Unavailable" />
+  <string Context="OccularMutation" ID="NowChosen" Value="{0}, now {1}" />
+  <string Context="OccularMutation" ID="Keys" Value="Keys: {0}" />
+  <string Context="OccularMutation" ID="SliderRange" Value="{0}, range {1} to {2}" />
+  <string Context="OccularMutation" ID="ComparedWith" Value="Compared with" />
+  <string Context="OccularMutation" ID="PressAnyKey" Value="Press any key." />
+  <string Context="OccularMutation" ID="EditField" Value="Edit field, {0}" />
+  <string Context="OccularMutation" ID="EditFieldBlank" Value="Edit field, blank." />
+  <string Context="OccularMutation" ID="Deleted" Value="Deleted {0}" />
+  <string Context="OccularMutation" ID="Space" Value="space" />
+  <string Context="OccularMutation" ID="ActiveOnTitle" Value="Occular Mutation active" />
+  <string Context="OccularMutation" ID="ActiveAtMenu" Value="Occular Mutation active. Main menu. {0}" />
+  <string Context="OccularMutation" ID="DiasporaExpansion" Value="Diaspora expansion. {0}" />
+  <string Context="OccularMutation" ID="UnavailableOption" Value="{0}, unavailable" />
+  <string Context="OccularMutation" ID="Mods" Value="Mods" />
+  <string Context="OccularMutation" ID="LastSaved" Value="Last saved {0}" />
+  <string Context="OccularMutation" ID="ModsDiffer" Value="Mods differ" />
+
+  <!-- Keys. Those that Qud shows as a sign have their name here, by that sign. -->
+  <string Context="OccularMutation" ID="NoKey" Value="{0}, which has no key," />
+  <string Context="OccularMutation" ID="Numpad" Value="numpad {0}" />
+  <string Context="OccularMutation" ID="RightClick" Value="right-click" />
+  <string Context="OccularMutation" ID="Binding" Value="Binding {0}" />
+  <string Context="OccularMutation" ID="PressAKey" Value="Press a key" />
+  <string Context="OccularMutation" ID="NothingChanged" Value="Nothing changed" />
+  <string Context="OccularMutation" ID="NowBinding" Value="{0} is now binding {1}" />
+  <string Context="OccularMutation" ID="Key.-" Value="minus" />
+  <string Context="OccularMutation" ID="Key.+" Value="plus" />
+  <string Context="OccularMutation" ID="Key.=" Value="equals" />
+  <string Context="OccularMutation" ID="Key.," Value="comma" />
+  <string Context="OccularMutation" ID="Key.." Value="period" />
+  <string Context="OccularMutation" ID="Key./" Value="slash" />
+  <string Context="OccularMutation" ID="Key.\" Value="backslash" />
+  <string Context="OccularMutation" ID="Key.;" Value="semicolon" />
+  <string Context="OccularMutation" ID="Key.:" Value="colon" />
+  <string Context="OccularMutation" ID="Key.'" Value="apostrophe" />
+  <string Context="OccularMutation" ID="Key.`" Value="grave accent" />
+  <string Context="OccularMutation" ID="Key.Grave" Value="grave accent" />
+  <string Context="OccularMutation" ID="Key.[" Value="left bracket" />
+  <string Context="OccularMutation" ID="Key.]" Value="right bracket" />
+  <string Context="OccularMutation" ID="Key.*" Value="asterisk" />
+  <string Context="OccularMutation" ID="Key.&lt;" Value="less than" />
+  <string Context="OccularMutation" ID="Key.&gt;" Value="greater than" />
+  <string Context="OccularMutation" ID="Key.?" Value="question mark" />
+  <string Context="OccularMutation" ID="Key.&#x2191;" Value="Up arrow" />
+  <string Context="OccularMutation" ID="Key.&#x2193;" Value="Down arrow" />
+  <string Context="OccularMutation" ID="Key.&#x2192;" Value="Right arrow" />
+  <string Context="OccularMutation" ID="Key.&#x2190;" Value="Left arrow" />
+  <string Context="OccularMutation" ID="Key.LMB" Value="left click" />
+  <string Context="OccularMutation" ID="Key.RMB" Value="right click" />
+  <string Context="OccularMutation" ID="Key.MMB" Value="middle click" />
+  <!-- The same as small pictures in Qud's font -->
+  <string Context="OccularMutation" ID="Key.&#xE816;" Value="Ctrl" />
+  <string Context="OccularMutation" ID="Key.&#xE818;" Value="Alt" />
+  <string Context="OccularMutation" ID="Key.&#xE802;" Value="Shift" />
+  <string Context="OccularMutation" ID="Key.&#xE809;" Value="left mouse button" />
+  <string Context="OccularMutation" ID="Key.&#xE814;" Value="right mouse button" />
+
+  <!-- Signs in Qud's texts, and the figures of an item -->
+  <string Context="OccularMutation" ID="Favorite" Value="Favorite" />
+  <string Context="OccularMutation" ID="Done" Value="Done" />
+  <string Context="OccularMutation" ID="Credits" Value="{0} credits" />
+  <string Context="OccularMutation" ID="Credits.1" Value="{0} credit" />
+  <string Context="OccularMutation" ID="Armor" Value="AV {0}" />
+  <string Context="OccularMutation" ID="Dodge" Value="DV {0}" />
+  <string Context="OccularMutation" ID="Penetration" Value="PV {0}" />
+  <string Context="OccularMutation" ID="Adaptive" Value="adaptive {0}" />
+  <string Context="OccularMutation" ID="StrengthCap" Value="up to {0}" />
+  <string Context="OccularMutation" ID="NoStrengthCap" Value="no strength cap" />
+  <string Context="OccularMutation" ID="Damage" Value="damage {0}" />
+  <string Context="OccularMutation" ID="Bits" Value="bits: {0}" />
+
+  <!-- Making a character -->
+  <string Context="OccularMutation" ID="BackButton" Value="Back, button" />
+  <string Context="OccularMutation" ID="NextButton" Value="Next, button" />
+  <string Context="OccularMutation" ID="Raise" Value="Raise" />
+  <string Context="OccularMutation" ID="Lower" Value="Lower" />
+  <string Context="OccularMutation" ID="AttributeToRaise" Value="{0}, {1}, modifier {2}, cost to raise {3}" />
+  <string Context="OccularMutation" ID="GrantsPoints" Value="Grants {0} points" />
+  <string Context="OccularMutation" ID="UnavailableInTutorial" Value="Unavailable in the tutorial" />
+  <string Context="OccularMutation" ID="ChooseInTutorial" Value="Choose {0}" />
+
+  <!-- The character sheet -->
+  <string Context="OccularMutation" ID="Carrying" Value="Carrying {0} of {1} lb" />
+  <string Context="OccularMutation" ID="DramsOfWater" Value="{0} drams of water" />
+  <string Context="OccularMutation" ID="DramsOfWater.1" Value="{0} dram of water" />
+  <string Context="OccularMutation" ID="Equipment" Value="Equipment" />
+  <string Context="OccularMutation" ID="Cybernetics" Value="Cybernetics" />
+  <string Context="OccularMutation" ID="Primary" Value="Primary" />
+  <string Context="OccularMutation" ID="Empty" Value="Empty" />
+  <string Context="OccularMutation" ID="ComputePower" Value="Compute Power" />
+  <string Context="OccularMutation" ID="FilteredBy" Value="Filter: {0}" />
+  <string Context="OccularMutation" ID="AllCategories" Value="All" />
+  <string Context="OccularMutation" ID="Learned" Value="Learned" />
+  <string Context="OccularMutation" ID="NotLearned" Value="Not learned" />
+  <string Context="OccularMutation" ID="PowersLearned" Value="{0} of {1} powers learned" />
+  <string Context="OccularMutation" ID="LearnedByInitiation" Value="Learned only by initiation" />
+  <string Context="OccularMutation" ID="Affordable" Value="{0}, affordable" />
+  <string Context="OccularMutation" ID="NotEnoughPoints" Value="{0}, not enough points" />
+  <string Context="OccularMutation" ID="Requires" Value="Requires {0}" />
+  <string Context="OccularMutation" ID="TheSkill" Value="the {0} skill" />
+  <string Context="OccularMutation" ID="Met" Value="{0}, met" />
+  <string Context="OccularMutation" ID="NotMet" Value="{0}, not met" />
+  <string Context="OccularMutation" ID="NotAllowedWith" Value="Not allowed with {0}" />
+  <string Context="OccularMutation" ID="WhichYouHave" Value="{0}, which you have" />
+  <string Context="OccularMutation" ID="TombEngraving" Value="Tomb engraving" />
+  <string Context="OccularMutation" ID="Tracked" Value="Tracked" />
+  <string Context="OccularMutation" ID="NotTracked" Value="Not tracked" />
+  <string Context="OccularMutation" ID="Tradable" Value="Tradable" />
+
+  <!-- Tinkering and recipes -->
+  <string Context="OccularMutation" ID="Build" Value="Build" />
+  <string Context="OccularMutation" ID="Modifications" Value="Modifications" />
+  <string Context="OccularMutation" ID="NoBits" Value="You have no bits" />
+  <string Context="OccularMutation" ID="NoSchematics" Value="You don't have any schematics." />
+  <string Context="OccularMutation" ID="NoApplicableItems" Value="No applicable items" />
+  <string Context="OccularMutation" ID="Entries" Value="{0} entries" />
+  <string Context="OccularMutation" ID="Ingredients" Value="Ingredients: {0}" />
+  <string Context="OccularMutation" ID="IngredientOr" Value="or" />
+  <string Context="OccularMutation" ID="Carried" Value="{0}, carried" />
+  <string Context="OccularMutation" ID="Missing" Value="{0}, missing" />
+
+  <!-- Chests and trade -->
+  <string Context="OccularMutation" ID="OwnedByYou" Value="Owned by you" />
+  <string Context="OccularMutation" ID="Theirs" Value="Theirs" />
+  <string Context="OccularMutation" ID="Yours" Value="Yours" />
+  <string Context="OccularMutation" ID="NumberSelected" Value="{0} selected" />
+  <string Context="OccularMutation" ID="NothingOffered" Value="Nothing in the offer" />
+  <string Context="OccularMutation" ID="Offer" Value="Offer: theirs {0} drams, yours {1} drams" />
+  <string Context="OccularMutation" ID="WouldPay" Value="You would pay {0}" />
+  <string Context="OccularMutation" ID="WouldReceive" Value="You would receive {0}" />
+  <string Context="OccularMutation" ID="EvenTrade" Value="Even trade" />
+
+  <!-- Status, F6 -->
+  <string Context="OccularMutation" ID="ColumnAndRow" Value="Column {0}, row {1}" />
+  <string Context="OccularMutation" ID="Level" Value="Level {0}. Experience {1} of {2}" />
+  <string Context="OccularMutation" ID="Health" Value="HP {0} of {1}" />
+  <string Context="OccularMutation" ID="Temperature" Value="Temperature {0} degrees" />
+  <string Context="OccularMutation" ID="Load" Value="{0} of {1} lb," />
+  <string Context="OccularMutation" ID="Effects" Value="Effects: {0}" />
+  <string Context="OccularMutation" ID="NoEffects" Value="No active effects" />
+
+  <!-- What changed in a turn -->
+  <string Context="OccularMutation" ID="LowHealth" Value="Low health, {0} of {1}" />
+  <string Context="OccularMutation" ID="CriticalHealth" Value="Critical health, {0} of {1}" />
+  <string Context="OccularMutation" ID="NowAffected" Value="Now {0}" />
+  <string Context="OccularMutation" ID="NoLongerAffected" Value="No longer {0}" />
+  <string Context="OccularMutation" ID="InView" Value="In view: {0}" />
+  <string Context="OccularMutation" ID="LostSightOf" Value="Lost sight of {0}" />
+  <string Context="OccularMutation" ID="LastSeen" Value="{0}, last {1}" />
+  <string Context="OccularMutation" ID="Underfoot" Value="Here: {0}" />
+  <string Context="OccularMutation" ID="WaitingEnded" Value=", ended." />
+
+  <!-- Creatures -->
+  <string Context="OccularMutation" ID="Hostile" Value="{0}, hostile" />
+  <string Context="OccularMutation" ID="Trades" Value="{0}, trades" />
+  <string Context="OccularMutation" ID="NotYours" Value="{0}, not yours" />
+  <string Context="OccularMutation" ID="CurrentTarget" Value="Target {0}" />
+  <string Context="OccularMutation" ID="CreaturesNear" Value="{0} visible creatures within {1} tiles" />
+  <string Context="OccularMutation" ID="CreaturesNear.0" Value="No visible creatures within {1} tiles" />
+  <string Context="OccularMutation" ID="CreaturesNear.1" Value="{0} visible creature within {1} tiles" />
+  <string Context="OccularMutation" ID="Heard" Value="heard" />
+  <string Context="OccularMutation" ID="Smelled" Value="smelled" />
+  <string Context="OccularMutation" ID="Sensed" Value="sensed" />
+  <string Context="OccularMutation" ID="Something" Value="something" />
+
+  <!-- Abilities -->
+  <string Context="OccularMutation" ID="AbilityBarPage" Value="Ability bar, page {0}" />
+  <string Context="OccularMutation" ID="NoAbilities" Value="No abilities" />
+  <string Context="OccularMutation" ID="AbilityChosen" Value="{0}, chosen" />
+  <string Context="OccularMutation" ID="AbilityOn" Value="{0}, on" />
+  <string Context="OccularMutation" ID="AbilityOff" Value="{0}, off" />
+  <string Context="OccularMutation" ID="AbilityDisabled" Value="{0}, disabled" />
+  <string Context="OccularMutation" ID="AbilityReadyIn" Value="{1}, ready in {0} rounds" />
+  <string Context="OccularMutation" ID="AbilityReadyIn.1" Value="{1}, ready in {0} round" />
+
+  <!-- Aiming and looking -->
+  <string Context="OccularMutation" ID="Aim" Value="Aim" />
+  <string Context="OccularMutation" ID="Look" Value="Look" />
+  <string Context="OccularMutation" ID="Fire" Value="Fire" />
+  <string Context="OccularMutation" ID="Throw" Value="Throw" />
+  <string Context="OccularMutation" ID="PlaceField" Value="Place field" />
+  <string Context="OccularMutation" ID="Locked" Value="Locked" />
+  <string Context="OccularMutation" ID="Unlocked" Value="Unlocked" />
+  <string Context="OccularMutation" ID="NoFarther" Value="No farther" />
+  <string Context="OccularMutation" ID="InTheWay" Value="In the way: {0}" />
+  <string Context="OccularMutation" ID="NoShot" Value="Blocked" />
+  <string Context="OccularMutation" ID="HeavyCover" Value="Heavy cover" />
+  <string Context="OccularMutation" ID="PartialCover" Value="Partial cover" />
+  <string Context="OccularMutation" ID="LightCover" Value="Light cover" />
+  <string Context="OccularMutation" ID="ClearShot" Value="Clear shot" />
+  <string Context="OccularMutation" ID="Cone" Value="Cone, angle {0}" />
+  <string Context="OccularMutation" ID="Line" Value="Line" />
+  <string Context="OccularMutation" ID="Length" Value="{0}, length {1}" />
+  <string Context="OccularMutation" ID="Burst" Value="Burst, radius {0}" />
+  <string Context="OccularMutation" ID="Circle" Value="Circle, radius {0}" />
+  <string Context="OccularMutation" ID="AlsoInTheArea" Value="Also in the area" />
+  <string Context="OccularMutation" ID="AlsoOnTheLine" Value="Also on the line" />
+  <string Context="OccularMutation" ID="NotHostile" Value="not hostile: {0}" />
+
+  <!-- Directions and distances -->
+  <string Context="OccularMutation" ID="north" Value="north" />
+  <string Context="OccularMutation" ID="northeast" Value="northeast" />
+  <string Context="OccularMutation" ID="east" Value="east" />
+  <string Context="OccularMutation" ID="southeast" Value="southeast" />
+  <string Context="OccularMutation" ID="south" Value="south" />
+  <string Context="OccularMutation" ID="southwest" Value="southwest" />
+  <string Context="OccularMutation" ID="west" Value="west" />
+  <string Context="OccularMutation" ID="northwest" Value="northwest" />
+  <string Context="OccularMutation" ID="ToNorth" Value="{0} north" />
+  <string Context="OccularMutation" ID="ToEast" Value="{0} east" />
+  <string Context="OccularMutation" ID="ToSouth" Value="{0} south" />
+  <string Context="OccularMutation" ID="ToWest" Value="{0} west" />
+  <string Context="OccularMutation" ID="ToAbove" Value="{0} up" />
+  <string Context="OccularMutation" ID="ToBelow" Value="{0} down" />
+  <string Context="OccularMutation" ID="OwnSquare" Value="here" />
+  <string Context="OccularMutation" ID="AllAround" Value="all around" />
+  <string Context="OccularMutation" ID="Squares" Value="{0} squares" />
+  <string Context="OccularMutation" ID="Squares.1" Value="{0} square" />
+  <string Context="OccularMutation" ID="NorthToSouth" Value="north to south" />
+  <string Context="OccularMutation" ID="EastToWest" Value="east to west" />
+  <string Context="OccularMutation" ID="SouthwestToNortheast" Value="southwest to northeast" />
+  <string Context="OccularMutation" ID="NorthwestToSoutheast" Value="northwest to southeast" />
+
+  <!-- Squares around the player -->
+  <string Context="OccularMutation" ID="ZoneEdge" Value="zone edge" />
+  <string Context="OccularMutation" ID="ClearSquare" Value="clear" />
+  <string Context="OccularMutation" ID="DarkSquare" Value="dark" />
+  <string Context="OccularMutation" ID="OutOfSight" Value="out of sight" />
+  <string Context="OccularMutation" ID="BlockedSquare" Value="blocked" />
+  <string Context="OccularMutation" ID="OpenThen" Value="{0} open, then {1}" />
+
+  <!-- Walking -->
+  <string Context="OccularMutation" ID="MovementSoundsOn" Value="Movement sounds on" />
+  <string Context="OccularMutation" ID="MovementSoundsOff" Value="Movement sounds off" />
+
+  <!-- The shape of the space around the player -->
+  <string Context="OccularMutation" ID="SurroundingsLevel" Value="Surroundings: {0}" />
+  <string Context="OccularMutation" ID="Detail.Off" Value="Off" />
+  <string Context="OccularMutation" ID="Detail.Brief" Value="Brief" />
+  <string Context="OccularMutation" ID="Detail.Standard" Value="Standard" />
+  <string Context="OccularMutation" ID="Detail.Full" Value="Full" />
+  <string Context="OccularMutation" ID="Doorway" Value="Doorway" />
+  <string Context="OccularMutation" ID="DoorwayRuns" Value="Doorway, {0}" />
+  <string Context="OccularMutation" ID="Corridor" Value="Corridor, {0}" />
+  <string Context="OccularMutation" ID="DeadEnd" Value="Dead end. The way back is {0}" />
+  <string Context="OccularMutation" ID="SmallRoom" Value="Small room" />
+  <string Context="OccularMutation" ID="Room" Value="Room" />
+  <string Context="OccularMutation" ID="LargeRoom" Value="Large room" />
+  <string Context="OccularMutation" ID="SmallChamber" Value="Small chamber" />
+  <string Context="OccularMutation" ID="Chamber" Value="Chamber" />
+  <string Context="OccularMutation" ID="LargeChamber" Value="Large chamber" />
+  <string Context="OccularMutation" ID="EnclosedSpace" Value="Enclosed space" />
+  <string Context="OccularMutation" ID="RoomSize" Value="{0}, {1} by {2}. {3}" />
+  <string Context="OccularMutation" ID="RoomSizeAtLeast" Value="{0}, at least {1} by {2}. {3}" />
+  <string Context="OccularMutation" ID="NoWayOut" Value="No way out in sight" />
+  <string Context="OccularMutation" ID="Exits" Value="{0} exits: {1}" />
+  <string Context="OccularMutation" ID="Exits.1" Value="One exit, {1}" />
+  <string Context="OccularMutation" ID="GapTo" Value="gap {0}" />
+  <string Context="OccularMutation" ID="DoorsTo" Value="{0} doors {1}" />
+  <string Context="OccularMutation" ID="DoorsTo.1" Value="door {1}" />
+  <string Context="OccularMutation" ID="ClosedIn" Value="Closed in" />
+  <string Context="OccularMutation" ID="OpenAllRound" Value="Open all round" />
+  <string Context="OccularMutation" ID="OpenWithWall" Value="Open, wall {0}" />
+  <string Context="OccularMutation" ID="OpenTo" Value="Open {0}" />
+  <string Context="OccularMutation" ID="AndWayTo" Value="{0}, way {1}" />
+  <string Context="OccularMutation" ID="OneWay" Value="One way, {0}" />
+  <string Context="OccularMutation" ID="Passage" Value="Passage, {0}" />
+  <string Context="OccularMutation" ID="Junction" Value="Junction, {0}" />
+  <string Context="OccularMutation" ID="Opening" Value="Opening, {0}" />
+  <string Context="OccularMutation" ID="PathCrosses" Value="Path crosses here: {0}" />
+  <string Context="OccularMutation" ID="PathBranches" Value="Path branches {0}" />
+  <string Context="OccularMutation" ID="OffThePath" Value="Off the path" />
+
+  <!-- Things around the player -->
+  <string Context="OccularMutation" ID="Danger" Value="Danger, {0}, {1}" />
+  <string Context="OccularMutation" ID="OnFire" Value="fire, {0}" />
+  <string Context="OccularMutation" ID="Heat" Value="heat, {0}" />
+  <string Context="OccularMutation" ID="DeepWater" Value="deep water, {0}" />
+  <string Context="OccularMutation" ID="Together" Value="{0}, {1} together, {2}" />
+  <string Context="OccularMutation" ID="SeveralOfThem" Value="{0}, {1} of them, nearest {2}" />
+
+  <!-- Light and time -->
+  <string Context="OccularMutation" ID="Blind" Value="Blind. You can't see anything" />
+  <string Context="OccularMutation" ID="Darkness" Value="Darkness. You can't see around you" />
+  <string Context="OccularMutation" ID="FullDaylight" Value="Full daylight" />
+  <string Context="OccularMutation" ID="WellLit" Value="Well lit" />
+  <string Context="OccularMutation" ID="LitToTheWalls" Value="Lit as far as the walls" />
+  <string Context="OccularMutation" ID="LitToTheWallsBy" Value="Lit as far as the walls by {0}" />
+  <string Context="OccularMutation" ID="Dim" Value="Dim. You see about {0}" />
+  <string Context="OccularMutation" ID="DarkBeyond" Value="Dark beyond {0}" />
+  <string Context="OccularMutation" ID="AndLitBy" Value="{0}, lit by {1}" />
+  <string Context="OccularMutation" ID="LitBy" Value="Lit by {0}" />
+  <string Context="OccularMutation" ID="YourLight" Value="your {0}" />
+  <string Context="OccularMutation" ID="YourNightVision" Value="your night vision" />
+  <string Context="OccularMutation" ID="YourDarkVision" Value="your dark vision" />
+  <string Context="OccularMutation" ID="YourRadar" Value="your radar" />
+  <string Context="OccularMutation" ID="LampIsLit" Value="Your {0} is lit and reaches {1}" />
+  <string Context="OccularMutation" ID="LampIsOut" Value="Your {0} is not lit" />
+  <string Context="OccularMutation" ID="LightInTheDark" Value="Light in the dark, {0}, {1}" />
+  <string Context="OccularMutation" ID="Outdoors" Value="Outdoors" />
+  <string Context="OccularMutation" ID="Indoors" Value="Indoors" />
+  <string Context="OccularMutation" ID="Underground" Value="Underground, no daylight" />
+  <string Context="OccularMutation" ID="AboveGround" Value="Above ground" />
+  <string Context="OccularMutation" ID="Night" Value="Night" />
+  <string Context="OccularMutation" ID="FirstLight" Value="First light" />
+  <string Context="OccularMutation" ID="FirstLightIn" Value="First light {0}" />
+  <string Context="OccularMutation" ID="FullDaylightIn" Value="Full daylight {0}" />
+  <string Context="OccularMutation" ID="LightFailsIn" Value="Light starts to fail {0}. Full dark {1}" />
+  <string Context="OccularMutation" ID="FullDarkIn" Value="Full dark {0}" />
+  <string Context="OccularMutation" ID="InAFewTurns" Value="in a few turns" />
+  <string Context="OccularMutation" ID="InAboutTurns" Value="in about {0} turns" />
+  <string Context="OccularMutation" ID="TimeInPlainWords" Value="{0}, {1}" />
+  <!-- Qud's names for the parts of the day, in plain words -->
+  <string Context="OccularMutation" ID="Time.Beetle Moon Zenith" Value="middle of the night" />
+  <string Context="OccularMutation" ID="Time.Waning Beetle Moon" Value="late night" />
+  <string Context="OccularMutation" ID="Time.The Shallows" Value="just before dawn" />
+  <string Context="OccularMutation" ID="Time.Harvest Dawn" Value="early morning" />
+  <string Context="OccularMutation" ID="Time.Waxing Salt Sun" Value="mid-morning" />
+  <string Context="OccularMutation" ID="Time.High Salt Sun" Value="midday" />
+  <string Context="OccularMutation" ID="Time.Waning Salt Sun" Value="early afternoon" />
+  <string Context="OccularMutation" ID="Time.Hindsun" Value="mid-afternoon" />
+  <string Context="OccularMutation" ID="Time.Jeweled Dusk" Value="early evening" />
+  <string Context="OccularMutation" ID="Time.Waxing Beetle Moon" Value="night" />
+
+  <!-- The locator -->
+  <string Context="OccularMutation" ID="List.Loot" Value="Loot" />
+  <string Context="OccularMutation" ID="List.Creature" Value="People and creatures" />
+  <string Context="OccularMutation" ID="List.Enemy" Value="Enemies" />
+  <string Context="OccularMutation" ID="List.Supply" Value="Water and plants" />
+  <string Context="OccularMutation" ID="List.Exit" Value="Ways out" />
+  <string Context="OccularMutation" ID="List.Thing" Value="Other things" />
+  <string Context="OccularMutation" ID="List.Note" Value="Marked places" />
+  <string Context="OccularMutation" ID="List.Place" Value="Known locations" />
+  <string Context="OccularMutation" ID="ListFound" Value="{0}, {1} found" />
+  <string Context="OccularMutation" ID="NothingFound" Value="{0}: nothing found" />
+  <string Context="OccularMutation" ID="NothingInAnyList" Value="Nothing found in any list" />
+  <string Context="OccularMutation" ID="NothingSelected" Value="Nothing selected" />
+  <string Context="OccularMutation" ID="ChoosesTarget" Value="{0} chooses a target" />
+  <string Context="OccularMutation" ID="NotHere" Value="{0} is not here" />
+  <string Context="OccularMutation" ID="WithinReach" Value="{0} within reach" />
+  <string Context="OccularMutation" ID="Arrived" Value="Arrived" />
+  <string Context="OccularMutation" ID="Autowalk" Value="Autowalk" />
+  <string Context="OccularMutation" ID="AutowalkStopped" Value="Autowalk stopped" />
+  <string Context="OccularMutation" ID="AutowalkToEdge" Value="Autowalk to the {0} edge" />
+  <string Context="OccularMutation" ID="AtTheEdge" Value="At the {0} edge. Step {0}" />
+  <string Context="OccularMutation" ID="GuidanceOn" Value="Guidance on" />
+  <string Context="OccularMutation" ID="GuidanceStopped" Value="Guidance stopped" />
+  <string Context="OccularMutation" ID="GuidanceEnded" Value="Guidance ended. Destination no longer available." />
+  <string Context="OccularMutation" ID="StopGuidanceTo" Value="Stop guidance to {0}" />
+  <string Context="OccularMutation" ID="NearbyDestinations" Value="Nearby destinations" />
+  <string Context="OccularMutation" ID="LookAt" Value="Look at {0}, {1}" />
+
+  <!-- The world map and places in the journal -->
+  <string Context="OccularMutation" ID="TrackedPlace" Value="{0}, tracked" />
+  <string Context="OccularMutation" ID="ThisZone" Value="this zone" />
+  <string Context="OccularMutation" ID="Zones" Value="{0} zones" />
+  <string Context="OccularMutation" ID="Zones.1" Value="{0} zone" />
+  <string Context="OccularMutation" ID="Levels" Value="{0} levels" />
+  <string Context="OccularMutation" ID="Levels.1" Value="{0} level" />
+  <string Context="OccularMutation" ID="MoveDownToEnter" Value="Move down, to enter" />
+  <string Context="OccularMutation" ID="MoveDownWithKeyToEnter" Value="Move down, {0}, to enter" />
+  <string Context="OccularMutation" ID="ThenGo" Value="Then {0}" />
+
+  <!-- The tutorial -->
+  <string Context="OccularMutation" ID="TutorialTarget" Value="Tutorial target" />
+  <string Context="OccularMutation" ID="TutorialTargetAt" Value="Tutorial target, {0}" />
+  <string Context="OccularMutation" ID="TutorialTargetPastEdge" Value="Tutorial target, {0}, past the {1} edge" />
+  <string Context="OccularMutation" ID="TutorialTargetAtEdge" Value="Tutorial target, {0} edge" />
+  <string Context="OccularMutation" ID="TutorialChest" Value="Tutorial chest" />
+  <string Context="OccularMutation" ID="TutorialChestApproach" Value="Tutorial chest approach" />
+  <string Context="OccularMutation" ID="TutorialChoice" Value="Tutorial choice: {0}" />
+  <string Context="OccularMutation" ID="WalkIntoNextArea" Value="Walk {0} into the next area" />
+  <string Context="OccularMutation" ID="StandNextToIt" Value="Stand next to it and press {0}" />
+  <string Context="OccularMutation" ID="Press" Value="Press {0}" />
+  <string Context="OccularMutation" ID="PressFor" Value="Press {0} for {1}" />
+  <string Context="OccularMutation" ID="PressForAbilities" Value="Press {0} for the ability list" />
+  <string Context="OccularMutation" ID="NotInThisLesson" Value="Not available in this lesson" />
+
+  <!-- Sifrah, a game that left Qud with 2.0.213 -->
+  <string Context="OccularMutation" ID="SifrahKeys" Value="Left and Right choose a slot. Enter picks an option for it. Space completes the turn. I uses insight. Escape quits." />
+  <string Context="OccularMutation" ID="SifrahCompleted" Value="Completed! Press Space or Enter to continue." />
+  <string Context="OccularMutation" ID="SifrahIncomplete" Value="Incomplete. Press Space or Enter to continue." />
+  <string Context="OccularMutation" ID="SifrahReady" Value="All choices made. Space completes the turn." />
+  <string Context="OccularMutation" ID="SifrahChances" Value="Chances: {0}" />
+  <string Context="OccularMutation" ID="SifrahTurn" Value="Turn {0} of {1}" />
+  <string Context="OccularMutation" ID="SifrahSolved" Value="Solved {0} of {1}" />
+  <string Context="OccularMutation" ID="SifrahChoicesMade" Value="Choices made {0} of {1}" />
+  <string Context="OccularMutation" ID="SifrahSlot" Value="Slot {0} of {1}" />
+  <string Context="OccularMutation" ID="SifrahSolvedWith" Value="Solved with {0}" />
+  <string Context="OccularMutation" ID="SifrahChosen" Value="Chosen: {0}" />
+  <string Context="OccularMutation" ID="SifrahNoChoice" Value="No choice yet" />
+  <string Context="OccularMutation" ID="SifrahTried" Value="Tried: {0}" />
+  <string Context="OccularMutation" ID="SifrahFitsAnother" Value="fits another slot" />
+  <string Context="OccularMutation" ID="SifrahEliminated" Value="eliminated" />
+  <string Context="OccularMutation" ID="SifrahUnknown" Value="unknown" />
+</strings>

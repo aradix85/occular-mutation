@@ -10,6 +10,7 @@ using XRL.World.Text.Attributes;
 using XRL.World.Text.Delegates;
 #endif
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -17,16 +18,8 @@ namespace OccularMutation
     [HarmonyPatch(typeof(TutorialManager), nameof(TutorialManager.hotkeyReplace))]
     internal static class KeyNames
     {
-        private static readonly Dictionary<string, string> words = new Dictionary<string, string>
-        {
-            { "-", "minus" }, { "+", "plus" }, { "=", "equals" }, { ",", "comma" }, { ".", "period" }, { "/", "slash" }, { "\\", "backslash" },
-            { ";", "semicolon" }, { ":", "colon" }, { "'", "apostrophe" }, { "`", "grave accent" }, { "Grave", "grave accent" },
-            { "[", "left bracket" }, { "]", "right bracket" }, { "*", "asterisk" }, { "<", "less than" }, { ">", "greater than" }, { "?", "question mark" },
-            // Qud's font has the arrows at these code points; since 2.0.213 they are Unicode.
-            { "\u0018", "Up arrow" }, { "\u0019", "Down arrow" }, { "\u001a", "Right arrow" }, { "\u001b", "Left arrow" },
-            { "\u2191", "Up arrow" }, { "\u2193", "Down arrow" }, { "\u2192", "Right arrow" }, { "\u2190", "Left arrow" },
-            { "LMB", "left click" }, { "RMB", "right click" }, { "MMB", "middle click" }
-        };
+        // Qud's font has the arrows at these code points; since 2.0.213 they are Unicode, as in Strings.xml.
+        private const string fontArrows = "\u0018\u0019\u001a\u001b", arrows = "\u2191\u2193\u2192\u2190";
 
         // Tutorial text as Qud wrote it, by the text it became once "~CommandID" was replaced with keys.
         private static readonly Dictionary<string, string> sources = new Dictionary<string, string>();
@@ -80,46 +73,46 @@ namespace OccularMutation
                 if (!source.Contains("~" + id) && !source.Contains("%" + id)) continue;
                 string keys = For(id);
                 if (keys.Length == 0)
-                    keys = (CommandBindingManager.CommandsByID.TryGetValue(id, out var command) ? command.DisplayText : id) + ", which has no key,";
+                    keys = _S("NoKey", CommandBindingManager.CommandsByID.TryGetValue(id, out var command) ? command.DisplayText : id);
                 source = source.Replace("~" + id, keys).Replace("%" + id, keys);
             }
             // "You can click ~AdventureNavMouseLeftClick the square" names the mouse button after the verb.
-            return source.Replace("click left click ", "click ").Replace("click right click ", "right-click ");
+            return source.Replace("click " + _S("Key.LMB") + " ", "click ").Replace("click " + _S("Key.RMB") + " ", _S("RightClick") + " ");
+        }
+
+        internal static string For(string id)
+        {
+            var names = All(id);
+            if (names.Count < 3) return Chain("Or", names);
+            return _S("OrLast", string.Join(", ", names.Take(names.Count - 1)), names[names.Count - 1]);
         }
 
         // Every key bound to a command. Numpad keys come last because screen readers use the numpad for review.
-        internal static string For(string id)
+        internal static List<string> All(string id)
         {
             if (ControlManager.activeControllerType == ControlManager.InputDeviceType.Gamepad)
-                return Clean(ControlManager.getCommandInputDescription(id));
+                return new List<string> { Clean(ControlManager.getCommandInputDescription(id)) };
             var action = CommandBindingManager.CommandBindings != null && CommandBindingManager.CommandBindings.TryGetValue(id, out var binding)
                 ? binding._inputAction : null;
-            var names = new List<string>();
+            List<string> names = new List<string>(), pad = new List<string>();
             if (action != null)
             {
                 // Display names follow the keyboard layout but may only be asked for on the UI thread; Qud caches the first one.
                 bool ui = GameManager.IsOnUIContext();
                 var bindings = action.bindings;
-                for (int i = 0; i < bindings.Count && (ui || names.Count == 0); i++)
+                for (int i = 0; i < bindings.Count && (ui || names.Count + pad.Count == 0); i++)
                 {
                     if (bindings[i].isPartOfComposite) continue;
                     // A key with modifiers is a composite: its parts, the key first, follow it.
                     string path = bindings[bindings[i].isComposite && i + 1 < bindings.Count ? i + 1 : i].effectivePath ?? "";
                     if (!path.StartsWith("<Keyboard>") && !path.StartsWith("<Mouse>")) continue;
-                    string name = Name(ui ? action.GetBindingDisplayString(i) : ControlManager.getCommandInputDescription(id, mapGlyphs: false),
-                        path.IndexOf("/numpad", StringComparison.OrdinalIgnoreCase) >= 0);
-                    if (name.Length > 0 && !names.Contains(name)) names.Add(name);
+                    bool numpad = path.IndexOf("/numpad", StringComparison.OrdinalIgnoreCase) >= 0;
+                    string name = Name(ui ? action.GetBindingDisplayString(i) : ControlManager.getCommandInputDescription(id, mapGlyphs: false), numpad);
+                    if (name.Length > 0) (numpad ? pad : names).Add(name);
                 }
             }
-            if (names.Count == 0) return Name(ControlManager.getCommandInputDescription(id, mapGlyphs: false), false);
-            return List(names);
-        }
-
-        internal static string List(List<string> names)
-        {
-            names = names.OrderBy(name => name.Contains("numpad")).ToList();
-            if (names.Count < 3) return string.Join(" or ", names);
-            return string.Join(", ", names.Take(names.Count - 1)) + ", or " + names[names.Count - 1];
+            names = names.Concat(pad).Distinct().ToList();
+            return names.Count > 0 ? names : new List<string> { Name(ControlManager.getCommandInputDescription(id, mapGlyphs: false), false) };
         }
 
         // "Shift+," becomes "Shift+comma"; a lone "+" is the plus key, not a separator.
@@ -134,9 +127,9 @@ namespace OccularMutation
             // Numpad keys show as "Num 9" or "NumEnter", or as a bare symbol, and since 2.0.213 as "Numpad -".
             if (key.StartsWith("Numpad ")) { numpad = true; key = key.Substring(7); }
             else if (key.StartsWith("Num") && key.Length > 3 && !char.IsLower(key[3])) { numpad = true; key = key.Substring(3).TrimStart(); }
-            if (words.TryGetValue(key, out var word)) key = word;
-            if (numpad && key.Length > 0) key = "numpad " + key;
-            return modifiers + key;
+            if (key.Length == 1 && fontArrows.IndexOf(key[0]) >= 0) key = arrows[fontArrows.IndexOf(key[0])].ToString();
+            key = Find("Key." + key) ?? key;
+            return modifiers + (numpad && key.Length > 0 ? _S("Numpad", key) : key);
         }
     }
 }

@@ -8,6 +8,8 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="SurroundingsChecks.cs;..\OccularMutation\SurroundingsText.cs;..\OccularMutation\SpaceText.cs" />
+    <Compile Include="SurroundingsChecks.cs;..\OccularMutation\SurroundingsText.cs;..\OccularMutation\SpaceText.cs;..\OccularMutation\Wording.cs" />
+    <Reference Include="System.Xml" />
+    <None Include="..\OccularMutation\Strings.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

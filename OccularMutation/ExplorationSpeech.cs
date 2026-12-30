@@ -10,13 +10,13 @@ using XRL.UI;
 using XRL.World;
 using XRL.World.Effects;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
     [HarmonyPatch(typeof(PlayerStatusBar), nameof(PlayerStatusBar.Update))]
     internal static class ExplorationSpeech
     {
-        private static readonly string[] compass = { "North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest" };
         private static readonly int[] dx = { 0, 1, 1, 1, 0, -1, -1, -1 };
         private static readonly int[] dy = { -1, -1, 0, 1, 1, 1, 0, -1 };
 
@@ -30,12 +30,12 @@ namespace OccularMutation
             {
                 bool enabled = !Options.GetOptionBool(MovementSpeech.SoundsOption);
                 Options.SetOption(MovementSpeech.SoundsOption, enabled);
-                SpeechWish.Announce(enabled ? "Movement sounds on" : "Movement sounds off", true);
+                SpeechWish.Announce(_S(enabled ? "MovementSoundsOn" : "MovementSoundsOff"), true);
                 return;
             }
             if (Down("OccularMutationDetail"))
             {
-                SpeechWish.Announce("Surroundings: " + SurroundingsSpeech.NextDetail(), true);
+                SpeechWish.Announce(_S("SurroundingsLevel", _S("Detail." + SurroundingsSpeech.NextDetail())), true);
                 return;
             }
             if (Down("OccularMutationAbilities"))
@@ -76,7 +76,7 @@ namespace OccularMutation
         internal static string Location(Cell cell, bool named = true)
         {
             var zone = cell.ParentZone;
-            return Join(named ? Clean(zone.DisplayName) : null, "Column " + (cell.X + 1) + ", row " + (cell.Y + 1),
+            return Join(named ? Clean(zone.DisplayName) : null, _S("ColumnAndRow", cell.X + 1, cell.Y + 1),
                 zone.IsWorldMap() ? WorldMapSpeech.Describe(cell) : null);
         }
 
@@ -91,15 +91,17 @@ namespace OccularMutation
         }
 
         // Status bar text uses # for pounds, $ for drams and ø or ° for degrees.
+        private static readonly (Regex Shown, string Id)[] figures =
+        {
+            (new Regex(@"^LVL:\s*(\d+)\s*Exp:\s*(\d+)\s*/\s*(\d+)$"), "Level"), (new Regex(@"^HP:\s*(\d+)\s*/\s*(\d+)$"), "Health"),
+            (new Regex(@"^T:\s*(-?\d+)\s*[ø°]$"), "Temperature"), (new Regex(@"(\d+)\s*/\s*(\d+)#"), "Load"), (new Regex(@"(-?\d+)\$"), "Drams")
+        };
+
         internal static string Hud(string text)
         {
             text = Clean(text);
             if (text.Length == 0) return text;
-            text = Regex.Replace(text, @"^LVL:\s*(\d+)\s*Exp:\s*(\d+)\s*/\s*(\d+)$", "Level $1. Experience $2 of $3");
-            text = Regex.Replace(text, @"^HP:\s*(\d+)\s*/\s*(\d+)$", "HP $1 of $2");
-            text = Regex.Replace(text, @"^T:\s*(-?\d+)\s*[ø°]$", "Temperature $1 degrees");
-            text = Regex.Replace(text, @"(\d+)\s*/\s*(\d+)#", "$1 of $2 lb,");
-            text = Regex.Replace(text, @"(-?\d+)\$", "$1 drams");
+            foreach (var (shown, id) in figures) text = shown.Replace(text, found => _S(id, found.Groups[1], found.Groups[2], found.Groups[3]));
             return text.Trim().TrimEnd(',');
         }
 
@@ -120,7 +122,7 @@ namespace OccularMutation
         internal static string Effects(GameObject player)
         {
             var names = EffectNames(player);
-            return names.Count == 0 ? "No active effects" : "Effects: " + string.Join(", ", names);
+            return names.Count == 0 ? _S("NoEffects") : _S("Effects", string.Join(", ", names));
         }
 
         internal static string Offset(int x, int y) => SurroundingsText.Offset(x, y);
@@ -130,18 +132,18 @@ namespace OccularMutation
         // The world map is drawn in full, so its terrain is named without a sight check.
         internal static string TileName(Cell cell, bool requireSight)
         {
-            if (cell == null) return "zone edge";
+            if (cell == null) return _S("ZoneEdge");
             if (requireSight && (!cell.IsVisible() || !cell.IsLit())) return Unseen(cell);
             var shown = cell.GetHighestRenderLayerObject(obj => (!requireSight || obj.IsVisible()) && obj.HasPart("Description") && !obj.IsPlayer());
-            return shown == null ? "clear" : Clean(shown.DisplayName);
+            return shown == null ? _S("ClearSquare") : Clean(shown.DisplayName);
         }
 
         // Why a square can't be seen: nothing lights it, or something is in the way.
         private static string Unseen(Cell cell)
         {
             var from = The.PlayerCell;
-            return from != null && from.ParentZone == cell.ParentZone && !cell.IsLit() &&
-                cell.ParentZone.CalculateLOS(from, cell.X, cell.Y) ? "dark" : "out of sight";
+            return _S(from != null && from.ParentZone == cell.ParentZone && !cell.IsLit() &&
+                cell.ParentZone.CalculateLOS(from, cell.X, cell.Y) ? "DarkSquare" : "OutOfSight");
         }
 
         // All that Qud would list of a square, the uppermost first; where that is nothing, what is seen there.
@@ -150,14 +152,14 @@ namespace OccularMutation
             if (cell == null || !cell.IsVisible() || !cell.IsLit()) return VisibleTile(cell);
             var names = cell.Objects.Where(obj => obj.HasPart("Description") && !obj.HasTag("Cosmetic") && obj.ShouldShowInNearbyItemsList())
                 .OrderByDescending(obj => obj.Render?.RenderLayer ?? 0).Select(obj => Clean(obj.DisplayName)).Distinct().ToList();
-            return names.Count == 0 ? VisibleTile(cell) : string.Join(" and ", names);
+            return names.Count == 0 ? VisibleTile(cell) : Chain("And", names);
         }
 
         private static string Adjacent(Cell cell)
         {
-            var tiles = new string[compass.Length];
+            var tiles = new string[dx.Length];
             for (int i = 0; i < tiles.Length; i++)
-                tiles[i] = compass[i] + ", " + Things(cell.ParentZone.GetCell(cell.X + dx[i], cell.Y + dy[i]));
+                tiles[i] = Compass(i) + ", " + Things(cell.ParentZone.GetCell(cell.X + dx[i], cell.Y + dy[i]));
             return string.Join(". ", tiles);
         }
 
@@ -166,11 +168,11 @@ namespace OccularMutation
         {
             var player = The.Player;
             var zone = cell.ParentZone;
-            var lines = new string[compass.Length];
-            for (int i = 0; i < compass.Length; i++)
+            var lines = new string[dx.Length];
+            for (int i = 0; i < lines.Length; i++)
             {
                 int open = 0;
-                string end = "zone edge";
+                string end = _S("ZoneEdge");
                 for (int step = 1; ; step++)
                 {
                     var next = zone.GetCell(cell.X + dx[i] * step, cell.Y + dy[i] * step);
@@ -193,20 +195,22 @@ namespace OccularMutation
                     }
                     open++;
                 }
-                lines[i] = ScanLine(compass[i], open, end);
+                lines[i] = ScanLine(Compass(i), open, end);
             }
             return string.Join(". ", lines);
         }
 
+        private static string Compass(int way) => SurroundingsText.Capital(_S(SpaceText.Compass[way]));
+
         internal static string ScanLine(string direction, int open, string end) =>
-            direction + ", " + (open == 0 ? end : open + " open, then " + end);
+            direction + ", " + (open == 0 ? end : _S("OpenThen", open, end));
 
         internal static string Solid(Cell cell, GameObject player, bool visible)
         {
             foreach (var obj in cell.Objects)
                 if (obj != player && obj.ConsiderSolidFor(player) && (!visible || obj.IsVisible()))
                     return Clean(obj.DisplayName);
-            return "blocked";
+            return _S("BlockedSquare");
         }
 
         private static string Creatures(Cell cell)
@@ -223,10 +227,10 @@ namespace OccularMutation
             if (target?.CurrentCell?.ParentZone == cell.ParentZone && target.IsVisible())
             {
                 var about = target.GetPart<XRL.World.Parts.Description>();
-                lines.Add(Join("Target " + target.DisplayNameOnlyStripped, Clean(Strings.WoundLevel(target)), Clean(about?.GetFeelingDescription()), Clean(about?.GetDifficultyDescription()),
+                lines.Add(Join(_S("CurrentTarget", target.DisplayNameOnlyStripped), Clean(Strings.WoundLevel(target)), Clean(about?.GetFeelingDescription()), Clean(about?.GetDifficultyDescription()),
                     Offset(target.CurrentCell.X - cell.X, target.CurrentCell.Y - cell.Y)));
             }
-            lines.Add((entries.Count == 0 ? "No" : entries.Count.ToString()) + (entries.Count == 1 ? " visible creature" : " visible creatures") + " within eight tiles");
+            lines.Add(Count("CreaturesNear", entries.Count, radius));
             foreach (var obj in entries)
             {
                 var description = obj.GetPart<XRL.World.Parts.Description>();

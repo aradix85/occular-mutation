@@ -3,6 +3,7 @@ using XRL.World;
 using XRL.World.Capabilities;
 using XRL.World.Parts;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -11,11 +12,7 @@ namespace OccularMutation
     // The lists of the locator, in the order the keys go through them, and what goes in which. What a thing is, Qud itself is asked.
     internal static class NearbyKinds
     {
-        internal static readonly (Kind Kind, string Name)[] Lists =
-        {
-            (Kind.Loot, "Loot"), (Kind.Creature, "People and creatures"), (Kind.Enemy, "Enemies"), (Kind.Supply, "Water and plants"),
-            (Kind.Exit, "Ways out"), (Kind.Thing, "Other things"), (Kind.Note, "Marked places")
-        };
+        internal static readonly Kind[] Lists = { Kind.Loot, Kind.Creature, Kind.Enemy, Kind.Supply, Kind.Exit, Kind.Thing, Kind.Note };
 
         // The first list that takes it; null for what is only scenery.
         internal static Kind? Of(GameObject obj, GameObject player)
@@ -44,13 +41,13 @@ namespace OccularMutation
         // The name with what matters about it for who chooses.
         internal static string Name(GameObject obj, GameObject player, string name)
         {
-            if (!obj.IsCreature) return IsAnothers(obj) ? name + ", not yours" : name;
+            if (!obj.IsCreature) return IsAnothers(obj) ? _S("NotYours", name) : name;
             if (obj.IsHostileTowards(player))
             {
                 string danger = Clean(obj.GetPart<Description>()?.GetDifficultyDescription());
-                return name + ", hostile" + (danger.Length > 0 ? ", " + danger.ToLowerInvariant() : "");
+                return _S("Hostile", name) + (danger.Length > 0 ? ", " + danger.ToLowerInvariant() : "");
             }
-            return obj.IsMerchant() ? name + ", trades" : name;
+            return obj.IsMerchant() ? _S("Trades", name) : name;
         }
     }
 }

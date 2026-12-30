@@ -6,6 +6,7 @@ using XRL;
 using XRL.Language;
 using XRL.UI;
 using XRL.World;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -17,15 +18,17 @@ namespace OccularMutation
         // The figure that Qud calls Radius is an angle for a cone and a length for a line.
         internal static string Shape(PickTarget.PickStyle style, int radius, int range)
         {
-            string within = range < Unlimited ? "Range " + range : null;
+            string within = range < Unlimited ? _S("Range", range) : null;
             switch (style)
             {
-                case PickTarget.PickStyle.Cone: return "Cone, angle " + radius + (range < Unlimited ? ", length " + range : "");
-                case PickTarget.PickStyle.Line: return Length(radius, range) < Unlimited ? "Line, length " + Length(radius, range) : "Line";
+                case PickTarget.PickStyle.Cone: return Long(_S("Cone", radius), range);
+                case PickTarget.PickStyle.Line: return Long(_S("Line"), Length(radius, range));
                 case PickTarget.PickStyle.EmptyCell: return within;
-                default: return radius == 0 ? within : SpokenText.Join(style + ", radius " + radius, within);
+                default: return radius == 0 ? within : SpokenText.Join(_S(style == PickTarget.PickStyle.Burst ? "Burst" : "Circle", radius), within);
             }
         }
+
+        private static string Long(string shape, int length) => length < Unlimited ? _S("Length", shape, length) : shape;
 
         private static int Length(int radius, int range) => radius > 0 ? radius : range;
 
@@ -35,15 +38,15 @@ namespace OccularMutation
             int away = Math.Max(Math.Abs(to.X - from.X), Math.Abs(to.Y - from.Y));
             bool beyond = style == PickTarget.PickStyle.Line ? line.Count - 1 > Length(radius, range)
                 : style == PickTarget.PickStyle.Cone ? to != from && !squares.Contains(to) : style != PickTarget.PickStyle.Circle && away > range;
-            string reach = beyond ? "Out of range" : null;
+            string reach = beyond ? _S("OutOfRange") : null;
             // A confused player sees no creatures marked.
             if (The.Player.IsConfused) return reach;
             var aimed = MissileSpeech.Target(to, The.Player, sensed);
             var caught = squares.SelectMany(cell => cell.Objects).Where(obj => obj != aimed && obj.IsCombatObject() && !obj.HasProperty("HideCon") &&
                 ((obj.CurrentCell.IsLit() && obj.IsVisible()) || sensed?.Invoke(obj) == true)).ToList();
             var hostile = caught.FindAll(obj => obj.IsHostileTowards(The.Player)).ConvertAll(obj => obj.DisplayNameOnlyStripped);
-            var others = caught.FindAll(obj => !obj.IsHostileTowards(The.Player)).ConvertAll(obj => obj.IsPlayer() ? "you" : obj.DisplayNameOnlyStripped);
-            return SpokenText.Join(reach, Caught(style == PickTarget.PickStyle.Line ? "on the line" : "in the area", hostile, others));
+            var others = caught.FindAll(obj => !obj.IsHostileTowards(The.Player)).ConvertAll(obj => obj.IsPlayer() ? _S("You") : obj.DisplayNameOnlyStripped);
+            return SpokenText.Join(reach, Caught(_S(style == PickTarget.PickStyle.Line ? "AlsoOnTheLine" : "AlsoInTheArea"), hostile, others));
         }
 
         // The squares that PickTarget.ShowPicker draws. The player's own only counts where the effect spreads around a square.
@@ -71,8 +74,8 @@ namespace OccularMutation
         internal static string Caught(string where, List<string> hostile, List<string> others)
         {
             if (hostile.Count + others.Count == 0) return null;
-            string friends = others.Count == 0 ? null : "not hostile: " + Counted(others);
-            return "Also " + where + (hostile.Count == 0 ? ", " + friends : ": " + Counted(hostile) + (friends == null ? "" : "; " + friends));
+            string friends = others.Count == 0 ? null : _S("NotHostile", Counted(others));
+            return where + (hostile.Count == 0 ? ", " + friends : ": " + Counted(hostile) + (friends == null ? "" : "; " + friends));
         }
 
         private static string Counted(List<string> names) => string.Join(", ", names.GroupBy(name => name)

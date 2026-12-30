@@ -6,6 +6,7 @@ using UnityEngine;
 using XRL;
 using XRL.UI;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
@@ -41,7 +42,7 @@ namespace OccularMutation
             SpeechWish.Announce(line, false, carry: !underWay);
         }
 
-        internal static string Ended(string line) => line.Replace(dots, ", ended.");
+        internal static string Ended(string line) => line.Replace(dots, _S("WaitingEnded"));
 
         // Qud also names there each of its own files that it loads when it first needs one; that is no news.
         [HarmonyPatch(typeof(Loading), nameof(Loading.LoadTask))]
