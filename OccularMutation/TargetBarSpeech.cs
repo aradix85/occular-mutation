@@ -37,7 +37,8 @@ namespace OccularMutation
             SpeechWish.Announce(news, false);
         }
 
-        internal static string Current => last.Length == 0 ? null : string.Join(", ", Parts(Clean(last)));
+        internal static string Current => last.Length == 0 ? null
+            : Join(Parts(Clean(last)).Select(part => part.StartsWith("[") && part.EndsWith("]") ? part.Trim('[', ']') : part).ToArray());
 
         internal static string News(string before, string after, bool whole) =>
             string.Join(", ", Parts(after).Where(part => whole || (state.IsMatch(part) && !Parts(before).Contains(part)))
