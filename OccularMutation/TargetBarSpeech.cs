@@ -48,6 +48,6 @@ namespace OccularMutation
             !Regex.IsMatch(part, locks, RegexOptions.IgnoreCase) ? part : opening ? null :
             part.IndexOf("unlock", System.StringComparison.OrdinalIgnoreCase) >= 0 ? "Locked" : "Unlocked";
 
-        private static IEnumerable<string> Parts(string text) => division.Split(text).Where(part => part.Length > 0);
+        private static List<string> Parts(string text) => division.Split(text).Where(part => part.Length > 0).ToList();
     }
 }
