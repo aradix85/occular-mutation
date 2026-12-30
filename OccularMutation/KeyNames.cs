@@ -126,8 +126,9 @@ namespace OccularMutation
             // With a dead-key layout such as US-International, Windows can prefix a pending accent to the
             // key Unity names next, so the comma key shows as "\",". Keep the key itself.
             if (key.Length == 2 && "'\"`~^\u00a8\u00b4".IndexOf(key[0]) >= 0) key = key.Substring(1);
-            // Numpad keys show as "Num 9" or "NumEnter", or as a bare symbol.
-            if (key.StartsWith("Num") && key.Length > 3 && !char.IsLower(key[3])) { numpad = true; key = key.Substring(3).TrimStart(); }
+            // Numpad keys show as "Num 9" or "NumEnter", or as a bare symbol, and since 2.0.213 as "Numpad -".
+            if (key.StartsWith("Numpad ")) { numpad = true; key = key.Substring(7); }
+            else if (key.StartsWith("Num") && key.Length > 3 && !char.IsLower(key[3])) { numpad = true; key = key.Substring(3).TrimStart(); }
             if (words.TryGetValue(key, out var word)) key = word;
             if (numpad && key.Length > 0) key = "numpad " + key;
             return modifiers + key;
