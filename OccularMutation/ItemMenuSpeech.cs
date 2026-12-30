@@ -123,7 +123,7 @@ namespace OccularMutation
                 else if (data is CyberneticsTerminalLineData terminalRow) text = Clean(terminalRow.Text);
                 else if (data is MenuOption action) text = CharacterCreationSpeech.Describe(action);
                 else if (text.Length == 0) text = Clean(data?.Description);
-                if (text.Length != 0 && !(window is BookScreen)) text += ", " + (index + 1) + " of " + list.length;
+                if (text.Length != 0 && !(window is BookScreen) && !(row?.FrameworkControl is HelpRow topic && HelpSpeech.Within(topic))) text += ", " + (index + 1) + " of " + list.length;
             }
             string panel = null;
             var number = AskNumberScreen.instance;
@@ -368,6 +368,7 @@ namespace OccularMutation
                 return note.GetNavigationContext() is JournalLine.Context journal && journal.data?.entry != null
                     ? CharacterSheetSpeech.Note(journal.data.entry) : Join(Expander(VisibleLabel(note.headerText)), VisibleLabel(note.text));
             if (control is MessageLogLine log) return Label(log.text);
+            if (control is HelpRow help) return HelpSpeech.Read(help);
             if (control is SkillsAndPowersLine skill && skill.GetNavigationContext() is SkillsAndPowersLine.Context skillEntry)
                 return CharacterSheetSpeech.Skill(skillEntry.data);
             if (control is OptionsCheckboxControl check && check.data != null)
