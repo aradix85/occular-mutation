@@ -131,6 +131,7 @@ These are Caves of Qud's default keys. You can change them under Options, Key Bi
 | E | Equipment. |
 | Tab or X | The character sheet, with attributes, skills, abilities, journal, quests and more. |
 | A | Abilities. Number keys 1 to 0 use the abilities on your ability bar. |
+| Ctrl+1 to Ctrl+5 | A page of the ability bar, when it has more than one. Ctrl+Tab goes a page back, Ctrl+Shift+Tab a page on. |
 | F | Fire a missile weapon. R reloads it. |
 | T | Throw something. |
 | Shift+comma, S or numpad minus | Go up stairs, or climb onto the world map from the surface. |
@@ -160,7 +161,7 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | Shift+F7 | How far you can go in each of the eight directions, and what stops you: a wall, a creature, the zone edge, darkness or ground out of sight. |
 | Ctrl+F7 | This place: its shape and exits, the ground, everything of note around you, and the light. |
 | F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are, how they feel about you and how dangerous an enemy is, and last those you only hear, smell or sense, however far. |
-| Ctrl+F8 | Your loaded weapons with the ammunition left, then all your abilities with the key of each, whether it is on, and how many rounds until it is ready. Those beyond the first ten have no number. |
+| Ctrl+F8 | Your loaded weapons with the ammunition left, then all your abilities with the key of each, whether it is on, and how many rounds until it is ready. Those on another page of the ability bar have no number. |
 | F10 | Turn footstep and wall sounds on or off. |
 | Shift+F10 | Change how much of your surroundings is described as you walk: off, brief, standard or full. |
 
