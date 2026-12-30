@@ -139,7 +139,7 @@ namespace OccularMutation
                 else if (data is MenuOption action) text = CharacterCreationSpeech.Describe(action);
                 else if (text.Length == 0) text = Clean(data?.Description);
                 if (row != null && text != labelled) text = Join(text, AddedLabels(row));
-                if (text.Length != 0 && !(window is BookScreen)) text += ", " + (index + 1) + " of " + list.length;
+                if (text.Length != 0 && !(window is BookScreen) && !(row?.FrameworkControl is HelpRow topic && HelpSpeech.Within(topic))) text += ", " + (index + 1) + " of " + list.length;
             }
             string panel = null;
             var number = AskNumberScreen.instance;
@@ -451,6 +451,7 @@ namespace OccularMutation
                     ? Join(CharacterSheetSpeech.Note(journal.data.entry), Behind(note.text, journal.data.entry.GetDisplayText()),
                         Behind(note.headerText, (journal.data.entry as Qud.API.JournalRecipeNote)?.Recipe?.GetDisplayName())) : Join(Expander(VisibleLabel(note.headerText)), VisibleLabel(note.text));
             if (control is MessageLogLine log) return Label(log.text);
+            if (control is HelpRow help) return HelpSpeech.Read(help);
             if (control is SkillsAndPowersLine skill && skill.GetNavigationContext() is SkillsAndPowersLine.Context skillEntry)
                 return Join(CharacterSheetSpeech.Skill(skillEntry.data), skillEntry.data?.entry?.Skill != null ? Behind(skill.skillText, skillEntry.data.entry.Name)
                     : Behind(skill.powerText, skillEntry.data?.entry?.ModernUIText(skillEntry.data.go)));
