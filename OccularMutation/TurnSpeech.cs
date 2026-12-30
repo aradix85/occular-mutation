@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using XRL;
 using XRL.Core;
+using XRL.Rules;
 using XRL.UI;
 using XRL.World;
 using XRL.World.Capabilities;
@@ -28,6 +29,7 @@ namespace OccularMutation
             lastEffects = new List<string>();
             lastSeen = new HashSet<GameObject>();
             hostiles.Clear();
+            companions.Clear();
         }
 
         internal static int HealthBand(int value, int maximum)
@@ -104,6 +106,8 @@ namespace OccularMutation
                 health = (band == 2 ? "Critical health, " : "Low health, ") + player.hitpoints + " of " + player.baseHitpoints;
             var effects = ExplorationSpeech.EffectNames(player);
             string changes = newPlayer ? null : EffectChanges(lastEffects, effects, messages);
+            string wounds = Wounds(player);
+            if (wounds != null) changes = Join(changes, wounds);
             string sighted = world ? null : Sightings(cell, player, newZone, messages);
             // Reaching the world map does not start a turn, so its first step can arrive as a zone change.
             string guidance = NearbyNavigation.OnTurn(cell, moved || newZone);
@@ -123,6 +127,24 @@ namespace OccularMutation
                 if (manager.CurrentGameView == Options.StageViewID && player == The.Player && cell.ParentZone == The.PlayerCell?.ParentZone)
                     SpeechWish.Announce(Join(health, where, sighted, guidance, here, changes), health != null);
             }, OverwritePrevious: true);
+        }
+
+        // How badly each companion was hurt when it was last seen.
+        private static readonly Dictionary<GameObject, int> companions = new Dictionary<GameObject, int>();
+
+        // Companions whose health fell to half or to a quarter, worded as Qud does when you look at them.
+        private static string Wounds(GameObject player)
+        {
+            var hurt = new List<string>();
+            foreach (var companion in player.GetCompanions())
+            {
+                if (!companion.IsVisible()) continue;
+                int band = HealthBand(companion.hitpoints, companion.baseHitpoints);
+                if (companions.TryGetValue(companion, out int before) && band > before)
+                    hurt.Add(companion.DisplayNameOnlyStripped + ", " + Clean(Strings.WoundLevel(companion)).ToLowerInvariant());
+                companions[companion] = band;
+            }
+            return hurt.Count == 0 ? null : string.Join("; ", hurt);
         }
 
         internal const string SightingsOption = "OptionOccularMutationSightings";
