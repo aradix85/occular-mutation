@@ -199,19 +199,15 @@ namespace OccularMutation
                 lines.Add(Join("Target " + target.DisplayNameOnlyStripped, Clean(Strings.WoundLevel(target)), Clean(about?.GetFeelingDescription()),
                     Offset(target.CurrentCell.X - cell.X, target.CurrentCell.Y - cell.Y)));
             }
-            if (entries.Count == 0)
-            {
-                lines.Add("No visible creatures within eight tiles");
-                return string.Join(". ", lines) + ".";
-            }
-            lines.Add(entries.Count + (entries.Count == 1 ? " visible creature" : " visible creatures") + " within eight tiles");
+            lines.Add((entries.Count == 0 ? "No" : entries.Count.ToString()) + (entries.Count == 1 ? " visible creature" : " visible creatures") + " within eight tiles");
             foreach (var obj in entries)
             {
                 var description = obj.GetPart<XRL.World.Parts.Description>();
                 lines.Add(Join(Clean(obj.DisplayName) + ", " + Offset(obj.CurrentCell.X - cell.X, obj.CurrentCell.Y - cell.Y),
                     Clean(Strings.WoundLevel(obj)), Clean(description?.GetFeelingDescription())));
             }
-            return string.Join(". ", lines);
+            foreach (var (creature, how, known) in SenseSpeech.Around(cell, player)) lines.Add(SenseSpeech.Name(creature, how, known, cell));
+            return string.Join(". ", lines) + ".";
         }
     }
 }

@@ -104,7 +104,8 @@ namespace OccularMutation
                 health = (band == 2 ? "Critical health, " : "Low health, ") + player.hitpoints + " of " + player.baseHitpoints;
             var effects = ExplorationSpeech.EffectNames(player);
             string changes = newPlayer ? null : EffectChanges(lastEffects, effects, messages);
-            string sighted = world ? null : Sightings(cell, player, newZone, walking);
+            string sighted = world ? null : Join(Sightings(cell, player, newZone, walking), Sensed(cell, player));
+            if (string.IsNullOrEmpty(sighted)) sighted = null;
             // Reaching the world map does not start a turn, so its first step can arrive as a zone change.
             string guidance = NearbyNavigation.OnTurn(cell, moved || newZone);
             lastPlayer = player;
@@ -183,6 +184,23 @@ namespace OccularMutation
                 lost.Add(obj.DisplayNameOnlyStripped + ", last " + ExplorationSpeech.Offset(entry.Value.X - cell.X, entry.Value.Y - cell.Y));
             }
             return LostSight(lost);
+        }
+
+        private static HashSet<GameObject> lastSensed = new HashSet<GameObject>();
+
+        // Hostile creatures out of sight that the player now knows by another sense.
+        private static string Sensed(Cell cell, GameObject player)
+        {
+            var known = new HashSet<GameObject>();
+            var names = new List<string>();
+            foreach (var (creature, how, identified) in SenseSpeech.Around(cell, player))
+            {
+                if (!identified || !creature.IsHostileTowards(player)) continue;
+                known.Add(creature);
+                if (!lastSensed.Contains(creature) && !lastSeen.Contains(creature)) names.Add(SenseSpeech.Name(creature, how, true, cell));
+            }
+            lastSensed = known;
+            return names.Count == 0 || Options.GetOption(SightingsOption, "Hostile") == "Off" ? null : string.Join("; ", names);
         }
 
         internal static string LostSight(List<string> creatures)
