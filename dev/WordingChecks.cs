@@ -45,20 +45,20 @@ internal static class WordingChecks
         Same("armour's figures, with the signs since 2.0.213", "cloak, AV 1, DV -1", SpokenText.ForOutput("cloak \u26661 \u25cb-1"));
         Same("the list bullet since 2.0.213 is dropped as well", "Night vision", SpokenText.ForOutput("\u2219 Night vision"));
         Same("an ingredient you carry, with the sign since 2.0.213", "Ingredients: copper wire, carried; iron, missing",
-            ItemMenuSpeech.Ingredients("Ingredients\n\u2713 copper wire\nX iron"));
+            RowSpeech.Ingredients("Ingredients\n\u2713 copper wire\nX iron"));
         Same("a key of the numeric pad in a text of 2.0.213", "Press numpad minus to go up", SpokenText.ForOutput("Press \u200bNumpad -\u200b to go up"));
         Same("a help topic in pieces", "1. Walk around|Press the arrows to move over the map, or click on the square to go to.|Then rest.", string.Join("|",
             HelpSpeech.Pieces("1. Walk around\n\nPress the arrows to move over the map, or click on the \nsquare to go to.\nThen rest.\n")));
         Same("names in the credits", "Special thanks|Ashenai|Luke J.|Gibbed", string.Join("|", HelpSpeech.Pieces("  Special thanks\n  Ashenai\n  Luke J.\n  Gibbed\n")));
-        Same("which way of sorting is on", "Sort Mode: A-Z/By Class, now By Class", ItemMenuSpeech.Choice("Sort Mode: {{y|A-Z}}/{{w|By Class}}"));
-        Same("the same before 2.0.213", "Sort Mode: Category/A-Z, now Category", ItemMenuSpeech.Choice("Sort Mode: {{W|Category}}/A-Z"));
-        Same("a key without a choice", "Close Menu", ItemMenuSpeech.Choice("{{W|Close Menu}}"));
+        Same("which way of sorting is on", "Sort Mode: A-Z/By Class, now By Class", ScreenKeys.Choice("Sort Mode: {{y|A-Z}}/{{w|By Class}}"));
+        Same("the same before 2.0.213", "Sort Mode: Category/A-Z, now Category", ScreenKeys.Choice("Sort Mode: {{W|Category}}/A-Z"));
+        Same("a key without a choice", "Close Menu", ScreenKeys.Choice("{{W|Close Menu}}"));
         Same("a question for a direction", "Talk. Select a direction", TargetSpeech.Question("Talk | [Select a direction]"));
         Same("the bar for placing a field", "[Space]/[5] Start Wall - 9 squares left - Escape-Cancel", TargetSpeech.Question("[Space]/[5] Start Wall - 9 squares left - Escape-Cancel"));
         Same("one without a verb", "Select a direction", TargetSpeech.Question("[Select a direction]"));
-        Same("a price", "2.86 drams", ItemMenuSpeech.Price("[2.86]"));
-        Same("a price before 2.0.213", "0.29 drams", ItemMenuSpeech.Price("[$0.29]"));
-        Same("a weight is no price", "[5 lbs.]", ItemMenuSpeech.Price("[5 lbs.]"));
+        Same("a price", "2.86 drams", TradeSpeech.Price("[2.86]"));
+        Same("a price before 2.0.213", "0.29 drams", TradeSpeech.Price("[$0.29]"));
+        Same("a weight is no price", "[5 lbs.]", TradeSpeech.Price("[5 lbs.]"));
         Same("a tick", "Checked, waterskin", SpokenText.ForOutput("[\u221a] waterskin"));
         Same("no tick", "Unchecked, Joppa", SpokenText.ForOutput("[ ] Joppa"));
         Same("a key between brackets is no tick", "[Space] Continue", SpokenText.ForOutput("[Space] Continue"));
@@ -122,7 +122,7 @@ internal static class WordingChecks
         Same("a typed letter", "c", PopupSpeech.Echo("ab", "abc"));
         Same("a deleted space", "Deleted space", PopupSpeech.Echo("ab ", "ab"));
         Same("the last letter deleted", "Blank", PopupSpeech.Echo("a", ""));
-        Same("a collapsed heading", "Quests. Collapsed", ItemMenuSpeech.Expander("[+] Quests"));
+        Same("a collapsed heading", "Quests. Collapsed", RowLabels.Expander("[+] Quests"));
     }
 
     private static void Aiming()

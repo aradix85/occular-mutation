@@ -5,7 +5,7 @@ using XRL.World;
 using XRL.World.Effects;
 using XRL.World.Parts;
 using static OccularMutation.SpokenText;
-using Band = OccularMutation.SurroundingsText.Band;
+using Band = OccularMutation.LightText.Band;
 using static OccularMutation.Settings;
 using static OccularMutation.Wording;
 
@@ -56,7 +56,7 @@ namespace OccularMutation
         {
             var zone = cell.ParentZone;
             var reading = new Reading { Reach = -1, Outside = zone.IsOutside(), Underground = zone.IsInside() && zone.Z > 10 };
-            int daylight = reading.Outside ? SurroundingsText.DaylightReach(TurnOfDay) : 0;
+            int daylight = reading.Outside ? LightText.DaylightReach(TurnOfDay) : 0;
             reading.Daylight = daylight;
             if (player.HasEffect<Blind>())
             {
@@ -80,7 +80,7 @@ namespace OccularMutation
                 // Every direction can be dark right away while the player's own square is lit.
                 if (reading.Reach == 0) reading.Reach = 1;
             }
-            reading.Band = SurroundingsText.LightBand(reading.Reach, reading.Enclosed, lastBand);
+            reading.Band = LightText.LightBand(reading.Reach, reading.Enclosed, lastBand);
 
             foreach (var lamp in Lamps(zone, cell))
             {
@@ -169,12 +169,12 @@ namespace OccularMutation
         // The light and the time, whether or not they changed.
         internal static string Describe(Cell cell, GameObject player)
         {
-            string period = SurroundingsText.Period(Calendar.GetTime());
+            string period = LightText.Period(Calendar.GetTime());
             if (cell.ParentZone.IsWorldMap()) return SurroundingsText.Sentences(period);
             var now = Measure(cell, player);
             var lines = new List<string> { period, _S(now.Underground ? "Underground" : now.Outside ? "Outdoors" : "Indoors"),
-                SurroundingsText.LightLine(now.Band, now.Reach, now.Daylight > 0, now.Source) };
-            if (now.Outside) lines.Add(SurroundingsText.Forecast(TurnOfDay));
+                LightText.LightLine(now.Band, now.Reach, now.Daylight > 0, now.Source) };
+            if (now.Outside) lines.Add(LightText.Forecast(TurnOfDay));
             var equipped = player.GetEquippedObjects();
             if (equipped != null)
                 foreach (var obj in equipped)
@@ -185,7 +185,7 @@ namespace OccularMutation
         }
 
         // What changed about the light since the last call.
-        internal static void Changes(Cell cell, GameObject player, SurroundingsText.Memory memory, long turn, List<string> lines)
+        internal static void Changes(Cell cell, GameObject player, SightText.Memory memory, long turn, List<string> lines)
         {
             var now = Measure(cell, player);
             if (now.Underground && lastUnderground != true) lines.Add(_S("Underground"));
@@ -195,10 +195,10 @@ namespace OccularMutation
             bool changed = now.Band != lastBand || nightfall;
             if (nightfall) lines.Add(_S("Night"));
             else if (firstLight && now.Band < Band.Full) lines.Add(_S("FirstLight"));
-            if (changed) lines.Add(SurroundingsText.LightLine(now.Band, now.Reach, now.Daylight > 0, now.Source));
+            if (changed) lines.Add(LightText.LightLine(now.Band, now.Reach, now.Daylight > 0, now.Source));
             // While daylight is what the player sees by, say what it does next.
             if (now.Outside && now.Band != Band.Blind && (firstLight || (changed && now.Daylight > 0 && now.Source == null && now.Band < Band.Full)))
-                lines.Add(SurroundingsText.Forecast(TurnOfDay));
+                lines.Add(LightText.Forecast(TurnOfDay));
             bool partial = now.Band == Band.Near || now.Band == Band.Dim;
             if (now.Over != null)
             {

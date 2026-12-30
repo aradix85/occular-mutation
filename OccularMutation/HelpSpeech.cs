@@ -64,7 +64,7 @@ namespace OccularMutation
         {
             Enter(row);
             if (piece > 0) return pieces[piece];
-            return Join(ItemMenuSpeech.Label(row.categoryDescription), _S(pieces.Count == 0 ? "Collapsed" : "Expanded"), pieces.Count == 0 ? null : pieces[0]);
+            return Join(RowLabels.Label(row.categoryDescription), _S(pieces.Count == 0 ? "Collapsed" : "Expanded"), pieces.Count == 0 ? null : pieces[0]);
         }
 
         private static void Enter(HelpRow row)

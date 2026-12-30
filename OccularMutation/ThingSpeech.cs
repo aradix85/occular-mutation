@@ -4,7 +4,7 @@ using XRL.World;
 using XRL.World.Parts;
 using static OccularMutation.SpokenText;
 using Rank = OccularMutation.SurroundingsText.Rank;
-using Sight = OccularMutation.SurroundingsText.Sight;
+using Sight = OccularMutation.SightText.Sight;
 using static OccularMutation.Wording;
 
 namespace OccularMutation
@@ -54,7 +54,7 @@ namespace OccularMutation
                         if (range == 0 || (rank != Rank.Background && Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y)) > range)) continue;
                         sight = new Sight { Rank = rank.Value, Key = obj, Name = needsSight ? obj.DisplayNameOnlyStripped : LightSpeech.Named(obj) };
                     }
-                    if (string.IsNullOrWhiteSpace(sight.Name) || !NearbyNavigation.Seen(cell, obj, needsSight)) continue;
+                    if (string.IsNullOrWhiteSpace(sight.Name) || !NearbyPlaces.Seen(cell, obj, needsSight)) continue;
                     sight.X = x - from.X;
                     sight.Y = y - from.Y;
                     sights.Add(sight);

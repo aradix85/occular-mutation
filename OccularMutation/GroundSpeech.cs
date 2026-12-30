@@ -56,13 +56,13 @@ namespace OccularMutation
             return water == null ? null : Clean(water.LiquidVolume.GetLiquidName());
         }
 
-        private static SurroundingsText.Path Trace(Cell cell, string name) => SurroundingsText.Trace((x, y) =>
+        private static PathText.Path Trace(Cell cell, string name) => PathText.Trace((x, y) =>
         {
             var next = cell.ParentZone.GetCell(x, y);
             return next != null && next.IsExplored() && (Floor(next) == name || next.HasObjectWithPart("Door"));
         }, cell.X, cell.Y);
 
-        private static string Line(string name, SurroundingsText.Path trace) => name + (trace?.Runs == null ? "" : ", " + trace.Runs);
+        private static string Line(string name, PathText.Path trace) => name + (trace?.Runs == null ? "" : ", " + trace.Runs);
 
         // The ground here, whether or not it changed.
         internal static void Describe(Cell cell, GameObject player, List<string> lines)
@@ -71,7 +71,7 @@ namespace OccularMutation
             if (name == null) return;
             var trace = water == null && IsPath(name) ? Trace(cell, name) : null;
             lines.Add(Line(name, trace));
-            if (trace != null) lines.Add(SurroundingsText.PathBranches(trace));
+            if (trace != null) lines.Add(PathText.PathBranches(trace));
         }
 
         internal static void Changes(Cell cell, GameObject player, long turn, List<string> lines)
@@ -99,7 +99,7 @@ namespace OccularMutation
             else pending = null;
             started = true;
 
-            string branches = trace == null ? null : SurroundingsText.PathBranches(trace);
+            string branches = trace == null ? null : PathText.PathBranches(trace);
             if (branches != null && branches != lastBranches && turn - branchTurn > Number("PathAgainAfterTurns"))
             {
                 lines.Add(branches);

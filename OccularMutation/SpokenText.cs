@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -68,13 +69,13 @@ namespace OccularMutation
         // This has to run before the colors are stripped: they tell bits from keys such as "<1>", and dots from each other.
         internal static string NameBits(string text)
         {
-            if (text == null || text.IndexOf("bit", System.StringComparison.Ordinal) < 0 && text.IndexOf('<') < 0) return text;
+            if (text == null || text.IndexOf("bit", StringComparison.Ordinal) < 0 && text.IndexOf('<') < 0) return text;
             text = bitTag.Replace(text, match =>
             {
                 string bits = BitNames(match.Groups[2].Value, false);
                 if (bits == null) return match.Value;
                 string before = ColorUtility.StripFormatting(text.Substring(0, match.Index));
-                string named = before.EndsWith("bits", System.StringComparison.Ordinal) ? ": " + bits
+                string named = before.EndsWith("bits", StringComparison.Ordinal) ? ": " + bits
                     : string.CompareOrdinal(text, match.Index + match.Length, " bits", 0, 5) == 0 ? " " + bits : ", " + _S("Bits", bits);
                 return match.Groups[1].Value + named;
             });
@@ -128,7 +129,7 @@ namespace OccularMutation
         internal static string Clean(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return "";
-            if (text.IndexOf("{{hotkey|", System.StringComparison.Ordinal) >= 0)
+            if (text.IndexOf("{{hotkey|", StringComparison.Ordinal) >= 0)
                 text = hotkey.Replace(text, match => KeyNames.Name(match.Groups[1].Value, false));
             return ForOutput(ColorUtility.StripFormatting(NameBits(text))).Trim();
         }
@@ -138,8 +139,16 @@ namespace OccularMutation
         {
             text = Clean(text);
             own = Clean(own);
-            int at = own.Length == 0 ? -1 : text.IndexOf(own, System.StringComparison.Ordinal);
+            int at = own.Length == 0 ? -1 : text.IndexOf(own, StringComparison.Ordinal);
             return at < 0 ? null : text.Substring(at + own.Length).Trim();
+        }
+
+        // The first so many, and how many more there are.
+        internal static List<string> First(int most, List<string> names)
+        {
+            var parts = names.GetRange(0, Math.Min(most, names.Count));
+            if (names.Count > most) parts.Add(_S("More", names.Count - most));
+            return parts;
         }
 
         internal static string Join(params string[] parts)

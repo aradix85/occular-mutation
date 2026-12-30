@@ -32,12 +32,12 @@ namespace OccularMutation
         private static readonly TimeSpan unheardFor = TimeSpan.FromSeconds(0.4);
         private static DateTime lastDue, lastRead;
         private static bool hurried;
-        private static readonly SpaceText.Tracker space = new SpaceText.Tracker();
+        private static readonly SpaceTracker space = new SpaceTracker();
         private static readonly Dictionary<string, bool> walls = new Dictionary<string, bool>();
         private static readonly List<object> justTold = new List<object>();
         private static Zone lastZone;
         private static GameObject lastPlayer;
-        private static readonly SurroundingsText.Memory memory = new SurroundingsText.Memory();
+        private static readonly SightText.Memory memory = new SightText.Memory();
 
         [ModSensitiveCacheInit]
         public static void Register()
@@ -156,7 +156,7 @@ namespace OccularMutation
             var lines = new List<string>();
             DescribePlace(cell, player, Detail.Full, int.MaxValue, lines);
             var light = LightSpeech.Measure(cell, player);
-            lines.Add(SurroundingsText.LightLine(light.Band, light.Reach, light.Daylight > 0, light.Source));
+            lines.Add(LightText.LightLine(light.Band, light.Reach, light.Daylight > 0, light.Source));
             return SurroundingsText.Sentences(lines);
         }
 
@@ -168,7 +168,7 @@ namespace OccularMutation
             if (here.Openings.Count > 0) lines.Add(_S("Opening", Chain("And", here.Openings)));
             if (detail > Detail.Brief) GroundSpeech.Describe(cell, player, lines);
             var keys = new List<object>();
-            var things = SurroundingsText.Mentions(ThingSpeech.Sights(cell, player, detail, 0, 0, allWater: true), detail, new SurroundingsText.Memory(), 0);
+            var things = SightText.Mentions(ThingSpeech.Sights(cell, player, detail, 0, 0, allWater: true), detail, new SightText.Memory(), 0);
             for (int i = 0; i < things.Count && i < limit; i++)
             {
                 lines.Add(things[i].Text);
@@ -242,7 +242,7 @@ namespace OccularMutation
             bool dangerOnly = !moved || NearbyNavigation.Walking();
             var dangers = new List<string>();
             int left = SurroundingsText.Limit(detail);
-            foreach (var mention in SurroundingsText.Mentions(ThingSpeech.Sights(cell, player, detail, movedX, movedY), detail, memory, turn))
+            foreach (var mention in SightText.Mentions(ThingSpeech.Sights(cell, player, detail, movedX, movedY), detail, memory, turn))
             {
                 bool danger = mention.Rank == SurroundingsText.Rank.Danger;
                 if (left-- <= 0 || (dangerOnly && !danger)) break;
@@ -269,10 +269,10 @@ namespace OccularMutation
             bool changed = !arrived && period != lastPeriod;
             lastPeriod = period;
             if (!Options.GetOptionBool(TimeOption)) return;
-            if (arrived && !world) lines.Add(SurroundingsText.PlainTime(period));
-            if (changed) lines.Add(SurroundingsText.Period(period));
+            if (arrived && !world) lines.Add(LightText.PlainTime(period));
+            if (changed) lines.Add(LightText.Period(period));
             if (!zone.IsOutside() || world || (!arrived && !changed)) return;
-            string forecast = SurroundingsText.Forecast(LightSpeech.TurnOfDay);
+            string forecast = LightText.Forecast(LightSpeech.TurnOfDay);
             if (!lines.Contains(forecast)) lines.Add(forecast);
         }
 

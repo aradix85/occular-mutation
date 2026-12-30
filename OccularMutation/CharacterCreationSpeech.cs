@@ -140,7 +140,7 @@ namespace OccularMutation
             if (choice is OriginElement origin) return Join(Clean(origin.Title), Clean(origin.Description));
 #endif
             if (choice is CategoryMenuData category) return Clean(category.Title);
-            if (choice is MenuOption menu) return Join(ItemMenuSpeech.Choice(menu.Description), menu.KeyDescription, menu.disabled ? _S("Unavailable") : null);
+            if (choice is MenuOption menu) return Join(ScreenKeys.Choice(menu.Description), menu.KeyDescription, menu.disabled ? _S("Unavailable") : null);
             return Clean(choice?.Description);
         }
     }

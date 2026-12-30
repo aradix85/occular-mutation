@@ -8,7 +8,7 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="SurroundingsChecks.cs;..\OccularMutation\SurroundingsText.cs;..\OccularMutation\SpaceText.cs;..\OccularMutation\Wording.cs;..\OccularMutation\Settings.cs" />
+    <Compile Include="SurroundingsChecks.cs;..\OccularMutation\SurroundingsText.cs;..\OccularMutation\LightText.cs;..\OccularMutation\PathText.cs;..\OccularMutation\SightText.cs;..\OccularMutation\SpaceText.cs;..\OccularMutation\SpaceTracker.cs;..\OccularMutation\Wording.cs;..\OccularMutation\Settings.cs" />
     <Reference Include="System.Xml" />
     <None Include="..\OccularMutation\Strings.xml;..\OccularMutation\Settings.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

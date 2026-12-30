@@ -10,11 +10,11 @@ namespace OccularMutation
     internal static class SpaceText
     {
         internal enum Tile { Open, Wall, Door, Unseen, Edge }
-        internal enum Kind { Open, Gap, Corridor, DeadEnd, Doorway, Room, Chamber }
+        internal enum Shape { Open, Gap, Corridor, DeadEnd, Doorway, Room, Chamber }
 
         internal sealed class Space
         {
-            public Kind Kind;
+            public Shape Shape;
             public string Text, Runs, Exits;
             public List<Way> Ways;
             public long Id; // tells one room from another
@@ -44,21 +44,21 @@ namespace OccularMutation
             // The other half of a double door stands beside this one like a wall.
             bool betweenRows = Solid(plan(x, y - 1)) && Solid(plan(x, y + 1)), betweenColumns = Solid(plan(x - 1, y)) && Solid(plan(x + 1, y));
             if (plan(x, y) == Tile.Door)
-                return new Space { Kind = Kind.Doorway, Text = betweenRows == betweenColumns ? _S("Doorway") : _S("DoorwayRuns", Runs(betweenRows)) };
+                return new Space { Shape = Shape.Doorway, Text = betweenRows == betweenColumns ? _S("Doorway") : _S("DoorwayRuns", Runs(betweenRows)) };
 
             var end = DeadEnd(plan, x, y);
             if (end != null) return end;
             int row = Corridor(plan, x, y, true), column = Corridor(plan, x, y, false);
             if (Math.Max(row, column) >= CorridorLength && row != column)
             {
-                var corridor = new Space { Kind = Kind.Corridor, Runs = Runs(row > column) };
+                var corridor = new Space { Shape = Shape.Corridor, Runs = Runs(row > column) };
                 corridor.Text = _S("Corridor", corridor.Runs);
                 foreach (int side in row > column ? new[] { 0, 4 } : new[] { 2, 6 })
                     if (Opens(plan, x, y, side)) corridor.Openings.Add(_S(Compass[side]));
                 return corridor;
             }
-            var space = narrowRow || narrowColumn ? new Space { Kind = Kind.Gap } : Room(plan, x, y, outside) ?? new Space { Kind = Kind.Open };
-            if (space.Kind == Kind.Open || space.Kind == Kind.Gap)
+            var space = narrowRow || narrowColumn ? new Space { Shape = Shape.Gap } : Room(plan, x, y, outside) ?? new Space { Shape = Shape.Open };
+            if (space.Shape == Shape.Open || space.Shape == Shape.Gap)
             {
                 space.Ways = Ways(plan, x, y);
                 space.Text = Describe(space.Ways);
@@ -81,7 +81,7 @@ namespace OccularMutation
             if (back < 0) return null;
             for (int i = 1; i < 8; i += 2)
                 if (plan(x + dx[i], y + dy[i]) != Tile.Wall && dx[i] * dx[back] + dy[i] * dy[back] <= 0) return null;
-            return new Space { Kind = Kind.DeadEnd, Text = _S("DeadEnd", _S(Compass[back])) };
+            return new Space { Shape = Shape.DeadEnd, Text = _S("DeadEnd", _S(Compass[back])) };
         }
 
         // How wide the space is across a corridor at one square, or more than a corridor's width.
@@ -171,7 +171,7 @@ namespace OccularMutation
             if (unseen * 3 > walls + unseen + exits.Count) return null;
             int width = maxX - minX + 1, height = maxY - minY + 1;
             // In a ragged cave, a few squares between narrow places are only part of the way through.
-            if (found.Count < TinyRoom && !exits.Exists(exit => exit[2] == 1)) return new Space { Kind = Kind.Gap };
+            if (found.Count < TinyRoom && !exits.Exists(exit => exit[2] == 1)) return new Space { Shape = Shape.Gap };
             // A winding passage fills little of the space it spans.
             if (found.Count * 20 < width * height * 11) return null;
             bool regular = found.Count * 4 >= width * height * 3;
@@ -180,7 +180,7 @@ namespace OccularMutation
             long id = long.MaxValue;
             foreach (var square in found) id = Math.Min(id, Key(square[0], square[1]));
             string ways = Exits(exits, (minX + maxX) / 2.0, (minY + maxY) / 2.0);
-            return new Space { Id = id, Kind = regular ? Kind.Room : Kind.Chamber, Exits = ways,
+            return new Space { Id = id, Shape = regular ? Shape.Room : Shape.Chamber, Exits = ways,
                 Text = _S(unseen > 0 ? "RoomSizeAtLeast" : "RoomSize", noun, width, height, ways) };
         }
 
@@ -329,121 +329,5 @@ namespace OccularMutation
 
         private static string List(List<string> parts) => parts.Count == 1 ? parts[0]
             : _S("And", string.Join(", ", parts.GetRange(0, parts.Count - 1)), parts[parts.Count - 1]);
-
-        // Walking shifts every direction a little, so only a larger turn or another number of ways is news.
-        private static bool Same(List<Way> a, List<Way> b)
-        {
-            if (a == null || b == null || a.Count != b.Count) return false;
-            int Turn(int from, int to) => Math.Min((to - from + 8) % 8, (from - to + 8) % 8);
-            var left = new List<Way>(b);
-            foreach (var way in a)
-            {
-                int match = left.FindIndex(other => (way.Width >= 8) == (other.Width >= 8) &&
-                    (way.Width >= 8 || (Turn(way.From, other.From) <= 1 && Turn(way.To, other.To) <= 1)));
-                if (match < 0) return false;
-                left.RemoveAt(match);
-            }
-            return true;
-        }
-
-        // Turns the shapes met along a walk into announcements.
-        internal sealed class Tracker
-        {
-            private bool started, left;
-            private long room;
-            private Kind last;
-            private string lastRuns, before, pending, openings, exits, pendingExits;
-            private List<Way> ways, pendingWays;
-
-            internal void Reset()
-            {
-                started = left = false;
-                room = -1;
-                last = Kind.Open;
-                lastRuns = before = pending = openings = exits = pendingExits = null;
-                ways = pendingWays = null;
-            }
-
-            private static string State(Kind kind, string runs) => kind + "|" + runs;
-
-            // What to say about the space the player is now in, or null. The most important shapes are kept at the brief level.
-            internal string Enter(Space space, bool outside, bool brief)
-            {
-                bool first = !started;
-                started = true;
-                string opening = space.Openings.Count == 0 ? null : _S("Opening", Chain("And", space.Openings));
-                bool opens = opening != null && opening != openings && !first && last == Kind.Corridor;
-                openings = opening;
-                if (space.Ways != null) return Follow(space, first, outside, brief);
-                pendingWays = null;
-                string state = State(space.Kind, space.Runs), current = State(last, lastRuns);
-                bool enclosed = space.Kind == Kind.Room || space.Kind == Kind.Chamber;
-                if (!first && state == current && !(enclosed && left))
-                {
-                    pending = null;
-                    left = false;
-                    if (enclosed && !brief) return NewExits(space);
-                    return opens && !brief ? opening : null;
-                }
-                // Back in the room announced last, after a step into its doorway or a narrow place.
-                if (enclosed && left && space.Id == room)
-                {
-                    Settle(space);
-                    return null;
-                }
-                // Natural caves are ragged, so most shapes must last for two steps.
-                bool sure = first || (enclosed && left) || space.Kind == Kind.Room || space.Kind == Kind.Doorway || space.Kind == Kind.DeadEnd || state == pending;
-                pending = state;
-                if (!sure) return null;
-                // Turning round at a dead end leads back to the corridor the player already knows.
-                bool back = last == Kind.DeadEnd && state == before;
-                before = space.Kind == Kind.DeadEnd ? current : null;
-                Settle(space);
-                if (enclosed) exits = space.Exits;
-                if (back || (brief && space.Kind != Kind.Doorway && space.Kind != Kind.DeadEnd)) return null;
-                return space.Text + (opening == null ? "" : ". " + opening);
-            }
-
-            // Where there is no corridor or room, such as in most caves, follow the ways the player can go.
-            private string Follow(Space space, bool first, bool outside, bool brief)
-            {
-                pending = null;
-                if (space.Kind == Kind.Gap) left = true;
-                if (Same(space.Ways, ways))
-                {
-                    pendingWays = null;
-                    return null;
-                }
-                bool sure = first || last == Kind.Doorway || Same(space.Ways, pendingWays);
-                pendingWays = space.Ways;
-                if (!sure) return null;
-                Settle(space);
-                bool open = space.Ways.Count == 1 && space.Ways[0].Width >= 8;
-                return brief || (first && outside && open) ? null : space.Text;
-            }
-
-            // More of a room comes into view as the player walks through it, and with it more ways out.
-            private string NewExits(Space space)
-            {
-                bool changed = space.Exits != exits, sure = changed && space.Exits == pendingExits;
-                pendingExits = changed ? space.Exits : null;
-                if (!sure) return null;
-                pendingExits = null;
-                return exits = space.Exits;
-            }
-
-            private void Settle(Space space)
-            {
-                last = space.Kind;
-                if (space.Kind == Kind.Room || space.Kind == Kind.Chamber) room = space.Id;
-                lastRuns = space.Runs;
-                pending = null;
-                pendingWays = null;
-                pendingExits = null;
-                // Turning round at a dead end, the player already knows where this leads.
-                if (space.Kind != Kind.DeadEnd) ways = space.Ways;
-                left = space.Kind == Kind.Doorway || space.Kind == Kind.Gap;
-            }
-        }
     }
 }
