@@ -16,7 +16,8 @@ namespace OccularMutation
     {
         // A bar divides the parts, but "2 - Wounding Fire" follows the one before it with a space or nothing.
         private static readonly Regex division = new Regex(@"\s*\|\s*|\s*(?=\b\w+ - )|\s+(?=\[)");
-        private static readonly Regex state = new Regex(@"^\w+ - |^marked target|^radius|^entire map|^(\(.*\) )?(Unl|L)ock$");
+        private const string locks = @"\b(un)?lock\b";
+        private static readonly Regex state = new Regex(@"^\w+ - |^marked target|^radius|^entire map|" + locks, RegexOptions.IgnoreCase);
         private static string last = "";
 
         [HarmonyPostfix]
@@ -44,7 +45,8 @@ namespace OccularMutation
 
         // The bar names what the key will do next, so "Unlock" means that the view is locked. Said when it changes, not on opening.
         private static string Worded(string part, bool opening) =>
-            !part.EndsWith("ock") ? part : opening ? null : part.EndsWith("Unlock") ? "Locked" : "Unlocked";
+            !Regex.IsMatch(part, locks, RegexOptions.IgnoreCase) ? part : opening ? null :
+            part.IndexOf("unlock", System.StringComparison.OrdinalIgnoreCase) >= 0 ? "Locked" : "Unlocked";
 
         private static IEnumerable<string> Parts(string text) => division.Split(text).Where(part => part.Length > 0);
     }

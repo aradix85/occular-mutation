@@ -24,6 +24,13 @@ namespace OccularMutation
         [HarmonyPostfix]
         private static void Drawn(ScreenBuffer Buffer)
         {
+            // An error here would stop the game from drawing.
+            try { Read(Buffer); }
+            catch (System.Exception error) { UnityEngine.Debug.LogError("[OccularMutation] Text screen: " + error); }
+        }
+
+        private static void Read(ScreenBuffer Buffer)
+        {
             var manager = GameManager.Instance;
             string view = manager?.CurrentGameView;
             var info = view == null || readElsewhere.Contains(view) ? null : manager.GetViewData(view);

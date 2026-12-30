@@ -103,6 +103,8 @@ namespace OccularMutation
         // Gas, liquid and shafts are judged above.
         private static bool Avoided(Cell cell, GameObject obj, GameObject player)
         {
+            // One that is stuck weighs as much as a wall itself.
+            if (obj.IsCreature) return Stops(cell, obj, player);
             if (obj.HasPart<Gas>() || obj.IsOpenLiquidVolume() || obj.HasPart<StairsDown>() || obj.ConsiderSolidFor(player)) return false;
             var weigh = GetNavigationWeightEvent.FromPool();
             weigh.Actor = player;
@@ -113,7 +115,11 @@ namespace OccularMutation
             obj.HandleEvent(weigh);
             bool heavy = weigh.Weight > Harmless;
             GetNavigationWeightEvent.ResetTo(ref weigh);
-            if (heavy) return true;
+            return heavy || Stops(cell, obj, player);
+        }
+
+        private static bool Stops(Cell cell, GameObject obj, GameObject player)
+        {
             var stop = PooledEvent<InterruptAutowalkEvent>.FromPool();
             stop.Actor = player;
             stop.Cell = cell;

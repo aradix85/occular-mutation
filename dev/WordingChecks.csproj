@@ -1,18 +1,33 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- A console program that checks how the mod words menus, status and messages, without starting the game. It needs the game's assemblies. -->
+  <!-- A console program that checks how the mod words menus, status and messages, without starting the game. It is compiled against the
+       game's own assemblies and runtime, which no .NET can stand in for since 2.0.213; dev/GameRuntime.csproj runs it on that runtime. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <!-- .NET Framework cannot load the game's interfaces, which carry code. -->
-    <TargetFramework>net8.0</TargetFramework>
-    <RollForward>Major</RollForward>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+    <NoCompilerStandardLib>true</NoCompilerStandardLib>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <LangVersion>9</LangVersion>
     <AssemblyName>OccularMutation-WordingChecks</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
-    <LangVersion>latest</LangVersion>
+    <BaseIntermediateOutputPath>obj\WordingChecks\</BaseIntermediateOutputPath>
     <QudDir Condition="'$(QudDir)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\Caves of Qud</QudDir>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="WordingChecks.cs;..\OccularMutation\**\*.cs" />
-    <Reference Include="$(QudDir)\CoQ_Data\Managed\*.dll" Exclude="$(QudDir)\CoQ_Data\Managed\System*.dll;$(QudDir)\CoQ_Data\Managed\mscorlib.dll;$(QudDir)\CoQ_Data\Managed\netstandard.dll" />
+    <Reference Include="$(QudDir)\CoQ_Data\Managed\*.dll" Private="false" />
   </ItemGroup>
+  <!-- The game tells a mod its version with a symbol, such as BUILD_2_0_211. -->
+  <Target Name="DefineGameVersion" BeforeTargets="CoreCompile">
+    <GetAssemblyIdentity AssemblyFiles="$(QudDir)\CoQ_Data\Managed\Assembly-CSharp.dll">
+      <Output TaskParameter="Assemblies" ItemName="QudAssembly" />
+    </GetAssemblyIdentity>
+    <PropertyGroup>
+      <QudVersion>@(QudAssembly->'%(Version)')</QudVersion>
+      <DefineConstants>$(DefineConstants);BUILD_$([System.Version]::Parse('$(QudVersion)').ToString(3).Replace('.', '_'))</DefineConstants>
+    </PropertyGroup>
+  </Target>
 </Project>

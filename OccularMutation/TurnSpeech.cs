@@ -65,9 +65,9 @@ namespace OccularMutation
             return new List<string>(shown).ConvertAll(Clean).FindAll(name => name.Length > 0);
         }
 
-        internal static string NewNeeds(List<string> before, List<string> after)
+        internal static string NewNeeds(List<string> before, List<string> after, List<string> messages)
         {
-            var changed = after.FindAll(name => !before.Contains(name));
+            var changed = after.FindAll(name => !before.Contains(name) && !Mentioned(name, messages));
             return changed.Count == 0 ? null : string.Join(", ", changed);
         }
 
@@ -128,14 +128,18 @@ namespace OccularMutation
                 health = (band == 2 ? "Critical health, " : "Low health, ") + player.hitpoints + " of " + player.baseHitpoints;
             var effects = ExplorationSpeech.EffectNames(player);
             var needs = Needs(player);
+            // Famished is an effect as well.
+            needs.RemoveAll(need => effects.Exists(effect => effect.Equals(need, StringComparison.OrdinalIgnoreCase)));
             string changes = newPlayer ? null : EffectChanges(lastEffects, effects, messages);
             string floated = FloatingSpeech.TakeUnsaid(new List<string>(messages) { changes ?? "" });
             if (floated.Length > 0) changes = Join(floated, changes);
-            string needed = newPlayer ? null : NewNeeds(lastNeeds, needs);
+            string needed = newPlayer ? null : NewNeeds(lastNeeds, needs, messages);
             if (needed != null) changes = Join(changes, needed);
             string wounds = Wounds(player);
             if (wounds != null) changes = Join(changes, wounds);
-            string sighted = world ? null : Join(Sightings(cell, player, newZone, walking), Sensed(cell, player));
+            // First who is heard: whoever was in view until now is only said to be lost.
+            string sensed = world ? null : Sensed(cell, player);
+            string sighted = world ? null : Join(Sightings(cell, player, newZone, walking), sensed);
             if (string.IsNullOrEmpty(sighted)) sighted = null;
             // Reaching the world map does not start a turn, so its first step can arrive as a zone change.
             string guidance = NearbyNavigation.OnTurn(cell, moved || newZone);
@@ -247,7 +251,7 @@ namespace OccularMutation
             {
                 if (!identified || !creature.IsHostileTowards(player)) continue;
                 known.Add(creature);
-                if (!lastSensed.Contains(creature) && !lastSeen.Contains(creature)) names.Add(SenseSpeech.Name(creature, how, true, cell));
+                if (!lastSensed.Contains(creature) && !lastSeen.Contains(creature) && !named.Contains(creature)) names.Add(SenseSpeech.Name(creature, how, true, cell));
             }
             lastSensed = known;
             return names.Count == 0 || Options.GetOption(SightingsOption, "Hostile") == "Off" ? null : string.Join("; ", names);

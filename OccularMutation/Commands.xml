@@ -51,7 +51,8 @@
     <keyboardBind Key="F8"/>
   </command>
   <command ID="OccularMutationAbilities" DisplayText="Read loaded weapons and abilities with their keys" Category="Accessibility" Layer="Adventure">
-    <keyboardBind Modifier="shift" Key="F8"/>
+    <!-- Not Shift: while it is down Qud shows the next page of abilities. -->
+    <keyboardBind Modifier="ctrl" Key="F8"/>
   </command>
   <command ID="OccularMutationToggleSounds" DisplayText="Toggle movement sounds" Category="Accessibility" Layer="Adventure">
     <keyboardBind Key="F10"/>

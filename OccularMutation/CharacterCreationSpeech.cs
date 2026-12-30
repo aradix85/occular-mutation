@@ -80,8 +80,15 @@ namespace OccularMutation
             lastAttribute = stat;
         }
 
-        internal static string About(AttributeDataElement attribute) =>
-            Join(Clean(attribute.Tooltip).Replace("\n", ", "), Clean(attribute.Description));
+        internal static string About(AttributeDataElement attribute)
+        {
+#if BUILD_2_0_211
+            string bonuses = attribute.BonusSource;
+#else
+            string bonuses = attribute.Tooltip;
+#endif
+            return Join(Clean(bonuses).Replace("\n", ", "), Clean(attribute.Description));
+        }
 
         internal static ScrollContext<FrameworkDataElement, NavigationContext> FocusedList(NavigationContext context)
         {

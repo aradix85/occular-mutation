@@ -76,13 +76,15 @@ internal static class WordingChecks
         Same("the same words twice in a turn", "broke free", FloatingSpeech.Unsaid(new List<string> { "broke free", "broke free" }, none));
         Same("the same word in another form", "", FloatingSpeech.Unsaid(new List<string> { "long sword broken" }, new List<string> { "Your long sword breaks." }));
         Same("another word that looks like it", "long sword broken", FloatingSpeech.Unsaid(new List<string> { "long sword broken" }, new List<string> { "You block with your long sword." }));
+        Same("a short word that looks like another", "free", FloatingSpeech.Unsaid(new List<string> { "free" }, new List<string> { "You are on fire!" }));
         Same("words that float up from somebody else", "snapjaw: mobility impaired",
             FloatingSpeech.Unsaid(new List<string> { "snapjaw: mobility impaired" }, new List<string> { "You feel mobility impaired." }));
         Same("a figure that floats up", "", FloatingSpeech.Unsaid(new List<string> { "-3" }, none));
         Same("an effect the log named", null, TurnSpeech.EffectChanges(none, poison, new List<string> { "You are poisoned!" }));
         Same("an effect the log named of somebody else", "Now poisoned", TurnSpeech.EffectChanges(none, poison, new List<string> { "The snapjaw is poisoned!" }));
-        Same("hunger that got worse", "Hungry", TurnSpeech.NewNeeds(new List<string> { "Sated", "Quenched" }, new List<string> { "Hungry", "Quenched" }));
-        Same("hunger that stayed", null, TurnSpeech.NewNeeds(new List<string> { "Sated", "Quenched" }, new List<string> { "Sated", "Quenched" }));
+        Same("hunger that got worse", "Hungry", TurnSpeech.NewNeeds(new List<string> { "Sated", "Quenched" }, new List<string> { "Hungry", "Quenched" }, none));
+        Same("hunger that the log named", null, TurnSpeech.NewNeeds(new List<string> { "Hungry" }, new List<string> { "Famished" }, new List<string> { "You are famished!" }));
+        Same("hunger that stayed", null, TurnSpeech.NewNeeds(new List<string> { "Sated", "Quenched" }, new List<string> { "Sated", "Quenched" }, none));
         Same("nothing changed", null, TurnSpeech.EffectChanges(poison, poison, none));
         Same("what was not heard comes after", "Chest, 1 of 2. You find a torch", SpeechWish.WithUnheard("Chest, 1 of 2", new List<string> { "You find a torch" }, false));
         Same("or before", "You find a torch. Chest, 1 of 2", SpeechWish.WithUnheard("Chest, 1 of 2", new List<string> { "You find a torch" }, true));
@@ -121,6 +123,8 @@ internal static class WordingChecks
         Same("the bar tells only what changed", "2 - Wounding Fire", TargetBarSpeech.News("1 - Suppressive Fire 2 - Wounding Fire (not marked) | Fire Missile Weapon",
             "1 - Suppressive Fire 2 - Wounding Fire | Fire Missile Weapon", false));
         Same("the whole bar where nothing else introduces it", "Quills, radius 3, Space-Select", TargetBarSpeech.News("", "Quills | radius 3 | Space-Select", true));
+        Same("the lock while firing", "Unlocked", TargetBarSpeech.News("Space-select | unlock (F1) | Fire Missile Weapon", "Space-select | lock (F1) | Fire Missile Weapon", false));
+        Same("the lock while looking", "Locked", TargetBarSpeech.News("Look | Escape | (F1) Lock | W Walk", "Look | Escape | (F1) Unlock | W Walk", false));
         Same("another width", "radius 4", TargetBarSpeech.News("Quills | radius 3 | Space-Select", "Quills | radius 4 | Space-Select", false));
     }
 

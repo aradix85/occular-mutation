@@ -39,7 +39,7 @@ namespace OccularMutation
             }
             if (Down("OccularMutationAbilities"))
             {
-                SpeechWish.Announce(AbilitySpeech.Describe(), true);
+                AbilitySpeech.Read();
                 return;
             }
             string command = Down("OccularMutationStatus") ? "status" : Down("OccularMutationSurroundings") ? "adjacent"
