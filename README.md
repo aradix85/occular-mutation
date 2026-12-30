@@ -153,12 +153,12 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | Delete | Walk to the selected target automatically. Any key stops the walk. |
 | F3 | List the current category as a menu. Choose an entry, then Look, Guide my steps or Autowalk. |
 | F4 | Repeat: reads the tutorial instruction, the open popup, the selected menu row with its details, or else the last thing said. |
-| F6 | Your location and status: the zone, your column and row, health, effects, food and water, level and experience, carried weight, money, temperature and time of day. |
+| F6 | Your location and status: the zone, your column and row, health, effects, food and water, level and experience, carried weight, money, temperature and time of day, and the short figures of the status bar, such as AV and DV. |
 | Shift+F6 | Light and time: the part of the day, how far you can see and by what light, when dawn or dusk will change it, and whether your torch is lit. |
 | F7 | The eight squares around you, clockwise from north. |
 | Shift+F7 | How far you can go in each of the eight directions, and what stops you: a wall, a creature, the zone edge, darkness or ground out of sight. |
 | Ctrl+F7 | This place: its shape and exits, the ground, everything of note around you, and the light. |
-| F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are and how they feel about you. |
+| F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are and how they feel about you, and of enemies how dangerous they are. |
 | F10 | Turn footstep and wall sounds on or off. |
 | Shift+F10 | Change how much of your surroundings is described as you walk: off, brief, standard or full. |
 
