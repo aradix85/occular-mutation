@@ -324,7 +324,7 @@ namespace OccularMutation
                 bit.data != null && XRL.World.Tinkering.BitType.BitMap.TryGetValue(bit.data.cBit, out var bitType))
                 return Join(Clean(bitType.Description), Label(bits.amountText));
             if (control is FactionsLine faction)
-                return Join(Label(faction.barText), Label(faction.barReputationText), Label(faction.expanderText) == "+" ? "Collapsed" : "Expanded",
+                return Join(Label(faction.barText), Label(faction.barReputationText), Label(faction.expanderText).Contains("+") ? "Collapsed" : "Expanded",
                     VisibleLabel(faction.detailsText), VisibleLabel(faction.detailsText2), VisibleLabel(faction.detailsText3));
             if (control is FilterBarCategoryButton filter)
                 return Join(CharacterSheetSpeech.Category(filter.category), "Filter", filter.categoryEnabled ? "On" : "Off");
@@ -403,23 +403,25 @@ namespace OccularMutation
             return counts.Count == 0 ? null : "Cost " + string.Join(", ", counts);
         }
 
-        // The detail pane marks carried ingredients with a check glyph and missing ones with X.
-        internal static string Ingredients(string pane)
+        // What a recipe needs besides bits: below "| Ingredients |" in the detail pane, and since 2.0.213 below "| Liquid |". A check stands
+        // before what the player carries and an X before what is missing. Not cleaned as a whole: that makes a word of the check.
+        internal static string Needed(string pane)
         {
-            int at = pane?.IndexOf("Ingredients", System.StringComparison.Ordinal) ?? -1;
-            if (at < 0) return null;
-            var items = new List<string>();
-            foreach (var raw in pane.Substring(at + "Ingredients".Length).Split('\n'))
+            string title = null;
+            List<string> things = new List<string>(), liquids = new List<string>();
+            foreach (var raw in ConsoleLib.Console.ColorUtility.StripFormatting(pane).Split('\n'))
             {
-                string line = raw.Trim().Trim('|').Trim();
+                string line = raw.Trim();
                 if (line.Length == 0) continue;
-                if (line == "-or-") items.Add("or");
-                else if (line.StartsWith("û ") || line.StartsWith("✓ ")) items.Add(line.Substring(2).Trim() + ", carried");
-                else if (line.StartsWith("X ")) items.Add(line.Substring(2).Trim() + ", missing");
-                else items.Add(line);
+                if (line[0] == '|') title = line.Trim('|', ' ');
+                else if (title == "Ingredients") things.Add(Need(line));
+                else if (title == "Liquid") liquids.Add(Need(line));
             }
-            return items.Count == 0 ? null : "Ingredients: " + string.Join("; ", items);
+            return Join(things.Count == 0 ? null : "Ingredients: " + string.Join("; ", things), liquids.Count == 0 ? null : "Liquid: " + string.Join("; ", liquids));
         }
+
+        private static string Need(string line) => line == "-or-" ? "or" : line[0] == 'û' || line[0] == '✓' ? Clean(line.Substring(1)) + ", carried"
+            : line.StartsWith("X ") ? Clean(line.Substring(2)) + ", missing" : Clean(line);
 
         // The totals describe the offer being put together; nothing changes hands until it is offered.
         internal static string TradeTotals(TradeScreen trade)

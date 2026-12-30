@@ -94,7 +94,7 @@ namespace OccularMutation
                 var pane = tinkering.detailsLine;
                 // A modification without an applicable item has no cost, and Qud logs an error each time the pane asks for it.
                 if (costed) pane.setData(schematic.data);
-                return Join(VisibleLabel(pane.descriptionText), VisibleLabel(pane.modDescriptionText), Ingredients(VisibleLabel(pane.modBitCostText)), bits);
+                return Join(VisibleLabel(pane.descriptionText), VisibleLabel(pane.modDescriptionText), Needed(pane.modBitCostText.isActiveAndEnabled ? pane.modBitCostText.text : ""), bits);
             }
             return null;
         }
