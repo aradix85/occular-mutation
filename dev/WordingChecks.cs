@@ -127,7 +127,7 @@ internal static class WordingChecks
         Same("an ability that is ready", "1, Sprint", AbilitySpeech.Ability("1", "Sprint", true, 0, null));
         Same("one that is on and cools down", "2, Phasing, on, ready in 1 round", AbilitySpeech.Ability("2", "Phasing", true, 1, true));
         Same("one without a key that can't be used", "Recharge, disabled", AbilitySpeech.Ability("", "Recharge", false, 5, null));
-        Same("a rest that is over", "Resting until healed, ended", StatusLineSpeech.Ended("Resting until healed... Turn: 35"));
+        Same("a rest that is over", "Resting until healed, ended. Turn: 35", StatusLineSpeech.Ended("Resting until healed... Turn: 35"));
         Same("the bar tells only what changed", "2 - Wounding Fire", TargetBarSpeech.News("1 - Suppressive Fire 2 - Wounding Fire (not marked) | Fire Missile Weapon",
             "1 - Suppressive Fire 2 - Wounding Fire | Fire Missile Weapon", false));
         Same("the whole bar where nothing else introduces it", "Quills, radius 3, Space-Select", TargetBarSpeech.News("", "Quills | radius 3 | Space-Select", true));

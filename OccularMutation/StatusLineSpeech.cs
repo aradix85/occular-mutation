@@ -10,6 +10,7 @@ namespace OccularMutation
 {
     // The line at the bottom of the screen in which Qud says that it saves, waits, rests or makes a place. What is under way has
     // dots: most of it is over at once, so it is said when it still stands after a second, and once, however far it counts.
+    // What counts is time that the player spends, so its end is said, however short it was.
     [HarmonyPatch(typeof(LoadingStatusWindow), nameof(LoadingStatusWindow.Update))]
     internal static class StatusLineSpeech
     {
@@ -26,7 +27,7 @@ namespace OccularMutation
             if (count.Replace(line, "") != count.Replace(last, ""))
             {
                 // Waiting ends in "Done waiting.", but of a rest until healed the line only goes.
-                if (said && line.Length == 0 && last.Contains(dots)) SpeechWish.Announce(Ended(last), false);
+                if (line.Length == 0 && last.Contains(dots) && (said || count.IsMatch(last))) SpeechWish.Announce(Ended(last), false);
                 since = Time.unscaledTime;
                 said = false;
             }
@@ -38,7 +39,7 @@ namespace OccularMutation
             SpeechWish.Announce(line, false, carry: !underWay);
         }
 
-        internal static string Ended(string line) => line.Substring(0, line.IndexOf(dots)) + ", ended";
+        internal static string Ended(string line) => line.Replace(dots, ", ended.");
 
         // Qud also names there each of its own files that it loads, at its start and when it first needs one; that is no news.
         [HarmonyPatch(typeof(Loading), nameof(Loading.LoadTask))]
