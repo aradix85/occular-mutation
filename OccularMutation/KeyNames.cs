@@ -1,9 +1,14 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using UnityEngine.InputSystem;
 using XRL.UI;
+#if !BUILD_2_0_211
+using XRL.World.Text.Attributes;
+using XRL.World.Text.Delegates;
+#endif
 using static OccularMutation.SpokenText;
 
 namespace OccularMutation
@@ -32,6 +37,29 @@ namespace OccularMutation
             if (source == null || __result == null || source == __result || sources.ContainsKey(__result)) return;
             if (sources.Count >= 64) sources.Clear();
             sources[__result] = source;
+        }
+
+#if !BUILD_2_0_211
+        // Since 2.0.213 Qud fills most keys into a text before anybody asks for it, and only the first key of each command.
+        [HarmonyPatch(typeof(VariableReplacers), nameof(VariableReplacers.CommandKey))]
+        internal static class Filled
+        {
+            [HarmonyPostfix]
+            private static void Shown(VariableContext Context, string __result)
+            {
+                if (__result != null && Context.Parameters.Count > 0) commands[ConsoleLib.Console.ColorUtility.StripFormatting(__result)] = Context.Parameters[0];
+            }
+        }
+#endif
+
+        // The command that a key was last shown for.
+        private static readonly ConcurrentDictionary<string, string> commands = new ConcurrentDictionary<string, string>();
+
+        // A key as it stands in a text. For a sign, or a key of the numeric pad, all keys of the command: screen readers use that pad for review.
+        internal static string InText(string shown)
+        {
+            string name = Name(shown, false);
+            return name != shown && commands.TryGetValue(shown, out var id) ? For(id) : name;
         }
 
         internal static bool Mentions(string shown, string command) =>
