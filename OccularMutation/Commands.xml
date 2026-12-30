@@ -22,7 +22,7 @@
   <command ID="OccularMutationAutowalk" DisplayText="Autowalk to the target" Category="Accessibility" Layer="Adventure" Auto="Down">
     <keyboardBind Key="delete"/>
   </command>
-  <command ID="OccularMutationNearby" DisplayText="List targets in the category" Category="Accessibility" Layer="Adventure" Auto="Down">
+  <command ID="OccularMutationNearby" DisplayText="Choose from the list and go there" Category="Accessibility" Layer="Adventure" Auto="Down">
     <keyboardBind Key="F3"/>
   </command>
   <command ID="OccularMutationRepeat" DisplayText="Repeat speech or current popup" Category="Accessibility" Layer="UI">

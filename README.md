@@ -146,12 +146,12 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 
 | Key | What it does |
 | --- | --- |
-| Page Down / Page Up | Next or previous target in the current category, nearest first, with its direction, distance and place in the list. |
-| Ctrl+Page Down / Ctrl+Page Up | Next or previous category: everything, creatures, items, doors and stairs, points of interest, and map notes. On the world map the category is known locations. |
+| Page Down / Page Up | Next or previous target in the current list, nearest first, with its direction, distance and place in the list. |
+| Ctrl+Page Down / Ctrl+Page Up | Next or previous list: loot, people and creatures, enemies, water and plants, ways out, other things, and marked places. Empty lists are passed over. On the world map the list is known locations. |
 | Home | Start guidance to the selected target, or stop it. |
 | End | Speak the way to the guided or selected target. |
 | Delete | Walk to the selected target automatically. Any key stops the walk. |
-| F3 | List the current category as a menu. Choose an entry, then Look, Guide my steps or Autowalk. |
+| F3 | The current list as a menu. Choosing something walks there and does what fits: open a chest, pick something up, talk, use. An enemy is looked at instead. |
 | F4 | Repeat: reads the tutorial instruction, the open popup, the selected menu row with its details, or else the last thing said. |
 | F6 | Your location and status: the zone, your column and row, health, effects, food and water, level and experience, carried weight, money, temperature and time of day. |
 | Shift+F6 | Light and time: the part of the day, how far you can see and by what light, when dawn or dusk will change it, and whether your torch is lit. |
@@ -166,9 +166,9 @@ Occular Mutation never uses the Insert key, so your screen reader keeps it.
 
 ## Finding your way
 
-The locator lists what you have seen in the current zone. Creatures and items are listed while you can see them. Doors, stairs and containers stay listed once you have seen where they are. Hostile creatures are marked "hostile".
+The locator lists what you have seen in the current zone. Creatures and items are listed while you can see them, people the game keeps track of also when they are out of sight. Doors, stairs and containers stay listed once you have seen where they are. Loot is what is nobody's: things lying about and chests you have not opened yet. What belongs to somebody is under other things, marked "not yours". An enemy is listed with how dangerous it is.
 
-Press Page Down to hear the nearest target, for example "Wooden door, 3 east, 2 north, 1 of 4". Directions are counted in squares from where you stand. Keep pressing Page Down for the next one, and Ctrl+Page Down to change category.
+Press Page Down to hear the nearest target, for example "Wooden door, 3 east, 2 north, 1 of 4". Directions are counted in squares from where you stand. Keep pressing Page Down for the next one, and Ctrl+Page Down for the next list.
 
 When you've chosen a target:
 

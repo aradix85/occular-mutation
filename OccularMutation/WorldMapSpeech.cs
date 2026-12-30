@@ -106,19 +106,21 @@ namespace OccularMutation
         }
 
         // Known locations within a few zones of a local map, described by zone offset.
-        internal static List<string> NearbyNotes(Zone zone, int reach = 3)
+        // The edge is the one to walk to on the way there, as in Qud's commands "CmdMoveFarNE"; none for what is right above or below.
+        internal static List<(string Name, string Edge)> NearbyNotes(Zone zone, int reach = 3)
         {
-            var result = new List<KeyValuePair<int, string>>();
-            if (zone == null || zone.IsWorldMap() || zone is InteriorZone) return new List<string>();
+            var result = new List<(int Far, string Name, string Edge)>();
+            if (zone == null || zone.IsWorldMap() || zone is InteriorZone) return new List<(string, string)>();
             foreach (var note in Notes(World(zone)))
             {
                 int dx = note.ResolvedX - zone.ResolvedX, dy = note.ResolvedY - zone.ResolvedY, dz = note.ZoneZ - zone.Z;
                 if (Math.Abs(dx) > reach || Math.Abs(dy) > reach || (dx == 0 && dy == 0 && dz == 0)) continue;
-                result.Add(new KeyValuePair<int, string>(Math.Max(Math.Abs(dx), Math.Abs(dy)) * 100 + Math.Abs(dz),
-                    Join(Clean(note.Text), ZoneOffset(dx, dy, dz))));
+                string edge = (dy < 0 ? "N" : dy > 0 ? "S" : "") + (dx < 0 ? "W" : dx > 0 ? "E" : "");
+                result.Add((Math.Max(Math.Abs(dx), Math.Abs(dy)) * 100 + Math.Abs(dz), Join(Clean(note.Text), ZoneOffset(dx, dy, dz)),
+                    edge.Length == 0 ? null : edge));
             }
-            result.Sort((a, b) => a.Key.CompareTo(b.Key));
-            return result.ConvertAll(entry => entry.Value);
+            result.Sort((a, b) => a.Far.CompareTo(b.Far));
+            return result.ConvertAll(entry => (entry.Name, entry.Edge));
         }
     }
 }
