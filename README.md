@@ -158,7 +158,7 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | F7 | The eight squares around you, clockwise from north. |
 | Shift+F7 | How far you can go in each of the eight directions, and what stops you: a wall, a creature, the zone edge, darkness or ground out of sight. |
 | Ctrl+F7 | This place: its shape and exits, the ground, everything of note around you, and the light. |
-| F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are and how they feel about you. |
+| F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are and how they feel about you, and last those you only hear, smell or sense, however far. |
 | F10 | Turn footstep and wall sounds on or off. |
 | Shift+F10 | Change how much of your surroundings is described as you walk: off, brief, standard or full. |
 
@@ -187,7 +187,7 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 
 - **Footsteps.** Each step plays a footstep, or a splash when you walk through liquid. Walking into a wall or other solid object plays a dull knock, and the game usually says what stopped you. F10 turns these sounds off.
 - **What you walk past.** The game itself says what you pass, such as "You pass by a torch". If you turn on the game's terse messages option, which leaves that line out, Occular Mutation says "Here: torch" instead.
-- **Creatures coming into view.** Hostile creatures are announced with where they are, for example "In view: snapjaw scavenger, hostile, 4 east, 1 north". A creature that comes and goes behind corners while you walk automatically is announced once. When a hostile creature slips out of view you hear where it was: "Lost sight of snapjaw scavenger, last 6 east". Settings can include every creature, or turn this off.
+- **Creatures coming into view.** Hostile creatures are announced with where they are, for example "In view: snapjaw scavenger, hostile, 4 east, 1 north". A creature that comes and goes behind corners while you walk automatically is announced once. When a hostile creature slips out of view you hear where it was: "Lost sight of snapjaw scavenger, last 6 east". Settings can include every creature, or turn this off. With sharp hearing or another such sense you also hear of enemies you can't see, once you know what they are: "snapjaw scavenger, heard, 4 west".
 - **Messages.** Everything the game writes in its message log is read as it appears.
 - **Your health.** You hear a warning when your health drops to half and again at a quarter. New and ended status effects, such as being on fire or stuck, are announced too.
 - **New zones.** Entering a zone announces where you are.
