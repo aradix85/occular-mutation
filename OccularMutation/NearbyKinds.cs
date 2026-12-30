@@ -23,19 +23,27 @@ namespace OccularMutation
             if (obj.IsCreature) return obj.IsHostileTowards(player) ? Kind.Enemy : Kind.Creature;
             if (IsExit(obj)) return Kind.Exit;
             // A chest that autoexplore would still open: not empty, not opened before, nobody's.
-            if (obj.ShouldAutoexploreAsChest() || (obj.IsTakeable() && !IsAnothers(obj))) return Kind.Loot;
+            if (obj.ShouldAutoexploreAsChest() || (IsLoose(obj) && !IsAnothers(obj))) return Kind.Loot;
             bool useful = SmartUse.CanPlayerSmartUse(obj);
             if (useful && (obj.IsOpenLiquidVolume() || ThingSpeech.IsPlant(obj.GetBlueprint()))) return Kind.Supply;
-            return useful || obj.IsTakeable() || obj.HasPart<Container>() ? Kind.Thing : (Kind?)null;
+            return useful || IsLoose(obj) || obj.HasPart<Container>() ? Kind.Thing : (Kind?)null;
         }
 
-        internal static bool IsExit(GameObject obj) => obj.HasTagOrProperty("Stairs") || obj.HasPart<Door>();
+        internal static bool IsExit(GameObject obj) => IsStairs(obj) || obj.HasPart<Door>();
+
+        // Hatches and the like have only the tag, some hidden ways down only the part.
+        internal static bool IsStairs(GameObject obj) => obj.HasTagOrProperty("Stairs") || obj.HasPart<StairsUp>() || obj.HasPart<StairsDown>();
+
+        internal static bool IsShaft(GameObject obj) => obj?.GetPart<StairsDown>()?.PullDown == true;
+
+        // What lies about to be picked up. Qud lets most furniture be carried too, chests included.
+        internal static bool IsLoose(GameObject obj) => obj.IsTakeable() && !obj.HasPart<Container>() && !obj.GetBlueprint().DescendsFrom("Furniture");
 
         private static bool IsAnothers(GameObject obj) => obj.IsOwned() && !obj.OwnedByPlayer;
 
-        internal static string Name(GameObject obj, GameObject player)
+        // The name with what matters about it for who chooses.
+        internal static string Name(GameObject obj, GameObject player, string name)
         {
-            string name = obj.DisplayNameOnlyStripped;
             if (!obj.IsCreature) return IsAnothers(obj) ? name + ", not yours" : name;
             if (obj.IsHostileTowards(player))
             {

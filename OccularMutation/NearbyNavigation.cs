@@ -35,7 +35,7 @@ namespace OccularMutation
             public string Edge;
             public GameObject Object, Player;
             public int Radius;
-            // Qud's own list of points of interest names it, and follows it out of sight.
+            // Qud itself keeps track of it out of sight: one of its points of interest, or a creature it is walking to.
             public bool Known;
 
             public bool Navigable => Goal != null;
@@ -65,6 +65,9 @@ namespace OccularMutation
         private static volatile Destination tracked;
         private static Destination selected;
         private static Destination offered;
+        // What Enter is on its way to use, and the edge of the zone it walks to.
+        private static Destination errand;
+        private static string edge;
         private static int category;
         private static DateTime walkInterrupted;
 
@@ -94,7 +97,9 @@ namespace OccularMutation
             [HarmonyPrefix]
             private static void Note()
             {
-                if (Walking()) walkInterrupted = DateTime.UtcNow;
+                if (!Walking()) return;
+                walkInterrupted = DateTime.UtcNow;
+                errand = null;
             }
         }
 
@@ -147,22 +152,24 @@ namespace OccularMutation
 
         private static string CategoryName(Cell from) => from.ParentZone.IsWorldMap() ? WorldCategory : NearbyKinds.Lists[category].Name;
 
-        private static List<Destination> Current(GameObject player, Cell from)
+        private static List<Destination> All(GameObject player, Cell from)
         {
             if (from.ParentZone.IsWorldMap()) return WorldPlaces(from, player);
-            var kind = NearbyKinds.Lists[category].Kind;
-            var found = Find(from, player);
-            if (kind == Kind.Note) found.AddRange(WorldMapSpeech.NearbyNotes(from.ParentZone).ConvertAll(note =>
+            var all = Find(from, player);
+            all.AddRange(WorldMapSpeech.NearbyNotes(from.ParentZone).ConvertAll(note =>
                 new Destination { Name = note.Name, Edge = note.Edge, Kind = Kind.Note, Player = player }));
-            return found.FindAll(item => item.Kind == kind || item.Kind == Kind.Tutorial);
+            return all;
         }
+
+        private static List<Destination> Current(List<Destination> all, Cell from) => from.ParentZone.IsWorldMap() ? all
+            : all.FindAll(item => item.Kind == NearbyKinds.Lists[category].Kind || item.Kind == Kind.Tutorial);
 
         private static string Entry(Destination item, Cell from, int index, int count) =>
             item.Report(from) + ", " + (index + 1) + " of " + count;
 
         private static void Step(GameObject player, Cell from, int direction)
         {
-            var list = Current(player, from);
+            var list = Current(All(player, from), from);
             if (list.Count == 0)
             {
                 selected = null;
@@ -181,29 +188,30 @@ namespace OccularMutation
 
         private static void ChangeCategory(GameObject player, Cell from, int direction)
         {
-            var list = Current(player, from);
-            // Past the empty lists, once around at most.
-            if (!from.ParentZone.IsWorldMap())
-                for (int tries = NearbyKinds.Lists.Length; tries > 0; tries--)
-                {
-                    category = (category + direction + NearbyKinds.Lists.Length) % NearbyKinds.Lists.Length;
-                    list = Current(player, from);
-                    if (list.Count > 0) break;
-                }
+            var all = All(player, from);
+            bool world = from.ParentZone.IsWorldMap();
+            // Past the empty lists; the target of a tutorial is in all of them.
+            if (!world && !all.Exists(item => item.Kind != Kind.Tutorial)) { selected = null; Speak("Nothing found in any list"); return; }
+            if (!world)
+                do category = (category + direction + NearbyKinds.Lists.Length) % NearbyKinds.Lists.Length;
+                while (!all.Exists(item => item.Kind == NearbyKinds.Lists[category].Kind));
+            var list = Current(all, from);
             selected = list.Count > 0 ? list[0] : null;
             Speak(list.Count == 0 ? CategoryName(from) + ", nothing found"
                 : Join(CategoryName(from) + ", " + list.Count + " found", Entry(selected, from, 0, list.Count)));
         }
 
+        private static bool Still(Destination target, Cell from)
+        {
+            target?.Refresh(from);
+            return target?.Available(from) == true;
+        }
+
         // The selection, or the first entry of the category when nothing is selected yet.
         private static Destination Target(GameObject player, Cell from)
         {
-            if (selected != null)
-            {
-                selected.Refresh(from);
-                if (selected.Available(from)) return selected;
-            }
-            var list = Current(player, from);
+            if (Still(selected, from)) return selected;
+            var list = Current(All(player, from), from);
             selected = list.Count > 0 ? list[0] : null;
             return selected;
         }
@@ -225,18 +233,15 @@ namespace OccularMutation
         private static void Where(GameObject player, Cell from)
         {
             var current = tracked;
-            if (current != null)
-            {
-                current.Refresh(from);
-                if (current.Available(from)) { Speak(current.Report(from)); return; }
-            }
-            if (selected != null)
-            {
-                selected.Refresh(from);
-                if (selected.Available(from)) { Speak(selected.Report(from)); return; }
-            }
+            if (Still(current, from)) Speak(current.Report(from));
+            else if (Still(selected, from)) Speak(selected.Report(from));
+            else Speak(TutorialSpeech.Guidance(from) ?? NothingSelected());
+        }
+
+        private static string NothingSelected()
+        {
             string key = KeyNames.For("OccularMutationNext");
-            Speak(TutorialSpeech.Guidance(from) ?? Join("Nothing selected", string.IsNullOrEmpty(key) ? null : key + " chooses a target"));
+            return Join("Nothing selected", string.IsNullOrEmpty(key) ? null : key + " chooses a target");
         }
 
         private static void Autowalk(GameObject player, Cell from, bool act)
@@ -252,19 +257,38 @@ namespace OccularMutation
                 Speak("Autowalk stopped");
                 return;
             }
+            errand = null;
+            // Only what was chosen is used, never the next best.
+            if (act)
+            {
+                if (Still(selected, from)) Act(selected, from);
+                else Speak(selected == null ? NothingSelected() : selected.Name + " is no longer there");
+                return;
+            }
             var target = Target(player, from);
             if (target == null) { Speak(CategoryName(from) + ": nothing found"); return; }
-            taking = null;
-            if (act) Act(target, from);
-            else Guide(target, from, true);
+            Guide(target, from, true);
         }
+
+        private static bool AtEdge(Cell from, string side) => side == "north" ? from.Y == 0 : side == "south" ? from.Y == from.ParentZone.Height - 1
+            : side == "west" ? from.X == 0 : from.X == from.ParentZone.Width - 1;
+
+        private static string EdgeReached(string side) => "At the " + side + " edge. Step " + side;
 
         private static void Guide(Destination target, Cell from, bool walk)
         {
             if (!target.Navigable)
             {
-                if (walk && target.Edge != null) ConsoleLib.Console.Keyboard.PushCommand("CmdMoveFar" + target.Edge);
-                Speak(walk && target.Edge != null ? Join("Autowalk to the edge", target.Name) : Join(target.Name, "Travel there on the world map"));
+                if (target.Kind != Kind.Note) Speak(Join(target.Name, "Travel there on the world map"));
+                else if (target.Edge == null) Speak(Join(target.Name, "Stairs lead there"));
+                else if (!walk) Speak(target.Name);
+                else if (AtEdge(from, target.Edge)) Speak(EdgeReached(target.Edge));
+                else
+                {
+                    edge = target.Edge;
+                    ConsoleLib.Console.Keyboard.PushCommand("CmdMoveFar" + edge.Substring(0, 1).ToUpperInvariant());
+                    Speak(Join("Autowalk to the " + edge + " edge", target.Name));
+                }
                 return;
             }
             if (target.Distance(from) <= target.Radius) { tracked = null; Speak(Join(target.Report(from), target.Hint)); return; }
@@ -273,6 +297,7 @@ namespace OccularMutation
             {
                 // Use the same entry point and avoidance reset as Qud's Backspace menu.
                 bool creature = target.Object?.IsCreature == true;
+                target.Known |= creature;
                 XRLCore.Core.PlayerAvoid.Clear();
                 new PointOfInterest { DisplayName = target.Name, Object = creature ? target.Object : null,
                     Location = creature ? null : target.Goal.Location, Radius = target.Radius }.NavigateTo(target.Player);
@@ -290,7 +315,7 @@ namespace OccularMutation
                     LookAt(player, seen);
                 return;
             }
-            var choices = Current(player, from);
+            var choices = Current(All(player, from), from);
             var labels = choices.ConvertAll(item => item.Report(from));
             if (tracked != null && tracked.Available(from)) labels.Add("Stop guidance to " + tracked.Name);
             if (labels.Count == 0)
@@ -312,34 +337,38 @@ namespace OccularMutation
             Act(selected, from);
         }
 
-        // Go there and do what fits: what Qud does for a click there, or Space next to it.
+        // Go there and do what fits. What Space does next to it is Qud's own rule; a loose thing is picked up.
         private static void Act(Destination target, Cell from)
         {
-            if (target.Kind == Kind.Enemy) LookAt(target.Player, target.ObjectCell);
-            else if (target.Kind == Kind.Tutorial || target.Object == null || !SmartUse.CanPlayerSmartUse(target.Object, 100))
+            if (target.Kind == Kind.Enemy) { LookAt(target.Player, target.ObjectCell); return; }
+            bool use = target.Kind == Kind.Loot || (target.Kind != Kind.Tutorial && target.Object != null && SmartUse.CanPlayerSmartUse(target.Object, 100));
+            if (use) target.Radius = Math.Min(target.Radius, 1);
+            if (use && target.Distance(from) <= target.Radius)
             {
-                taking = target.Object?.IsTakeable() == true ? target.Object : null;
-                if (taking != null && target.Distance(from) == 0) Take(from);
-                else Guide(target, from, true);
+                Use(target);
+                target.Player.ForfeitTurn(EnergyNeutral: true);
+                return;
             }
-            else
-            {
-                tracked = null;
-                XRLCore.Core.PlayerAvoid.Clear();
-                AutoAct.Setting = "!" + target.Object.ID;
-                target.Player.ForfeitTurn();
-                Speak(Join("Autowalk", target.Report(from)));
-            }
+            Guide(target, from, true);
+            if (use) errand = target;
         }
 
-        // What Enter chose to pick up. Qud takes only from the square underfoot, so this waits for the arrival there.
-        private static GameObject taking;
-
-        private static bool Take(Cell from)
+        private static void Use(Destination target)
         {
-            var item = taking;
-            taking = null;
-            return item?.CurrentCell == from && The.Player.FireEvent(Event.New("CommandTakeObject", "Object", item));
+            AutoAct.Setting = "";
+            AutoAct.Action = new Using { Target = target };
+        }
+
+        // An action of Qud's own kind, so that it falls where any action of the player falls in a turn.
+        private sealed class Using : OngoingAction
+        {
+            public Destination Target;
+
+            public override void Complete()
+            {
+                if (NearbyKinds.IsLoose(Target.Object)) The.Player.FireEvent(Event.New("CommandTakeObject", "Object", Target.Object));
+                else SmartUse.PlayerPerformSmartUse(Target.Object, 100);
+            }
         }
 
         private static void LookAt(GameObject player, Cell cell)
@@ -392,7 +421,8 @@ namespace OccularMutation
                     var cell = point.Location == null ? obj?.CurrentCell : zone.GetCell(point.Location);
                     if (cell?.ParentZone != zone) continue;
                     if (obj == player || (obj != null && (obj.CurrentCell?.ParentZone != zone || !listed.Add(obj)))) continue;
-                    result.Add(new Destination { Name = Join(Clean(point.DisplayName), Clean(point.Explanation)),
+                    string name = Clean(point.DisplayName);
+                    result.Add(new Destination { Name = Join(obj == null ? name : NearbyKinds.Name(obj, player, name), Clean(point.Explanation)),
                         Kind = obj == null ? Kind.Note : NearbyKinds.Of(obj, player) ?? Kind.Thing, Known = true,
                         Goal = cell, ObjectCell = obj?.CurrentCell, Object = obj, Player = player,
                         Radius = Math.Max(obj?.IsCreature == true ? 1 : 0, point.GetAppropriateRadius(player)) });
@@ -406,9 +436,9 @@ namespace OccularMutation
                 {
                     if (obj == player || listed.Contains(obj) || obj.Render == null) continue;
                     var kind = NearbyKinds.Of(obj, player);
-                    if (kind == null || !Seen(cell, obj, obj.IsCreature || obj.Physics?.Takeable == true)) continue;
-                    result.Add(new Destination { Name = NearbyKinds.Name(obj, player), Kind = kind.Value, Player = player, Object = obj,
-                        Goal = cell, ObjectCell = cell, Radius = obj.IsTakeable() || (kind == Kind.Exit && !obj.HasPart("Door")) ? 0 : 1 });
+                    if (kind == null || !Seen(cell, obj, obj.IsCreature || NearbyKinds.IsLoose(obj))) continue;
+                    result.Add(new Destination { Name = NearbyKinds.Name(obj, player, obj.DisplayNameOnlyStripped), Kind = kind.Value, Player = player, Object = obj,
+                        Goal = cell, ObjectCell = cell, Radius = NearbyKinds.IsLoose(obj) || NearbyKinds.IsStairs(obj) ? 0 : 1 });
                 }
             }
             result.Sort((a, b) =>
@@ -416,9 +446,9 @@ namespace OccularMutation
                 int order = a.Distance(from).CompareTo(b.Distance(from));
                 return order != 0 ? order : string.CompareOrdinal(a.Name, b.Name);
             });
-            // Of a field of plants or a pool of squares the nearest is as good as any.
-            var supplies = new HashSet<string>();
-            result.RemoveAll(item => item.Kind == Kind.Supply && !supplies.Add(item.Name));
+            // Of a field of plants, a pool or a chasm the nearest square is as good as any.
+            var plenty = new HashSet<string>();
+            result.RemoveAll(item => (item.Kind == Kind.Supply || NearbyKinds.IsShaft(item.Object)) && !plenty.Add(item.Name));
             if (tutorial != null) result.Insert(0, tutorial);
             return result;
         }
@@ -463,18 +493,28 @@ namespace OccularMutation
         // While guiding, each manual step reads the remaining offset; the name was given when guidance started.
         internal static string OnTurn(Cell from, bool moved)
         {
+            if (edge != null && (AtEdge(from, edge) || !Walking()))
+            {
+                string reached = AtEdge(from, edge) ? EdgeReached(edge) : null;
+                edge = null;
+                if (reached != null) return reached;
+            }
             var target = tracked;
             if (target == null) return null;
             target.Refresh(from);
             if (!target.Available(from))
             {
-                tracked = null;
-                return target.Player == The.Player ? "Guidance ended. Destination no longer available." : null;
+                tracked = errand = null;
+                // On the way Qud can already have picked it up from beside it.
+                return target.Player != The.Player || target.Object?.Holder == The.Player ? null : "Guidance ended. Destination no longer available.";
             }
             if (target.Distance(from) <= target.Radius)
             {
                 tracked = null;
-                return target.Object == taking && Take(from) ? null : target.Arrival(from);
+                if (errand != target) return target.Arrival(from);
+                errand = null;
+                Use(target);
+                return null;
             }
             return moved && !Walking() ? target.Bearing(from) : null;
         }
