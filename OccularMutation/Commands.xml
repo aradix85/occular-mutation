@@ -29,6 +29,10 @@
   <command ID="OccularMutationNearby" DisplayText="Choose from the list and go there" Category="Accessibility" Layer="Adventure" Auto="Down">
     <keyboardBind Key="F3"/>
   </command>
+  <!-- Qud's own, which it gives a key on the numeric pad only. -->
+  <command ID="CmdAutoExplore">
+    <keyboardBind Key="z"/>
+  </command>
   <command ID="OccularMutationRepeat" DisplayText="Repeat speech or current popup" Category="Accessibility" Layer="UI">
     <keyboardBind Key="F4"/>
   </command>

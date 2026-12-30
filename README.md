@@ -121,7 +121,7 @@ These are Caves of Qud's default keys. You can change them under Options, Key Bi
 | Arrow keys, or numpad 2, 4, 6 and 8 | Move north, south, east and west. Moving into a creature attacks it. |
 | Shift+arrow keys, or numpad 7, 9, 1 and 3 | Move diagonally: Shift+Up is northwest, Shift+Right northeast, Shift+Down southeast and Shift+Left southwest. |
 | Numpad 5 or Shift+Space | Wait one turn. |
-| Numpad 0 | Autoexplore: walk around the zone until something interesting happens. |
+| Numpad 0 or Z | Autoexplore: walk around the zone until something interesting happens. |
 | Space | Use or interact with what is next to you, such as a door or a chest. |
 | Ctrl+Space | Interact with something nearby, choosing from a list. |
 | G | Pick up what is under you. |
@@ -185,7 +185,7 @@ When you've chosen a target:
 
 To understand the space around you, **F7** reads the eight squares next to you, and **Shift+F7** reads how far each direction stays open. A square called "dark" has nothing lighting it; "out of sight" means something is in the way. **Ctrl+F7** puts it into words, such as "Small room, 3 by 3. One exit, door east. Chest, 1 north. Well lit." **F6** gives your column and row. Columns and rows count from 1 in the northwest corner, so column 1 is the west edge and row 1 the north edge.
 
-The game's own **numpad 0** autoexplore is very useful too: it walks around the zone and stops when it finds something.
+The game's own autoexplore, **numpad 0** or **Z**, is very useful too: it walks around the zone and stops when it finds something.
 
 ## What you hear while you play
 
