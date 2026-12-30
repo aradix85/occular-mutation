@@ -421,7 +421,7 @@ namespace OccularMutation
                 bool theirs = data.type == TradeLineDataType.Category ? data.side == 0 : data.traderInventory;
                 string side = theirs ? "Theirs" : "Yours";
                 if (data.type == TradeLineDataType.Category) return Join(side, Expander(Label(trade.categoryText)));
-                return Join(side, Label(trade.text), Label(trade.rightFloatText),
+                return Join(side, Label(trade.text), Price(Label(trade.rightFloatText)),
                     data.numberSelected > 0 ? data.numberSelected + " selected" : null);
             }
             if (control is PickGameObjectLine pick && pick.GetNavigationContext() is PickGameObjectLine.Context picked && picked.data != null)
@@ -522,6 +522,9 @@ namespace OccularMutation
                 TradeUI.FormatPrice(totals[1], TradeScreen.CostMultiple) + " drams",
                 net > 0 ? "You would pay " + Drams(net) : net < 0 ? "You would receive " + Drams(-net) : "Even trade", funds);
         }
+
+        // "[2.86]", before 2.0.213 "[$2.86]". Where nothing is paid the weight stands there, "[5 lbs.]".
+        internal static string Price(string shown) => System.Text.RegularExpressions.Regex.Replace(shown, @"\[\$?([\d.,]+)\]", "$1 drams");
 
         private static string Drams(int count) => count + (count == 1 ? " dram" : " drams");
 

@@ -43,6 +43,11 @@ internal static class WordingChecks
         Same("an ingredient you carry, with the sign since 2.0.213", "Ingredients: copper wire, carried; iron, missing",
             ItemMenuSpeech.Ingredients("Ingredients\n\u2713 copper wire\nX iron"));
         Same("a key of the numeric pad in a text of 2.0.213", "Press numpad minus to go up", SpokenText.ForOutput("Press \u200bNumpad -\u200b to go up"));
+        Same("a question for a direction", "Talk. Select a direction", TargetSpeech.Question("Talk | [Select a direction]"));
+        Same("one without a verb", "Select a direction", TargetSpeech.Question("[Select a direction]"));
+        Same("a price", "2.86 drams", ItemMenuSpeech.Price("[2.86]"));
+        Same("a price before 2.0.213", "0.29 drams", ItemMenuSpeech.Price("[$0.29]"));
+        Same("a weight is no price", "[5 lbs.]", ItemMenuSpeech.Price("[5 lbs.]"));
         Same("a tick", "Checked, waterskin", SpokenText.ForOutput("[\u221a] waterskin"));
         Same("no tick", "Unchecked, Joppa", SpokenText.ForOutput("[ ] Joppa"));
         Same("a key between brackets is no tick", "[Space] Continue", SpokenText.ForOutput("[Space] Continue"));
