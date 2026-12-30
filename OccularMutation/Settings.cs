@@ -10,6 +10,6 @@ namespace OccularMutation
 
         internal static int[] Numbers(string id) => Array.ConvertAll(Names(id), int.Parse);
 
-        internal static string[] Names(string id) => _S(id).Split(new[] { ", " }, StringSplitOptions.None);
+        internal static string[] Names(string id) => Array.ConvertAll(_S(id).Split(','), name => name.Trim());
     }
 }

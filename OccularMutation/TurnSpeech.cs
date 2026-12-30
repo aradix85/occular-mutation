@@ -165,7 +165,7 @@ namespace OccularMutation
         // How badly each companion was hurt when it was last seen.
         private static readonly Dictionary<GameObject, int> companions = new Dictionary<GameObject, int>();
 
-        // Companions whose health fell to half or to a quarter, worded as Qud does when you look at them.
+        // Companions whose health fell as far as a warning goes, worded as Qud does when you look at them.
         private static string Wounds(GameObject player)
         {
             var hurt = new List<string>();

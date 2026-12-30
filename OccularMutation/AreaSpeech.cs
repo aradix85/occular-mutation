@@ -13,7 +13,8 @@ namespace OccularMutation
     // Whom an ability would catch besides what is under the cursor. Qud draws the squares, and creatures on them in red.
     internal static class AreaSpeech
     {
-        private const int Unlimited = 999;
+        // What Qud gives for a range without a limit, as that of bows and guns.
+        internal const int Unlimited = 999;
 
         // The figure that Qud calls Radius is an angle for a cone and a length for a line.
         internal static string Shape(PickTarget.PickStyle style, int radius, int range)

@@ -288,21 +288,17 @@ Other options in the game that help:
 
 ### Changing what it says
 
-Every text of Occular Mutation stands in `Strings.xml` in its folder, so you can shorten, change or translate it. How much it says stands in `Settings.xml`: from how far off a thing is named, how many at once, at what health it warns, and which lists the locator has. An update replaces both files, so put your own changes in a mod of your own: a folder in the `Mods` folder of your saves with these two files.
-
-`manifest.json` makes the game load it after Occular Mutation:
-
-```json
-{ "ID": "MyTexts", "Title": "My texts", "LoadAfter": [ "OccularMutation" ] }
-```
-
-An XML file with any name holds only what you change, saved as UTF-8:
+Every text of Occular Mutation stands in `Strings.xml` in its folder, so you can shorten, change or translate it. How much it says stands in `Settings.xml`: from how far off a thing is named, how many at once, at what health it warns, and which lists the locator has. An update replaces both files, so put your own changes in a mod of your own: a folder in the `Mods` folder of your saves with an XML file. It can have any name, holds only what you change, and is saved as UTF-8. This one names doors from farther off, up to four creatures instead of three that you lost sight of, and says less when you arrive:
 
 ```xml
 <occularmutation>
-  <text ID="Drams.1" Value="{0} dram" />
+  <text ID="Distance.Exit" Value="9, 9, 15" />
+  <text ID="MostLostSight" Value="4" />
+  <text ID="Arrived" Value="There" />
 </occularmutation>
 ```
+
+Copy the line you want to change from one of the two files, and change only what stands behind `Value`: as many numbers as there were, and no more places such as `{0}` than there were. What doesn't fit is left out, with the rest of that file, and the game names it in its list of mods.
 
 Since game version 2.0.213 `<occularmutation Lang="nl">` is for one language of the game only.
 

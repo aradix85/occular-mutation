@@ -40,7 +40,7 @@ namespace OccularMutation
                     {
                         if (obj == player || obj.Render == null || !obj.Render.Visible) continue;
                         bool near = Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y)) <= dangerRange;
-                        // Some plants that hurt whoever steps on them are creatures to Qud. TurnSpeech tells of the others.
+                        // Some plants that hurt whoever steps on them are creatures to Qud. SightingSpeech tells of the others.
                         if (obj.IsCreature && !(near && Avoided(cell, obj, player))) continue;
                         var sight = Danger(cell, obj, player, ahead, near);
                         bool needsSight = sight != null || obj.Physics?.Takeable == true;

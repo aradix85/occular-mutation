@@ -54,9 +54,7 @@ namespace OccularMutation
         internal static (XRL.World.GameObject, XRL.World.GameObject) Item(NavigationContext active)
         {
             if (ItemMenuSpeech.FocusedRow(active)?.FrameworkControl is BaseLineWithTooltip line) return (line.tooltipGo, line.tooltipCompareGo);
-            var list = CharacterCreationSpeech.FocusedList(active);
-            int index = list?.selectedPosition ?? -1;
-            return (index >= 0 && index < list.length ? (list.data[index] as PickGameObjectLineData)?.go : null, null);
+            return ((FocusedList.Chosen(active) as PickGameObjectLineData)?.go, null);
         }
 
         internal static string Description(XRL.World.GameObject item, XRL.World.GameObject compared)

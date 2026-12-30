@@ -15,7 +15,7 @@ namespace OccularMutation
         private static bool quitting;
         private static string lastPhrase;
         private static readonly List<KeyValuePair<DateTime, string>> queued = new List<KeyValuePair<DateTime, string>>();
-        private static readonly TimeSpan unheardFor = TimeSpan.FromSeconds(0.4);
+        internal static readonly TimeSpan UnheardFor = TimeSpan.FromSeconds(0.4);
 
         [WishCommand(Command = "occularmutation-speech-test")]
         public static void TestSpeech()
@@ -41,7 +41,7 @@ namespace OccularMutation
                 }
                 phrase = SpokenText.ForOutput(phrase);
                 var now = DateTime.UtcNow;
-                queued.RemoveAll(line => now - line.Key > unheardFor);
+                queued.RemoveAll(line => now - line.Key > UnheardFor);
                 if (interrupt) phrase = WithUnheard(phrase, queued.ConvertAll(line => line.Value), unheardFirst);
                 session.Speak(phrase, interrupt);
                 // An urgent line must be heard out, so nothing about the surroundings may cut it off.
@@ -70,7 +70,7 @@ namespace OccularMutation
         internal static void AnnounceSurroundings(string phrase, bool important)
         {
             var now = DateTime.UtcNow;
-            bool cut = (otherSince == null || now - otherSince.Value <= unheardFor) && (important || now >= importantUntil);
+            bool cut = (otherSince == null || now - otherSince.Value <= UnheardFor) && (important || now >= importantUntil);
             if (!Announce(phrase, cut, carry: false, unheardFirst: true)) return;
             otherSince = null;
             if (important) importantUntil = now + TimeSpan.FromSeconds(Math.Min(3, phrase.Length / (double)Settings.Number("LettersPerSecond")));

@@ -28,8 +28,6 @@ namespace OccularMutation
 
         // While steps follow each other this closely, wait for a pause, but no longer than the second time.
         private static readonly TimeSpan pause = TimeSpan.FromSeconds(0.25), longestWait = TimeSpan.FromSeconds(0.5);
-        // A line cut off sooner than this wasn't heard.
-        private static readonly TimeSpan unheardFor = TimeSpan.FromSeconds(0.4);
         private static DateTime lastDue, lastRead;
         private static bool hurried;
         private static readonly SpaceTracker space = new SpaceTracker();
@@ -113,7 +111,7 @@ namespace OccularMutation
                 GroundSpeech.Reset();
                 space.Reset();
             }
-            else if (now - lastRead < unheardFor) justTold.ForEach(memory.Forget);
+            else if (now - lastRead < SpeechWish.UnheardFor) justTold.ForEach(memory.Forget);
             justTold.Clear();
             lastRead = now;
             int movedX = arrived || lastX < 0 ? 0 : cell.X - lastX, movedY = arrived || lastX < 0 ? 0 : cell.Y - lastY;

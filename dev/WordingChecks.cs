@@ -167,10 +167,24 @@ internal static class WordingChecks
         foreach (char icon in "\ue802\ue809\ue814\ue816\ue818") ids.Add("Key." + icon);
         foreach (var rank in Enum.GetNames(typeof(SurroundingsText.Rank))) Same("three distances for " + rank, 3, Settings.Numbers("Distance." + rank).Length);
         foreach (var id in ids) Same("a text for " + id, true, Wording.Find(id) != null);
+        Same("a change that fits", null, Refused("Distance.Exit", "9,9 ,15"));
+        Same("is taken", 15, Settings.Numbers("Distance.Exit")[2]);
+        Same("a number short", typeof(FormatException), Refused("Distance.Exit", "9, 9"));
+        Same("a number with a sign behind it", typeof(FormatException), Refused("LowHealthPercent", "50%"));
+        Same("a place that is not filled", typeof(FormatException), Refused("Drams", "{1} drams"));
+        Same("a stray brace", typeof(FormatException), Refused("Drams", "{0 drams"));
+        Same("and nothing of those is taken", 50, Settings.Number("LowHealthPercent"));
         Same("a mutation and what it costs", "Chimera. Unselected. Cost 1", CharacterCreationSpeech.Describe(new XRL.UI.Framework.PrefixMenuOption { Prefix = "[ ][1]", Description = "Chimera" }));
         Same("a mutation of a rank that gives points", "Myopia. Rank 2. Grants 3 points", CharacterCreationSpeech.Describe(new XRL.UI.Framework.PrefixMenuOption { Prefix = "[2][-3]", Description = "Myopia" }));
         Same("one credit", "1 credit", SpokenText.ForOutput("1\u00a2"));
         Same("many credits", "1,000 credits", SpokenText.ForOutput("1,000\u00a2"));
+    }
+
+    private static Type Refused(string id, string text)
+    {
+        try { Wording.Read(System.Xml.XmlReader.Create(new StringReader("<occularmutation><text ID=\"" + id + "\" Value=\"" + text + "\"/></occularmutation>"))); }
+        catch (Exception error) { return error.GetType(); }
+        return null;
     }
 
     private static void Places()

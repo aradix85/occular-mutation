@@ -92,9 +92,7 @@ namespace OccularMutation
                 return Join(Clean(button.data.Title), _S("Button"));
             if (control is OptionsComboBoxControl combo && combo.data != null)
             {
-                var list = CharacterCreationSpeech.FocusedList(active);
-                int index = list?.selectedPosition ?? -1;
-                if (list != null && index >= 0 && index < list.length && list.data[index] is MenuOption option)
+                if (FocusedList.Chosen(active) is MenuOption option)
                     return Join(Clean(combo.data.Title), Clean(option.Description), option.Id == combo.data.Value ? _S("Selected") : null);
                 int selected = System.Array.IndexOf(combo.data.Options, combo.data.Value);
                 return Join(Clean(combo.data.Title), selected >= 0 && selected < combo.data.DisplayOptions.Length

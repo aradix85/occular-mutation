@@ -32,8 +32,6 @@ namespace OccularMutation
         [HarmonyPrefix, HarmonyPatch(typeof(Combat), nameof(Combat.ThrowWeapon))]
         private static void StartThrow() => throwing++;
 
-        private const int UnlimitedRange = 999;
-
         [HarmonyFinalizer, HarmonyPatch(typeof(Combat), nameof(Combat.ThrowWeapon))]
         private static void EndThrow() => throwing = Math.Max(0, throwing - 1);
 
@@ -44,7 +42,7 @@ namespace OccularMutation
             string item = Projectile == null || Projectile.IsPlayer() ? (throwing > 0 ? null : Weapons()) : Projectile.DisplayNameOnlyStripped;
             string action = Join(_S(throwing > 0 ? "Throw" : "Fire"), item);
             // Bows and guns report 999, Qud's unlimited range.
-            session = new Session { Introduction = Join(action, Range < UnlimitedRange ? _S("Range", Range) : null, TargetSpeech.Lock((bool)locked.GetValue(null))), Range = Range };
+            session = new Session { Introduction = Join(action, Range < AreaSpeech.Unlimited ? _S("Range", Range) : null, TargetSpeech.Lock((bool)locked.GetValue(null))), Range = Range };
         }
 
         [HarmonyFinalizer, HarmonyPatch(typeof(MissileWeapon), nameof(MissileWeapon.ShowPicker))]

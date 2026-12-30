@@ -120,7 +120,7 @@ namespace OccularMutation
             // Qud shows its options outside its own list of windows, so nothing tells whose search field this is.
             else if (window == null) window = lastWindow;
             bool status = statusWindow != null && active.IsInside(statusWindow.screenGlobalContext);
-            var list = CharacterCreationSpeech.FocusedList(active);
+            var list = FocusedList.Of(active);
             int index = list?.selectedPosition ?? -1;
             if (list != null && index >= 0 && index < list.length)
             {
@@ -255,9 +255,7 @@ namespace OccularMutation
         {
             if (FocusedRow(active)?.FrameworkControl is EquipmentLine line && line.GetNavigationContext() is EquipmentLine.Context slot &&
                 slot.data?.bodyPart != null) return slot.data;
-            var list = CharacterCreationSpeech.FocusedList(active);
-            int index = list?.selectedPosition ?? -1;
-            return list != null && index >= 0 && index < list.length ? list.data[index] as EquipmentLineData : null;
+            return FocusedList.Chosen(active) as EquipmentLineData;
         }
 
         internal static bool HasRead(NavigationContext focus) => focus == lastFocus;

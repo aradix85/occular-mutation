@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- How much Occular Mutation says, and when. The README tells how to change a number without changing this file. -->
 <occularmutation>
-  <!-- How many squares off a thing is named while you walk, at the levels Brief, Standard and Full. 0 leaves it out. -->
+  <!-- How many squares off a thing is named while you walk, at the levels Brief, Standard and Full; always three numbers, and 0 leaves it out.
+       The key that describes the surroundings goes by the last. -->
   <text ID="Distance.Danger" Value="3, 3, 3" />
   <text ID="Distance.Exit" Value="6, 6, 12" />
   <text ID="Distance.Landmark" Value="0, 12, 20" />
@@ -10,18 +11,18 @@
   <text ID="Distance.Background" Value="0, 0, 12" />
   <!-- The most things named in one step, at the same levels -->
   <text ID="MostThings" Value="1, 3, 5" />
-  <!-- From how many together plants and the like are named, and after how many turns out of reach a thing is named again -->
+  <!-- From how many together plants and the like are named, and after how many turns out of reach a thing is named again, at least 1 -->
   <text ID="Crowd" Value="6" />
   <text ID="AgainAfterTurns" Value="50" />
-  <!-- After how many turns the side paths of a path are named again -->
+  <!-- How many turns at least lie between two lines about the side paths of a path -->
   <text ID="PathAgainAfterTurns" Value="5" />
-  <!-- The shortest automatic walk, in steps, that ends with a summary -->
+  <!-- The shortest automatic walk, in steps, that ends with a summary: at least 1, and a large number for none -->
   <text ID="SummaryAfterSteps" Value="2" />
   <!-- Up to how many squares a room is small, and above how many it is large -->
   <text ID="SmallRoomSquares" Value="12" />
   <text ID="LargeRoomSquares" Value="60" />
 
-  <!-- At what part of full health, in percent, a warning comes -->
+  <!-- At what part of full health, in percent, a warning comes, yours and that of a companion -->
   <text ID="LowHealthPercent" Value="50" />
   <text ID="CriticalHealthPercent" Value="25" />
   <!-- Within how many squares the key for creatures looks -->
@@ -41,6 +42,6 @@
   <!-- Terrain of the world map that is no place to go to -->
   <text ID="Biomes" Value="desert canyons, salt marsh, salt dunes, flower fields, jungle, deep jungle, hills, mountains, banana grove, water, craters, mountain stream" />
 
-  <!-- How fast your voice reads, in letters a second. A line about danger is not cut off before it is read. -->
+  <!-- How fast your voice reads, in letters a second: so long a line about danger is not cut off, three seconds at most. -->
   <text ID="LettersPerSecond" Value="20" />
 </occularmutation>

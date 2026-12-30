@@ -32,7 +32,7 @@ namespace OccularMutation
             }
             if (active == lastFocus && Time.unscaledTime < nextRead) return;
             nextRead = Time.unscaledTime + 0.15f;
-            var list = FocusedList(active);
+            var list = FocusedList.Of(active);
             int index = list?.selectedPosition ?? -1;
             string row = null, about = null;
             AttributeDataElement stat = null;
@@ -95,13 +95,6 @@ namespace OccularMutation
             return Join(Clean(bonuses).Replace("\n", ", "), Clean(attribute.Description));
         }
 
-        internal static ScrollContext<FrameworkDataElement, NavigationContext> FocusedList(NavigationContext context)
-        {
-            for (; context != null; context = context.parentContext)
-                if (context is ScrollContext<FrameworkDataElement, NavigationContext> list) return list;
-            return null;
-        }
-
         internal static string DescribeTutorialPreset(FrameworkDataElement choice, ScrollContext<FrameworkDataElement, NavigationContext> list,
             JoppaTutorial.IntroTutorialStart tutorial)
         {
@@ -120,7 +113,7 @@ namespace OccularMutation
             if (choice is PrefixMenuOption entry)
             {
                 // Not cleaned: that makes words of the brackets.
-                string prefix = ConsoleLib.Console.ColorUtility.StripFormatting(entry.Prefix);
+                string prefix = ConsoleLib.Console.ColorUtility.StripFormatting(entry.Prefix).Trim();
                 // Qud encodes a mutation's selected rank and signed point cost as two brackets.
                 int split = prefix.IndexOf("][", System.StringComparison.Ordinal);
                 if (prefix.StartsWith("[", System.StringComparison.Ordinal) && split >= 1 && prefix.EndsWith("]", System.StringComparison.Ordinal) &&
