@@ -12,8 +12,8 @@ namespace OccularMutation
         // Match them only in their list-marker position so names and prose keep their accents.
         private static readonly char[] bullets = { '\u00f9', '\u2219' };
         private static readonly Regex listBullet = new Regex(@"(?m)^([ \t]*)[\u00f9\u2219][ \t]+");
-        // Qud marks key names it inserts into text; a symbol there is a key, not punctuation.
-        private static readonly Regex hotkey = new Regex(@"\{\{hotkey\|([^{}]+)\}\}");
+        // Qud marks key names it inserts into text, since 2.0.213 with another colour; a symbol there is a key, not punctuation.
+        private static readonly Regex hotkey = new Regex(@"\{\{(?:hotkey|keybind)\|([^{}]+)\}\}");
         // Item names carry their stats as font glyphs: 0x04 armor (AV), a tab for dodge (DV), 0x1A penetration (PV)
         // with an optional strength cap, and 0x03 damage. Since 2.0.213 they are the Unicode signs of TextConstants.xml:
         // diamond, circle, arrow and heart, with those for adaptive and for infinite.
@@ -52,9 +52,12 @@ namespace OccularMutation
             return text.Replace("(, ", "(").TrimStart(',', ' ');
         }
 
+        // What only the colours tell, in words. This has to run before they are stripped.
+        internal static string NameMarks(string text) => text == null ? null : NameBits(hotkey.Replace(text, match => KeyNames.InText(match.Groups[1].Value)));
+
         // Qud writes bits as "<CD>" or as dots, each in its own color, and only the Tinkering screen explains them.
         // This has to run before the colors are stripped: they tell bits from keys such as "<1>", and dots from each other.
-        internal static string NameBits(string text)
+        private static string NameBits(string text)
         {
             if (text == null || text.IndexOf("bit", System.StringComparison.Ordinal) < 0 && text.IndexOf('<') < 0) return text;
             text = bitTag.Replace(text, match =>
@@ -116,9 +119,7 @@ namespace OccularMutation
         internal static string Clean(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return "";
-            if (text.IndexOf("{{hotkey|", System.StringComparison.Ordinal) >= 0)
-                text = hotkey.Replace(text, match => KeyNames.Name(match.Groups[1].Value, false));
-            return ForOutput(ColorUtility.StripFormatting(NameBits(text))).Trim();
+            return ForOutput(ColorUtility.StripFormatting(NameMarks(text))).Trim();
         }
 
         internal static string Join(params string[] parts)
