@@ -29,7 +29,7 @@ namespace OccularMutation
             if (ControlManager.isCommandDown("OccularMutationToggleSounds", skipTutorialCheck: true))
             {
                 bool enabled = !OwnOptions.MovementSounds;
-                OwnOptions.Set(nameof(OwnOptions.MovementSounds), enabled ? "Yes" : "No");
+                OwnOptions.Set(nameof(OwnOptions.MovementSounds), enabled);
                 SpeechWish.Announce(_S(enabled ? "MovementSoundsOn" : "MovementSoundsOff"), true);
                 return;
             }

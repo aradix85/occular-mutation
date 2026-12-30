@@ -13,5 +13,7 @@ namespace OccularMutation
         [OptionFlag] internal static string Sightings = null, Surroundings = null;
 
         internal static void Set(string name, string value) => Options.SetOption(Prefix + name, value);
+
+        internal static void Set(string name, bool value) => Options.SetOption(Prefix + name, value);
     }
 }
