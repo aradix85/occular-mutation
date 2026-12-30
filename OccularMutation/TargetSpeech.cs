@@ -49,8 +49,11 @@ namespace OccularMutation
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
         private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, System.Predicate<GameObject> ExtraVisibility, string Label, bool Locked)
         {
-            session = new Session { Introduction = Join(_S("Aim"), Clean(Label), AreaSpeech.Shape(Style, Radius, Range), Lock(Locked)),
-                Style = Style, Radius = Radius, Range = Range, Locked = Locked, Sensed = ExtraVisibility, Before = session };
+            session = new Session
+            {
+                Introduction = Join(_S("Aim"), Clean(Label), AreaSpeech.Shape(Style, Radius, Range), Lock(Locked)),
+                Style = Style, Radius = Radius, Range = Range, Locked = Locked, Sensed = ExtraVisibility, Before = session
+            };
         }
 
         // While locked, the arrows go from creature to creature; Qud shows nowhere that it changed, nor why the cursor stays where it is.

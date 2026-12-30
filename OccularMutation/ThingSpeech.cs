@@ -30,36 +30,36 @@ namespace OccularMutation
             var zone = from.ParentZone;
             int dangerRange = SurroundingsText.Range(Rank.Danger, detail);
             for (int y = 0; y < zone.Height; y++)
-            for (int x = 0; x < zone.Width; x++)
-            {
-                var cell = zone.GetCell(x, y);
-                if (cell == null || cell == from || !cell.IsExplored()) continue;
-                // Deep water matters while walking towards it, or when the player asks.
-                bool ahead = allWater || (x - from.X) * towardsX + (y - from.Y) * towardsY > 0;
-                foreach (var obj in cell.Objects)
+                for (int x = 0; x < zone.Width; x++)
                 {
-                    if (obj == player || obj.Render == null || !obj.Render.Visible) continue;
-                    bool near = Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y)) <= dangerRange;
-                    // Some plants that hurt whoever steps on them are creatures to Qud. TurnSpeech tells of the others.
-                    if (obj.IsCreature && !(near && Avoided(cell, obj, player))) continue;
-                    var sight = Danger(cell, obj, player, ahead, near);
-                    bool needsSight = sight != null || obj.Physics?.Takeable == true;
-                    if (sight == null)
+                    var cell = zone.GetCell(x, y);
+                    if (cell == null || cell == from || !cell.IsExplored()) continue;
+                    // Deep water matters while walking towards it, or when the player asks.
+                    bool ahead = allWater || (x - from.X) * towardsX + (y - from.Y) * towardsY > 0;
+                    foreach (var obj in cell.Objects)
                     {
-                        var rank = RankOf(obj);
-                        if (rank == null) continue;
-                        // Naming an object takes the game a while, so leave out what is too far off. Plants are named
-                        // further away, because a group is measured as a whole.
-                        int range = SurroundingsText.Range(rank.Value, detail);
-                        if (range == 0 || (rank != Rank.Background && Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y)) > range)) continue;
-                        sight = new Sight { Rank = rank.Value, Key = obj, Name = needsSight ? obj.DisplayNameOnlyStripped : LightSpeech.Named(obj) };
+                        if (obj == player || obj.Render == null || !obj.Render.Visible) continue;
+                        bool near = Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y)) <= dangerRange;
+                        // Some plants that hurt whoever steps on them are creatures to Qud. TurnSpeech tells of the others.
+                        if (obj.IsCreature && !(near && Avoided(cell, obj, player))) continue;
+                        var sight = Danger(cell, obj, player, ahead, near);
+                        bool needsSight = sight != null || obj.Physics?.Takeable == true;
+                        if (sight == null)
+                        {
+                            var rank = RankOf(obj);
+                            if (rank == null) continue;
+                            // Naming an object takes the game a while, so leave out what is too far off. Plants are named
+                            // further away, because a group is measured as a whole.
+                            int range = SurroundingsText.Range(rank.Value, detail);
+                            if (range == 0 || (rank != Rank.Background && Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y)) > range)) continue;
+                            sight = new Sight { Rank = rank.Value, Key = obj, Name = needsSight ? obj.DisplayNameOnlyStripped : LightSpeech.Named(obj) };
+                        }
+                        if (string.IsNullOrWhiteSpace(sight.Name) || !NearbyPlaces.Seen(cell, obj, needsSight)) continue;
+                        sight.X = x - from.X;
+                        sight.Y = y - from.Y;
+                        sights.Add(sight);
                     }
-                    if (string.IsNullOrWhiteSpace(sight.Name) || !NearbyPlaces.Seen(cell, obj, needsSight)) continue;
-                    sight.X = x - from.X;
-                    sight.Y = y - from.Y;
-                    sights.Add(sight);
                 }
-            }
             return sights;
         }
 

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
-using Qud.UI;
 using UnityEngine;
 using XRL.UI;
 using XRL.UI.Framework;
@@ -68,8 +67,8 @@ namespace OccularMutation
 
         internal static string Expander(string title)
         {
-            if (title.StartsWith("[+] ")) return Join(title.Substring(4), _S("Collapsed"));
-            if (title.StartsWith("[-] ")) return Join(title.Substring(4), _S("Expanded"));
+            if (title.StartsWith("[+] ", System.StringComparison.Ordinal)) return Join(title.Substring(4), _S("Collapsed"));
+            if (title.StartsWith("[-] ", System.StringComparison.Ordinal)) return Join(title.Substring(4), _S("Expanded"));
             return title;
         }
     }

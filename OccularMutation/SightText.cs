@@ -74,8 +74,11 @@ namespace OccularMutation
             foreach (var group in named.Values)
             {
                 var nearest = Nearest(group);
-                result.Add(new Mention { Rank = nearest.Rank, Distance = nearest.Distance, Keys = group.ConvertAll(sight => sight.Key),
-                    Text = group.Count == 1 ? nearest.Name + ", " + Offset(nearest.X, nearest.Y) : _S("SeveralOfThem", nearest.Name, group.Count, Offset(nearest.X, nearest.Y)) });
+                result.Add(new Mention
+                {
+                    Rank = nearest.Rank, Distance = nearest.Distance, Keys = group.ConvertAll(sight => sight.Key),
+                    Text = group.Count == 1 ? nearest.Name + ", " + Offset(nearest.X, nearest.Y) : _S("SeveralOfThem", nearest.Name, group.Count, Offset(nearest.X, nearest.Y))
+                });
             }
             result.Sort((a, b) =>
             {
@@ -119,8 +122,8 @@ namespace OccularMutation
                 var cluster = new List<Sight> { first };
                 for (int i = 0; i < cluster.Count; i++)
                     for (int dx = -1; dx <= 1; dx++)
-                    for (int dy = -1; dy <= 1; dy++)
-                        if (at.TryGetValue(Place(cluster[i], dx, dy), out var next) && used.Add(next)) cluster.Add(next);
+                        for (int dy = -1; dy <= 1; dy++)
+                            if (at.TryGetValue(Place(cluster[i], dx, dy), out var next) && used.Add(next)) cluster.Add(next);
                 clusters.Add(cluster);
             }
             return clusters;

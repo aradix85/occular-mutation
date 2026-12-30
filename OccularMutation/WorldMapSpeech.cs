@@ -96,15 +96,15 @@ namespace OccularMutation
             }
             var nearest = new Dictionary<string, Place>(StringComparer.OrdinalIgnoreCase);
             for (int y = 0; y < world.Height; y++)
-            for (int x = 0; x < world.Width; x++)
-            {
-                var cell = world.GetCell(x, y);
-                string name = Terrain(cell);
-                if (!IsLandmark(name) || name == _S("ClearSquare") || seen.Contains(name + "@" + x + "," + y)) continue;
-                int distance = Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y));
-                if (!nearest.TryGetValue(name, out var best) || distance < Math.Max(Math.Abs(best.X - from.X), Math.Abs(best.Y - from.Y)))
-                    nearest[name] = new Place { Name = name, X = x, Y = y };
-            }
+                for (int x = 0; x < world.Width; x++)
+                {
+                    var cell = world.GetCell(x, y);
+                    string name = Terrain(cell);
+                    if (!IsLandmark(name) || name == _S("ClearSquare") || seen.Contains(name + "@" + x + "," + y)) continue;
+                    int distance = Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y));
+                    if (!nearest.TryGetValue(name, out var best) || distance < Math.Max(Math.Abs(best.X - from.X), Math.Abs(best.Y - from.Y)))
+                        nearest[name] = new Place { Name = name, X = x, Y = y };
+                }
             result.AddRange(nearest.Values);
             result.Sort((a, b) => Math.Max(Math.Abs(a.X - from.X), Math.Abs(a.Y - from.Y))
                 .CompareTo(Math.Max(Math.Abs(b.X - from.X), Math.Abs(b.Y - from.Y))));

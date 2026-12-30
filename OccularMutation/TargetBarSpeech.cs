@@ -3,9 +3,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using HarmonyLib;
 using Qud.UI;
-using XRL.UI;
 using static OccularMutation.SpokenText;
-using static OccularMutation.Wording;
 
 namespace OccularMutation
 {

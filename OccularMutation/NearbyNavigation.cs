@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
-using Qud.API;
 using XRL;
 using XRL.Core;
 using XRL.UI;
@@ -70,7 +69,7 @@ namespace OccularMutation
                 case "OccularMutationNextCategory": if (from != null) ChangeCategory(Actor, from, 1); break;
                 case "OccularMutationPreviousCategory": if (from != null) ChangeCategory(Actor, from, -1); break;
                 case "OccularMutationGuide": if (from != null) ToggleGuidance(Actor, from); break;
-                case "OccularMutationWhere": if (from != null) Where(Actor, from); break;
+                case "OccularMutationWhere": if (from != null) Where(from); break;
                 case "OccularMutationAutowalk": if (from != null) Autowalk(Actor, from, act: false); break;
                 case "OccularMutationAct": if (from != null) Autowalk(Actor, from, act: true); break;
                 default: return true;
@@ -160,7 +159,7 @@ namespace OccularMutation
             Guide(target, from, false);
         }
 
-        private static void Where(GameObject player, Cell from)
+        private static void Where(Cell from)
         {
             var current = tracked;
             if (Still(current, from)) Speak(current.Report(from));
@@ -226,8 +225,11 @@ namespace OccularMutation
                 // Use the same entry point and avoidance reset as Qud's Backspace menu.
                 bool creature = target.Object?.IsCreature == true;
                 XRLCore.Core.PlayerAvoid.Clear();
-                new PointOfInterest { DisplayName = target.Name, Object = creature ? target.Object : null,
-                    Location = creature ? null : target.Goal.Location, Radius = target.Radius }.NavigateTo(target.Player);
+                new PointOfInterest
+                {
+                    DisplayName = target.Name, Object = creature ? target.Object : null,
+                    Location = creature ? null : target.Goal.Location, Radius = target.Radius
+                }.NavigateTo(target.Player);
             }
             Speak(Join(_S(walk ? "Autowalk" : "GuidanceOn"), target.Report(from)));
         }

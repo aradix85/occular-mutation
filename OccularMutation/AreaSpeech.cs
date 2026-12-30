@@ -63,9 +63,9 @@ namespace OccularMutation
                 case PickTarget.PickStyle.Burst:
                 case PickTarget.PickStyle.Circle:
                     return from x in Enumerable.Range(to.X - radius, 2 * radius + 1)
-                        from y in Enumerable.Range(to.Y - radius, 2 * radius + 1)
-                        where style == PickTarget.PickStyle.Burst || (x - to.X) * (x - to.X) + (y - to.Y) * (y - to.Y) <= radius * radius
-                        select zone.GetCell(x, y);
+                           from y in Enumerable.Range(to.Y - radius, 2 * radius + 1)
+                           where style == PickTarget.PickStyle.Burst || (x - to.X) * (x - to.X) + (y - to.Y) * (y - to.Y) <= radius * radius
+                           select zone.GetCell(x, y);
                 default:
                     return Enumerable.Empty<Cell>();
             }

@@ -6,7 +6,6 @@ using XRL.Core;
 using XRL.Rules;
 using XRL.UI;
 using XRL.World;
-using XRL.World.Capabilities;
 using static OccularMutation.SpokenText;
 using static OccularMutation.Settings;
 using static OccularMutation.Wording;

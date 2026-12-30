@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using HarmonyLib;
 using Qud.UI;
@@ -120,7 +119,7 @@ namespace OccularMutation
             if (owner != null) window = owner;
             // Qud shows its options outside its own list of windows, so nothing tells whose search field this is.
             else if (window == null) window = lastWindow;
-            bool status = statusWindow != null && active != null && active.IsInside(statusWindow.screenGlobalContext);
+            bool status = statusWindow != null && active.IsInside(statusWindow.screenGlobalContext);
             var list = CharacterCreationSpeech.FocusedList(active);
             int index = list?.selectedPosition ?? -1;
             if (list != null && index >= 0 && index < list.length)

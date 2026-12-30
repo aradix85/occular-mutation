@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using XRL;
 using XRL.World;
 using XRL.World.Effects;
 using XRL.World.Parts;
@@ -68,14 +67,14 @@ namespace OccularMutation
             {
                 int longest = 0;
                 for (int dx = -1; dx <= 1; dx++)
-                for (int dy = -1; dy <= 1; dy++)
-                {
-                    if (dx == 0 && dy == 0) continue;
-                    int squares = Lit(cell, dx, dy, out bool dark);
-                    if (dx != 0 && dy != 0) squares = (int)Math.Round(squares * 1.4);
-                    longest = Math.Max(longest, squares);
-                    if (dark) reading.Reach = Math.Max(reading.Reach, squares);
-                }
+                    for (int dy = -1; dy <= 1; dy++)
+                    {
+                        if (dx == 0 && dy == 0) continue;
+                        int squares = Lit(cell, dx, dy, out bool dark);
+                        if (dx != 0 && dy != 0) squares = (int)Math.Round(squares * 1.4);
+                        longest = Math.Max(longest, squares);
+                        if (dark) reading.Reach = Math.Max(reading.Reach, squares);
+                    }
                 reading.Enclosed = longest <= SmallSpace;
                 // Every direction can be dark right away while the player's own square is lit.
                 if (reading.Reach == 0) reading.Reach = 1;
@@ -126,16 +125,16 @@ namespace OccularMutation
         {
             var lamps = new List<Lamp>();
             for (int y = 0; y < zone.Height; y++)
-            for (int x = 0; x < zone.Width; x++)
-            {
-                var cell = zone.GetCell(x, y);
-                foreach (var obj in cell.Objects)
+                for (int x = 0; x < zone.Width; x++)
                 {
-                    if (obj.Render == null || !obj.Render.Visible || obj.IsCreature || Source(obj) == null) continue;
-                    int dx = x - from.X, dy = y - from.Y;
-                    lamps.Add(new Lamp { Object = obj, Cell = cell, Distance = (int)Math.Ceiling(Math.Sqrt(dx * dx + dy * dy)) });
+                    var cell = zone.GetCell(x, y);
+                    foreach (var obj in cell.Objects)
+                    {
+                        if (obj.Render == null || !obj.Render.Visible || obj.IsCreature || Source(obj) == null) continue;
+                        int dx = x - from.X, dy = y - from.Y;
+                        lamps.Add(new Lamp { Object = obj, Cell = cell, Distance = (int)Math.Ceiling(Math.Sqrt(dx * dx + dy * dy)) });
+                    }
                 }
-            }
             lamps.Sort((a, b) => a.Distance.CompareTo(b.Distance));
             return lamps;
         }

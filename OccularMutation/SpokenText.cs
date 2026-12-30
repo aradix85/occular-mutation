@@ -96,7 +96,7 @@ namespace OccularMutation
             {
                 string value = token.Value;
                 if (value == "}}") color = colors.Count > 0 ? colors.Pop() : ' ';
-                else if (value.StartsWith("{{"))
+                else if (value.StartsWith("{{", StringComparison.Ordinal))
                 {
                     colors.Push(color);
                     if (value.Length > 3) color = value[2];

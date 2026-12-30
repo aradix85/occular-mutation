@@ -180,8 +180,11 @@ namespace OccularMutation
             long id = long.MaxValue;
             foreach (var square in found) id = Math.Min(id, Key(square[0], square[1]));
             string ways = Exits(exits, (minX + maxX) / 2.0, (minY + maxY) / 2.0);
-            return new Space { Id = id, Shape = regular ? Shape.Room : Shape.Chamber, Exits = ways,
-                Text = _S(unseen > 0 ? "RoomSizeAtLeast" : "RoomSize", noun, width, height, ways) };
+            return new Space
+            {
+                Id = id, Shape = regular ? Shape.Room : Shape.Chamber, Exits = ways,
+                Text = _S(unseen > 0 ? "RoomSizeAtLeast" : "RoomSize", noun, width, height, ways)
+            };
         }
 
         private static long Key(int x, int y) => ((long)x << 32) ^ (uint)y;

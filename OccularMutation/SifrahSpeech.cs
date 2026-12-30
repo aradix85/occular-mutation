@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using XRL;
-using XRL.World;
 using static OccularMutation.SpokenText;
 using static OccularMutation.Wording;
 
@@ -64,7 +63,7 @@ namespace OccularMutation
                 {
                     // Qud's status lines open a colour span without closing it.
                     string text = System.Text.RegularExpressions.Regex.Replace(Clean(line), @"\{\{[^|}]*\|", "").Trim();
-                    if (text.Length == 0 || text.EndsWith(":")) continue;
+                    if (text.Length == 0 || text.EndsWith(":", System.StringComparison.Ordinal)) continue;
                     int split = text.LastIndexOf(' ');
                     lines.Add(split > 0 ? text.Substring(0, split).Trim() + " " + text.Substring(split + 1) : text);
                 }

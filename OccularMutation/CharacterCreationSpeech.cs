@@ -122,13 +122,13 @@ namespace OccularMutation
                 string prefix = Clean(entry.Prefix);
                 // Qud encodes a mutation's selected rank and signed point cost as two brackets.
                 int split = prefix.IndexOf("][", System.StringComparison.Ordinal);
-                if (prefix.StartsWith("[") && split >= 1 && prefix.EndsWith("]") &&
+                if (prefix.StartsWith("[", System.StringComparison.Ordinal) && split >= 1 && prefix.EndsWith("]", System.StringComparison.Ordinal) &&
                     int.TryParse(prefix.Substring(split + 2, prefix.Length - split - 3), out int cost))
                 {
                     string rank = prefix.Substring(1, split - 1).Trim();
                     return Join(Clean(entry.Description), rank == "" ? _S("Unselected") : rank == "■" ? _S("Selected") : _S("Rank", rank),
                         cost < 0 ? _S("GrantsPoints", -cost) : _S("Cost", cost),
-                        entry.Prefix.StartsWith("{{K|") ? _S("Unavailable") : null, Clean(entry.LongDescription));
+                        entry.Prefix.StartsWith("{{K|", System.StringComparison.Ordinal) ? _S("Unavailable") : null, Clean(entry.LongDescription));
                 }
                 prefix = prefix.Replace("[■]", _S("Selected")).Replace("[ ]", _S("Unselected"));
                 return Join((prefix + " " + Clean(entry.Description)).Trim(), Clean(entry.LongDescription));

@@ -142,8 +142,8 @@ namespace OccularMutation
                 string line = raw.Trim().Trim('|').Trim();
                 if (line.Length == 0) continue;
                 if (line == "-or-") items.Add(_S("IngredientOr"));
-                else if (line.StartsWith("û ") || line.StartsWith("✓ ")) items.Add(_S("Carried", line.Substring(2).Trim()));
-                else if (line.StartsWith("X ")) items.Add(_S("Missing", line.Substring(2).Trim()));
+                else if (line.StartsWith("û ", System.StringComparison.Ordinal) || line.StartsWith("✓ ", System.StringComparison.Ordinal)) items.Add(_S("Carried", line.Substring(2).Trim()));
+                else if (line.StartsWith("X ", System.StringComparison.Ordinal)) items.Add(_S("Missing", line.Substring(2).Trim()));
                 else items.Add(line);
             }
             return items.Count == 0 ? null : _S("Ingredients", string.Join("; ", items));

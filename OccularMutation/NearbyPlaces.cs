@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Qud.API;
-using XRL;
 using XRL.World;
 using static OccularMutation.SpokenText;
 using static OccularMutation.Wording;
@@ -36,9 +34,12 @@ namespace OccularMutation
             {
                 var at = chest?.CurrentCell;
                 bool chestLesson = at?.ParentZone == zone && Math.Max(Math.Abs(at.X - marked.X), Math.Abs(at.Y - marked.Y)) <= 1;
-                tutorial = new Destination { Name = _S(!chestLesson ? "TutorialTarget" : at == marked ? "TutorialChest" : "TutorialChestApproach"),
+                tutorial = new Destination
+                {
+                    Name = _S(!chestLesson ? "TutorialTarget" : at == marked ? "TutorialChest" : "TutorialChestApproach"),
                     Kind = Kind.Tutorial, Goal = marked, Player = player, Object = chestLesson ? chest : null, ObjectCell = chestLesson ? at : null,
-                    Radius = chestLesson && at == marked ? 1 : 0 };
+                    Radius = chestLesson && at == marked ? 1 : 0
+                };
                 string edge = TutorialSpeech.MapEdge;
                 if (edge != null)
                 {
@@ -65,25 +66,31 @@ namespace OccularMutation
                     if (cell?.ParentZone != zone) continue;
                     if (obj == player || (obj != null && (obj.CurrentCell?.ParentZone != zone || !listed.Add(obj)))) continue;
                     string name = Clean(point.DisplayName);
-                    result.Add(new Destination { Name = Join(obj == null ? name : NearbyKinds.Name(obj, player, name), Clean(point.Explanation)),
+                    result.Add(new Destination
+                    {
+                        Name = Join(obj == null ? name : NearbyKinds.Name(obj, player, name), Clean(point.Explanation)),
                         Kind = obj == null ? Kind.Note : NearbyKinds.Of(obj, player) ?? Kind.Thing, Known = true,
                         Goal = cell, ObjectCell = obj?.CurrentCell, Object = obj, Player = player,
-                        Radius = Math.Max(obj?.IsCreature == true ? 1 : 0, point.GetAppropriateRadius(player)) });
+                        Radius = Math.Max(obj?.IsCreature == true ? 1 : 0, point.GetAppropriateRadius(player))
+                    });
                 }
             for (int y = 0; y < zone.Height; y++)
-            for (int x = 0; x < zone.Width; x++)
-            {
-                var cell = zone.GetCell(x, y);
-                if (cell == null || !cell.IsExplored()) continue;
-                foreach (var obj in cell.Objects)
+                for (int x = 0; x < zone.Width; x++)
                 {
-                    if (obj == player || listed.Contains(obj) || obj.Render == null) continue;
-                    var kind = NearbyKinds.Of(obj, player);
-                    if (kind == null || !Seen(cell, obj, obj.IsCreature || NearbyKinds.IsLoose(obj))) continue;
-                    result.Add(new Destination { Name = NearbyKinds.Name(obj, player, obj.DisplayNameOnlyStripped), Kind = kind.Value, Player = player, Object = obj,
-                        Goal = cell, ObjectCell = cell, Radius = NearbyKinds.IsLoose(obj) || NearbyKinds.IsStairs(obj) ? 0 : 1 });
+                    var cell = zone.GetCell(x, y);
+                    if (cell == null || !cell.IsExplored()) continue;
+                    foreach (var obj in cell.Objects)
+                    {
+                        if (obj == player || listed.Contains(obj) || obj.Render == null) continue;
+                        var kind = NearbyKinds.Of(obj, player);
+                        if (kind == null || !Seen(cell, obj, obj.IsCreature || NearbyKinds.IsLoose(obj))) continue;
+                        result.Add(new Destination
+                        {
+                            Name = NearbyKinds.Name(obj, player, obj.DisplayNameOnlyStripped), Kind = kind.Value, Player = player, Object = obj,
+                            Goal = cell, ObjectCell = cell, Radius = NearbyKinds.IsLoose(obj) || NearbyKinds.IsStairs(obj) ? 0 : 1
+                        });
+                    }
                 }
-            }
             result.Sort((a, b) =>
             {
                 int order = a.Distance(from).CompareTo(b.Distance(from));
@@ -111,16 +118,22 @@ namespace OccularMutation
             {
                 var goal = from.ParentZone.GetCell(place.X, place.Y);
                 if (goal == null) continue;
-                result.Add(new Destination { Name = place.Name, Kind = Kind.Place, Goal = goal, Player = player,
-                    Hint = WorldMapSpeech.ArrivalHint(place.Note) });
+                result.Add(new Destination
+                {
+                    Name = place.Name, Kind = Kind.Place, Goal = goal, Player = player,
+                    Hint = WorldMapSpeech.ArrivalHint(place.Note)
+                });
             }
             var marked = TutorialSpeech.MapDestination;
             if (marked != null && marked != from && marked.ParentZone == from.ParentZone)
             {
                 var known = result.Find(place => place.Goal == marked);
                 result.Remove(known);
-                result.Insert(0, new Destination { Name = known == null ? _S("TutorialTarget") : _S("TutorialTargetAt", known.Name), Kind = Kind.Tutorial,
-                    Goal = marked, Player = player, Hint = known?.Hint });
+                result.Insert(0, new Destination
+                {
+                    Name = known == null ? _S("TutorialTarget") : _S("TutorialTargetAt", known.Name), Kind = Kind.Tutorial,
+                    Goal = marked, Player = player, Hint = known?.Hint
+                });
             }
             return result;
         }

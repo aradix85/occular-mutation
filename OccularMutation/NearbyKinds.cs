@@ -1,5 +1,4 @@
 using System;
-using XRL.UI;
 using XRL.World;
 using XRL.World.Capabilities;
 using XRL.World.Parts;

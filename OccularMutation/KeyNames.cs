@@ -6,7 +6,6 @@ using HarmonyLib;
 using UnityEngine.InputSystem;
 using XRL.UI;
 #if !BUILD_2_0_211
-using XRL.World.Text.Attributes;
 using XRL.World.Text.Delegates;
 #endif
 using static OccularMutation.SpokenText;
@@ -105,7 +104,7 @@ namespace OccularMutation
                     if (bindings[i].isPartOfComposite) continue;
                     // A key with modifiers is a composite: its parts, the key first, follow it.
                     string path = bindings[bindings[i].isComposite && i + 1 < bindings.Count ? i + 1 : i].effectivePath ?? "";
-                    if (!path.StartsWith("<Keyboard>") && !path.StartsWith("<Mouse>")) continue;
+                    if (!path.StartsWith("<Keyboard>", StringComparison.Ordinal) && !path.StartsWith("<Mouse>", StringComparison.Ordinal)) continue;
                     bool numpad = path.IndexOf("/numpad", StringComparison.OrdinalIgnoreCase) >= 0;
                     string name = Name(ui ? action.GetBindingDisplayString(i) : ControlManager.getCommandInputDescription(id, mapGlyphs: false), numpad);
                     if (name.Length > 0) (numpad ? pad : names).Add(name);
@@ -125,8 +124,8 @@ namespace OccularMutation
             // key Unity names next, so the comma key shows as "\",". Keep the key itself.
             if (key.Length == 2 && "'\"`~^\u00a8\u00b4".IndexOf(key[0]) >= 0) key = key.Substring(1);
             // Numpad keys show as "Num 9" or "NumEnter", or as a bare symbol, and since 2.0.213 as "Numpad -".
-            if (key.StartsWith("Numpad ")) { numpad = true; key = key.Substring(7); }
-            else if (key.StartsWith("Num") && key.Length > 3 && !char.IsLower(key[3])) { numpad = true; key = key.Substring(3).TrimStart(); }
+            if (key.StartsWith("Numpad ", StringComparison.Ordinal)) { numpad = true; key = key.Substring(7); }
+            else if (key.StartsWith("Num", StringComparison.Ordinal) && key.Length > 3 && !char.IsLower(key[3])) { numpad = true; key = key.Substring(3).TrimStart(); }
             if (key.Length == 1 && fontArrows.IndexOf(key[0]) >= 0) key = arrows[fontArrows.IndexOf(key[0])].ToString();
             key = Find("Key." + key) ?? key;
             return modifiers + (numpad && key.Length > 0 ? _S("Numpad", key) : key);

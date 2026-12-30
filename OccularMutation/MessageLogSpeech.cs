@@ -49,7 +49,7 @@ namespace OccularMutation
         internal static string VisibleText(string message)
         {
             // Qud uses a leading '#' to display a line without the usual log bullet.
-            if (message.StartsWith("#")) message = message.Substring(1);
+            if (message.StartsWith("#", System.StringComparison.Ordinal)) message = message.Substring(1);
             return ColorUtility.StripFormatting(SpokenText.NameBits(message));
         }
     }
