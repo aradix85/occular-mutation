@@ -17,6 +17,9 @@ namespace OccularMutation
         // What weighs no more than this stands in the way without harm, such as a campfire.
         private const int Harmless = 10;
 
+        // From this temperature on Qud's pathfinding avoids a thing for its heat.
+        private const int Hot = 200;
+
         // The part of the ranking that depends only on the kind of object.
         private static readonly Dictionary<string, Rank?> kinds = new Dictionary<string, Rank?>();
 
@@ -34,8 +37,11 @@ namespace OccularMutation
                 bool ahead = allWater || (x - from.X) * towardsX + (y - from.Y) * towardsY > 0;
                 foreach (var obj in cell.Objects)
                 {
-                    if (obj == player || obj.Render == null || !obj.Render.Visible || obj.IsCreature) continue;
-                    var sight = Danger(cell, obj, player, ahead, Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y)) <= dangerRange);
+                    if (obj == player || obj.Render == null || !obj.Render.Visible) continue;
+                    bool near = Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y)) <= dangerRange;
+                    // Some plants that hurt whoever steps on them are creatures to Qud. TurnSpeech tells of the others.
+                    if (obj.IsCreature && !(near && Avoided(cell, obj, player))) continue;
+                    var sight = Danger(cell, obj, player, ahead, near);
                     bool needsSight = sight != null || obj.Physics?.Takeable == true;
                     if (sight == null)
                     {
@@ -79,7 +85,16 @@ namespace OccularMutation
                 }
                 else if (obj.GetPart<StairsDown>()?.PullDown == true) name = LightSpeech.Named(obj);
             }
-            if (name == null && near && Avoided(cell, obj, player)) name = LightSpeech.Named(obj);
+            if (name == null && near && Avoided(cell, obj, player))
+            {
+                name = LightSpeech.Named(obj);
+                // Beside a fire the ground itself is too hot; what burns there says more than its name.
+                if (obj.Physics?.Temperature > Hot)
+                {
+                    name = "heat, " + ExplorationSpeech.VisibleTile(cell);
+                    key = "heat";
+                }
+            }
             return name == null ? null : new Sight { Rank = Rank.Danger, Name = name, Key = key };
         }
 
