@@ -21,6 +21,7 @@ namespace OccularMutation
             public string Introduction;
             public int Range;
             public int X = int.MinValue, Y;
+            public bool Arrow;
         }
 
         private static volatile Session session;
@@ -67,11 +68,23 @@ namespace OccularMutation
             }
         }
 
+        internal static void ArrowPressed()
+        {
+            if (session != null) session.Arrow = true;
+        }
+
         private static List<Point> AimLine(int fromX, int fromY, int x, int y, bool readOnly)
         {
             var points = Zone.Line(fromX, fromY, x, y, readOnly);
             var current = session;
-            if (current == null || (x == current.X && y == current.Y)) return points;
+            if (current == null) return points;
+            bool arrow = current.Arrow;
+            current.Arrow = false;
+            if (x == current.X && y == current.Y)
+            {
+                if (arrow) GameManager.Instance.uiQueue.queueTask(() => SpeechWish.Announce(TargetSpeech.Stayed, true));
+                return points;
+            }
             current.X = x;
             current.Y = y;
             try { Describe(current, points); }
@@ -87,13 +100,13 @@ namespace OccularMutation
             var cell = zone?.GetCell(current.X, current.Y);
             if (cell == null) return;
             int distance = Math.Max(0, points.Count - 1);
-            string blocker = null;
-            for (int i = 1; i < points.Count - 1 && blocker == null; i++)
+            var blockers = new List<string>();
+            for (int i = 1; i < points.Count - 1; i++)
             {
                 var step = zone.GetCell(points[i].X, points[i].Y);
                 if (step == null || !step.IsVisible()) continue;
                 var obstacle = step.GetCombatTarget(player, IgnoreFlight: true, Phase: 5, AllowInanimate: false);
-                if (obstacle != null && obstacle.IsVisible()) blocker = "In the way: " + obstacle.DisplayNameOnlyStripped;
+                if (obstacle != null && obstacle.IsVisible()) blockers.Add(obstacle.DisplayNameOnlyStripped);
             }
             float cover = 0f;
             if (distance > 0)
@@ -103,7 +116,7 @@ namespace OccularMutation
                 if (path?.Cover != null && path.Cover.Count > 0) cover = path.Cover[Math.Min(path.Cover.Count - 1, distance - 1)];
             }
             string text = Join(current.Introduction, ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y), Aimed(cell, player),
-                distance > current.Range ? "Out of range" : null, blocker, distance > 0 ? CoverBand(cover) : null);
+                distance > current.Range ? "Out of range" : null, blockers.Count == 0 ? null : "In the way: " + string.Join(", ", blockers), distance > 0 ? CoverBand(cover) : null);
             current.Introduction = null;
             GameManager.Instance.uiQueue.queueTask(() =>
             {

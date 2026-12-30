@@ -22,6 +22,10 @@ namespace OccularMutation
             public GameObject TooltipObject;
             public string Tooltip;
             public string Instructions;
+            // While an ability is aimed.
+            public PickTarget.PickStyle? Style;
+            public int Radius, Range;
+            public bool Locked, Arrow;
         }
 
         private static volatile Session session;
@@ -32,10 +36,26 @@ namespace OccularMutation
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
         private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, string Label, bool Locked)
         {
-            string range = Range >= 9999 ? null : "Range " + Range;
-            session = new Session { Introduction = Join("Aim", Clean(Label), Style.ToString(),
-                Radius > 0 ? "Radius " + Radius : null, range, Locked ? "Locked" : "Unlocked") };
+            session = new Session { Introduction = Join("Aim", Clean(Label), AreaSpeech.Shape(Style, Radius, Range), Locked ? "Locked" : "Unlocked"),
+                Style = Style, Radius = Radius, Range = Range, Locked = Locked };
         }
+
+        // While locked, the arrows go from creature to creature; Qud shows nowhere that it changed, nor why the cursor stays where it is.
+        [HarmonyPostfix, HarmonyPatch(typeof(Keyboard), nameof(Keyboard.getvk), typeof(bool), typeof(bool), typeof(bool))]
+        private static void Pressed(Keys __result)
+        {
+            bool arrow = __result >= Keys.NumPad1 && __result <= Keys.NumPad9 && __result != Keys.NumPad5;
+            if (arrow) MissileSpeech.ArrowPressed();
+            var current = session;
+            if (current?.Style == null) return;
+            current.Arrow = arrow;
+            if (__result != Keys.F1 && !(__result == Keys.MouseEvent && Keyboard.CurrentMouseEvent.Event == "Command:CmdLockUnlock")) return;
+            current.Locked = !current.Locked;
+            string state = current.Locked ? "Locked" : "Unlocked";
+            GameManager.Instance.uiQueue.queueTask(() => SpeechWish.Announce(state, true));
+        }
+
+        internal const string Stayed = "No farther";
 
         [HarmonyPrefix, HarmonyPatch(typeof(Look), nameof(Look.ShowLooker))]
         private static void StartLook() => session = new Session { Introduction = "Look" };
@@ -90,10 +110,19 @@ namespace OccularMutation
         {
             Zone.Line(fromX, fromY, x, y, points);
             var current = session;
-            if (current == null || (x == current.X && y == current.Y)) return;
-            var player = The.PlayerCell;
-            if (player == null) return;
-            Say(current, x, y, null, ExplorationSpeech.VisibleTile(player.ParentZone.GetCell(x, y)), "PickTarget");
+            if (current == null) return;
+            bool arrow = current.Arrow;
+            current.Arrow = false;
+            if (x == current.X && y == current.Y)
+            {
+                if (arrow) GameManager.Instance.uiQueue.queueTask(() => SpeechWish.Announce(Stayed, true));
+                return;
+            }
+            var zone = The.PlayerCell?.ParentZone;
+            var cell = zone?.GetCell(x, y);
+            if (cell == null) return;
+            Say(current, x, y, null, Join(MissileSpeech.Aimed(cell, The.Player), current.Style == null ? null :
+                AreaSpeech.Describe(current.Style.Value, current.Radius, current.Range, zone.GetCell(fromX, fromY), cell, points)), "PickTarget");
         }
 
         // Look has finished visibility filtering and stacked-object selection when it
