@@ -109,17 +109,21 @@ namespace OccularMutation
             nextRead = Time.unscaledTime + 0.15f;
             string text = active is FrameworkSearchInput.SearchContext search
                 ? Join("Search", string.IsNullOrEmpty(search.inputText) ? "Blank" : search.inputText) : "";
+            WindowBase owner = null;
             if (buttons.TryGetValue(active, out var button) && button != null && button.navigationContext == active)
+            {
+                owner = button.GetComponentInParent<WindowBase>();
                 text = Join(Clean(button.menuOption?.Description), "Button");
+            }
             var row = text.Length == 0 ? FocusedRow(active) : null;
             string added = row == null ? "" : AddedLabels(row);
             if (row != null)
             {
-                var owner = row.GetComponentInParent<WindowBase>();
-                if (owner != null) window = owner;
+                owner = row.GetComponentInParent<WindowBase>();
                 text = DescribeRow(row.FrameworkControl, active);
                 if (text.Length == 0) text = RowLabels(row);
             }
+            if (owner != null) window = owner;
             bool status = statusWindow != null && active != null && active.IsInside(statusWindow.screenGlobalContext);
             var list = CharacterCreationSpeech.FocusedList(active);
             int index = list?.selectedPosition ?? -1;
