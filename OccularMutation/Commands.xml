@@ -22,6 +22,10 @@
   <command ID="OccularMutationAutowalk" DisplayText="Autowalk to the target" Category="Accessibility" Layer="Adventure" Auto="Down">
     <keyboardBind Key="delete"/>
   </command>
+  <command ID="OccularMutationAct" DisplayText="Go to the target and use it" Category="Accessibility" Layer="Adventure" Auto="Down" CanShareBindsWith="Accept,Submit">
+    <keyboardBind Key="enter"/>
+    <keyboardBind Key="numpadenter"/>
+  </command>
   <command ID="OccularMutationNearby" DisplayText="Choose from the list and go there" Category="Accessibility" Layer="Adventure" Auto="Down">
     <keyboardBind Key="F3"/>
   </command>

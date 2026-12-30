@@ -10,7 +10,8 @@ Occular Mutation speaks the game through your screen reader. These keys work whi
 ~OccularMutationGuide starts or stops guidance to the target. While guiding, each step speaks the remaining distance.
 ~OccularMutationWhere speaks the way to the guided or selected target.
 ~OccularMutationAutowalk walks to the target. Any key stops the walk.
-~OccularMutationNearby shows the list as a menu. Choosing something there walks to it and does what fits: open, take, talk, use; an enemy is looked at.
+~OccularMutationAct walks to the target and does what fits: open, take, talk, use; an enemy is looked at.
+~OccularMutationNearby shows the list as a menu, where Enter does the same.
 
 {{W|Reading the map}}
 
