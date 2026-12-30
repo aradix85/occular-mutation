@@ -36,9 +36,12 @@ namespace OccularMutation
         internal static bool Mentions(string shown, string command) =>
             shown != null && sources.TryGetValue(shown, out var source) && source.Contains("~" + command);
 
-        internal static string Expand(string shown)
+        internal static string Expand(string shown) =>
+            shown != null && sources.TryGetValue(shown, out var source) ? Fill(source) : shown;
+
+        // A text as Qud wrote it, with every key of each "~CommandID".
+        internal static string Fill(string source)
         {
-            if (shown == null || !sources.TryGetValue(shown, out var source)) return shown;
             source = source.Replace("~Highlight", "Alt");
             foreach (var id in CommandBindingManager.CommandBindings.Keys.OrderByDescending(key => key.Length).ToList())
             {
