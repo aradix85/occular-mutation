@@ -297,6 +297,8 @@ namespace OccularMutation
             string accept = ControlManager.getCommandInputDescription("Accept");
             // The key that makes the trade has a label of its own.
             if (window is TradeScreen) keys.Add(Clean(TradeScreen.OFFER_TRADE.Description) + ", " + KeyNames.For(TradeScreen.OFFER_TRADE.InputCommand));
+            string half = window is StatusScreensScreen sheet ? CharacterSheetSpeech.OtherHalf(CharacterSheetSpeech.Tab(sheet)) : null;
+            if (half != null) keys.Add(half + ", " + KeyNames.For("Toggle"));
             foreach (var bar in window.GetComponentsInChildren<FrameworkScroller>())
             {
                 // What belongs to the focused row, or to the tab around it, is gone from the bar once the focus gets there.
