@@ -233,6 +233,8 @@ namespace OccularMutation
             }
             else if (lastWindow is AbilityManagerScreen abilities) detail = VisibleLabel(abilities.rightSideDescriptionArea);
             else if (lastWindow is TradeScreen trade) detail = TradeTotals(trade);
+            var (item, compared) = Item(lastFocus);
+            if (item != null) detail = Join(Description(item, compared), detail);
             return Join(lastPanel, view, lastText, detail, points);
         }
 
@@ -247,10 +249,8 @@ namespace OccularMutation
             describedLine = __instance;
             describedFrame = Time.frameCount;
             if (held) return;
-            string other = XRL.World.GameObject.Validate(compareGo) && compareGo.HasPart<XRL.World.Parts.Description>() ? NamedDescription(compareGo) : null;
-            var info = Look.GenerateTooltipInformation(go);
-            string name = Clean(info.DisplayName);
-            string description = Join(Described(info), other == null ? null : "Compared with", other);
+            string name = Clean(Look.GenerateTooltipInformation(go).DisplayName);
+            string description = Description(go, compareGo);
             var active = NavigationController.instance.activeContext;
             if (active == lastFocus)
             {
@@ -261,6 +261,21 @@ namespace OccularMutation
             descriptionFocus = active;
             pendingDescription = description;
             pendingName = name;
+        }
+
+        // The item of the focused row, and the one that Qud compares it with.
+        private static (XRL.World.GameObject, XRL.World.GameObject) Item(NavigationContext active)
+        {
+            if (FocusedRow(active)?.FrameworkControl is BaseLineWithTooltip line) return (line.tooltipGo, line.tooltipCompareGo);
+            var list = CharacterCreationSpeech.FocusedList(active);
+            int index = list?.selectedPosition ?? -1;
+            return (index >= 0 && index < list.length ? (list.data[index] as PickGameObjectLineData)?.go : null, null);
+        }
+
+        private static string Description(XRL.World.GameObject item, XRL.World.GameObject compared)
+        {
+            string other = XRL.World.GameObject.Validate(compared) && compared.HasPart<XRL.World.Parts.Description>() ? NamedDescription(compared) : null;
+            return Join(Described(Look.GenerateTooltipInformation(item)), other == null ? null : "Compared with", other);
         }
 
         private static string NamedDescription(XRL.World.GameObject item)
