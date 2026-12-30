@@ -45,7 +45,7 @@ namespace OccularMutation
             {
                 vitals = Hud(__instance.HPBar?.text?.text);
                 details = Join(Hud(__instance.FoodStatusText?.text), Hud(__instance.XPBar?.text?.text), Hud(__instance.WeightText?.text),
-                    Hud(__instance.TempText?.text), Hud(__instance.TimeText?.GetComponent<UITextSkin>()?.text));
+                    Hud(__instance.TempText?.text), Hud(__instance.TimeText?.GetComponent<UITextSkin>()?.text), Figures(__instance));
             }
 
             manager.gameQueue.queueTask(() =>
@@ -84,6 +84,16 @@ namespace OccularMutation
             text = Regex.Replace(text, @"(\d+)\s*/\s*(\d+)#", "$1 of $2 lb,");
             text = Regex.Replace(text, @"(-?\d+)\$", "$1 drams");
             return text.Trim().TrimEnd(',');
+        }
+
+        // The short figures of the status bar, such as "AV: 3" and "DV: 6".
+        private static string Figures(PlayerStatusBar bar)
+        {
+            var figures = new List<string>();
+            foreach (var block in bar.GetComponentsInChildren<StatusBarStatBlock>())
+                foreach (var text in block.GetComponentsInChildren<UITextSkin>())
+                    if (Clean(text.text).Length > 0) figures.Add(Clean(text.text).Replace(":", ""));
+            return string.Join(", ", figures);
         }
 
         internal static List<string> EffectNames(GameObject player)
@@ -199,7 +209,7 @@ namespace OccularMutation
             if (target?.CurrentCell?.ParentZone == cell.ParentZone && target.IsVisible())
             {
                 var about = target.GetPart<XRL.World.Parts.Description>();
-                lines.Add(Join("Target " + target.DisplayNameOnlyStripped, Clean(Strings.WoundLevel(target)), Clean(about?.GetFeelingDescription()),
+                lines.Add(Join("Target " + target.DisplayNameOnlyStripped, Clean(Strings.WoundLevel(target)), Clean(about?.GetFeelingDescription()), Clean(about?.GetDifficultyDescription()),
                     Offset(target.CurrentCell.X - cell.X, target.CurrentCell.Y - cell.Y)));
             }
             if (entries.Count == 0)
@@ -212,7 +222,8 @@ namespace OccularMutation
             {
                 var description = obj.GetPart<XRL.World.Parts.Description>();
                 lines.Add(Join(Clean(obj.DisplayName) + ", " + Offset(obj.CurrentCell.X - cell.X, obj.CurrentCell.Y - cell.Y),
-                    Clean(Strings.WoundLevel(obj)), Clean(description?.GetFeelingDescription())));
+                    Clean(Strings.WoundLevel(obj)), Clean(description?.GetFeelingDescription()),
+                    obj.IsHostileTowards(player) ? Clean(description?.GetDifficultyDescription()) : null));
             }
             return string.Join(". ", lines);
         }
