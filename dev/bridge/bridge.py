@@ -196,7 +196,9 @@ def launch(workshop: bool) -> dict[str, Any]:
     while time.time() < end and game.poll() is None:
         try:
             wait("view", "MainMenu", end - time.time(), 0)
-            return dict(ask("state")["result"])
+            if (state := ask("state")["result"])["window"] == "MainMenu":  # with many mods it takes keys later than its view is there
+                return dict(state)
+            time.sleep(0.5)
         except (urllib.error.URLError, TimeoutError):
             time.sleep(0.5)
     game.kill()
