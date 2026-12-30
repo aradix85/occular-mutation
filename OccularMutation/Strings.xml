@@ -155,6 +155,7 @@
   <text ID="Entries" Value="{0} entries" />
   <text ID="Ingredients" Value="Ingredients: {0}" />
   <text ID="IngredientOr" Value="or" />
+  <text ID="Liquid" Value="Liquid: {0}" />
   <text ID="Carried" Value="{0}, carried" />
   <text ID="Missing" Value="{0}, missing" />
 

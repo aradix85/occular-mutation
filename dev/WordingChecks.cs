@@ -47,8 +47,13 @@ internal static class WordingChecks
         Same("no strength cap, with the sign since 2.0.213", "axe, PV 4, no strength cap", SpokenText.ForOutput("axe \u21924/\u221e"));
         Same("armour's figures, with the signs since 2.0.213", "cloak, AV 1, DV -1", SpokenText.ForOutput("cloak \u26661 \u25cb-1"));
         Same("the list bullet since 2.0.213 is dropped as well", "Night vision", SpokenText.ForOutput("\u2219 Night vision"));
-        Same("an ingredient you carry, with the sign since 2.0.213", "Ingredients: copper wire, carried; iron, missing",
-            RowSpeech.Ingredients("Ingredients\n\u2713 copper wire\nX iron"));
+        Same("an ingredient you carry", "Ingredients: copper wire, carried",
+            RowSpeech.Needed("{{K|| Bit Cost |}}\n{{R|A}}{{G|B}}\n\n{{K|| Ingredients |}}\n{{G|\u00fb}} copper wire\n"));
+        Same("ingredients you miss, and a liquid, since 2.0.213", "Ingredients: copper wire, missing; or; iron, missing. Liquid: 1 oil, carried; 0/2 acid, missing",
+            RowSpeech.Needed("{{K|| Bit Cost |}}\nAB\n\n{{K|| Ingredients |}}\n{{R|X}} copper wire\n\n-or-\n\n{{R|X}} iron\n\n{{K|| Liquid |}}\n{{g|\u2713}} 1 oil\n{{R|X}} 0/2 acid\n"));
+        Same("several things on a square", "chest, table and torch", Wording.Chain("And", new List<string> { "chest", "table", "torch" }));
+        Same("several with figures of their own", "dagger, PV 5; table and torch", Wording.Chain("And", new List<string> { "dagger, PV 5", "table", "torch" }));
+        Same("a recipe that needs bits only", "", RowSpeech.Needed("{{K|| Bit Cost |}}\nAB"));
         Same("a key of the numeric pad in a text of 2.0.213", "Press numpad minus to go up", SpokenText.ForOutput("Press \u200bNumpad -\u200b to go up"));
         Same("a help topic in pieces", "1. Walk around|Press the arrows to move over the map, or click on the square to go to.|Then rest.", string.Join("|",
             HelpSpeech.Pieces("1. Walk around\n\nPress the arrows to move over the map, or click on the \nsquare to go to.\nThen rest.\n")));

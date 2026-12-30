@@ -112,6 +112,9 @@ namespace OccularMutation
             foreach (var effect in player.Effects)
             {
                 if (effect == null || effect.SuppressInStageDisplay() || effect.Duration <= 0) continue;
+#if !BUILD_2_0_211
+                if (!effect.Visible) continue; // the game keeps it out of its own list
+#endif
                 // Qud leaves these three out of the player's list, because it draws them on the player.
                 string name = Clean(effect.GetDescription() ?? (effect is Burning || effect is Freezing || effect is Frozen ? effect.DisplayName : null));
                 if (name.Length > 0 && !names.Contains(name)) names.Add(name);

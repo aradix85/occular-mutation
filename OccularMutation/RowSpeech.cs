@@ -129,22 +129,24 @@ namespace OccularMutation
             return counts.Count == 0 ? null : _S("Cost", string.Join(", ", counts));
         }
 
-        // The detail pane marks carried ingredients with a check glyph and missing ones with X.
-        internal static string Ingredients(string pane)
+        // What a recipe needs besides bits: below "| Ingredients |" in the detail pane, and since 2.0.213 below "| Liquid |". A check stands
+        // before what the player carries and an X before what is missing. Not cleaned as a whole: that makes a word of the check.
+        internal static string Needed(string pane)
         {
-            int at = pane?.IndexOf("Ingredients", System.StringComparison.Ordinal) ?? -1;
-            if (at < 0) return null;
-            var items = new List<string>();
-            foreach (var raw in pane.Substring(at + "Ingredients".Length).Split('\n'))
+            string title = null;
+            List<string> things = new List<string>(), liquids = new List<string>();
+            foreach (var raw in ConsoleLib.Console.ColorUtility.StripFormatting(pane).Split('\n'))
             {
-                string line = raw.Trim().Trim('|').Trim();
+                string line = raw.Trim();
                 if (line.Length == 0) continue;
-                if (line == "-or-") items.Add(_S("IngredientOr"));
-                else if (line.StartsWith("û ", System.StringComparison.Ordinal) || line.StartsWith("✓ ", System.StringComparison.Ordinal)) items.Add(_S("Carried", line.Substring(2).Trim()));
-                else if (line.StartsWith("X ", System.StringComparison.Ordinal)) items.Add(_S("Missing", line.Substring(2).Trim()));
-                else items.Add(line);
+                if (line[0] == '|') title = line.Trim('|', ' ');
+                else if (title == "Ingredients") things.Add(Need(line));
+                else if (title == "Liquid") liquids.Add(Need(line));
             }
-            return items.Count == 0 ? null : _S("Ingredients", string.Join("; ", items));
+            return Join(things.Count == 0 ? null : _S("Ingredients", string.Join("; ", things)), liquids.Count == 0 ? null : _S("Liquid", string.Join("; ", liquids)));
         }
+
+        private static string Need(string line) => line == "-or-" ? _S("IngredientOr") : line[0] == 'û' || line[0] == '✓' ? _S("Carried", Clean(line.Substring(1)))
+            : line.StartsWith("X ", System.StringComparison.Ordinal) ? _S("Missing", Clean(line.Substring(2))) : Clean(line);
     }
 }
