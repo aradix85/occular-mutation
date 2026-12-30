@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -11,19 +12,25 @@ namespace OccularMutation
     // What Qud keeps on screen below the map: the loaded weapons, and the abilities with their keys.
     internal static class AbilitySpeech
     {
+        internal static void Read() => Read(Weapons, 0, int.MaxValue);
+
+        internal static void ReadPage(string title, int first, int count, int chosen) => Read(() => new List<string> { title }, first, count, chosen);
+
+        internal static void ReadOne(int index) => Read(() => new List<string>(), index, 1);
+
         // Qud's own thread changes weapons and abilities, the UI thread knows the keys.
-        internal static void Read()
+        private static void Read(Func<List<string>> before, int first, int count, int chosen = -1)
         {
             var manager = GameManager.Instance;
             manager.gameQueue.queueTask(() =>
             {
-                var parts = Weapons();
-                var abilities = (The.Player.ActivatedAbilities?.GetAbilityListOrderedByPreference() ?? Enumerable.Empty<ActivatedAbilityEntry>()).Select(ability =>
+                var parts = before();
+                var abilities = (The.Player.ActivatedAbilities?.GetAbilityListOrderedByPreference() ?? Enumerable.Empty<ActivatedAbilityEntry>()).Skip(first).Take(count).Select(ability =>
                     (ability.Command, Name: Clean(ability.DisplayName), ability.Enabled, ability.CooldownRounds, On: ability.Toggleable ? ability.ToggleState : (bool?)null)).ToList();
                 manager.uiQueue.queueTask(() =>
                 {
                     if (manager.CurrentGameView != XRL.UI.Options.StageViewID) return;
-                    parts.AddRange(abilities.Select(ability => Ability(Key(ability.Command), ability.Name, ability.Enabled, ability.CooldownRounds, ability.On)));
+                    parts.AddRange(abilities.Select((ability, at) => Ability(Key(ability.Command), ability.Name, ability.Enabled, ability.CooldownRounds, ability.On) + (at == chosen ? ", chosen" : "")));
                     SpeechWish.Announce(parts.Count == 0 ? "No abilities" : string.Join(". ", parts), true);
                 });
             });
