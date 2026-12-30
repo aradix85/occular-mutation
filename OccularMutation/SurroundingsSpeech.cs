@@ -272,7 +272,7 @@ namespace OccularMutation
             if (arrived && !world) lines.Add(SurroundingsText.PlainTime(period));
             if (changed) lines.Add(SurroundingsText.Period(period));
             if (!zone.IsOutside() || world || (!arrived && !changed)) return;
-            string forecast = SurroundingsText.Forecast(LightSpeech.TurnOfDay);
+            string forecast = LightSpeech.Forecast();
             if (!lines.Contains(forecast)) lines.Add(forecast);
         }
 
