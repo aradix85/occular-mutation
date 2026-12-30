@@ -48,11 +48,6 @@ namespace OccularMutation
             return "";
         }
 
-        // Equipment and Tinkering show the key that turns to their other half on a label of its own.
-        internal static string OtherHalf(IStatusScreen tab) =>
-            tab is InventoryAndEquipmentStatusScreen gear ? gear.showCybernetics ? "Show equipment" : "Show cybernetics"
-            : tab is TinkeringStatusScreen tinkering ? tinkering.CurrentCategory == 0 ? "Switch to modifications" : "Switch to build" : null;
-
         // The categories an item list is limited to. The Journal uses the same bar to choose its section, which Mode names.
         internal static string Filter(StatusScreensScreen sheet, IStatusScreen tab)
         {

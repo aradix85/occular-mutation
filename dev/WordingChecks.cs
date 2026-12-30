@@ -43,9 +43,12 @@ internal static class WordingChecks
         Same("an ingredient you carry, with the sign since 2.0.213", "Ingredients: copper wire, carried; iron, missing",
             ItemMenuSpeech.Ingredients("Ingredients\n\u2713 copper wire\nX iron"));
         Same("a key of the numeric pad in a text of 2.0.213", "Press numpad minus to go up", SpokenText.ForOutput("Press \u200bNumpad -\u200b to go up"));
-        Same("a help topic in pieces", "1. Walk around|Press the arrows to move or click on the map.|Then rest.", string.Join("|",
-            HelpSpeech.Pieces("1. Walk around\n\nPress the arrows to move or \nclick on the map.\nThen rest.\n")));
-        Same("a heading right above its text", "Strength. Your score determines how much.", string.Join("|", HelpSpeech.Pieces("Strength\nYour score determines \nhow much.")));
+        Same("a help topic in pieces", "1. Walk around|Press the arrows to move over the map, or click on the square to go to.|Then rest.", string.Join("|",
+            HelpSpeech.Pieces("1. Walk around\n\nPress the arrows to move over the map, or click on the \nsquare to go to.\nThen rest.\n")));
+        Same("names in the credits", "Special thanks|Ashenai|Luke J.|Gibbed", string.Join("|", HelpSpeech.Pieces("  Special thanks\n  Ashenai\n  Luke J.\n  Gibbed\n")));
+        Same("which way of sorting is on", "Sort Mode: A-Z/By Class, now By Class", ItemMenuSpeech.Choice("Sort Mode: {{y|A-Z}}/{{w|By Class}}"));
+        Same("the same before 2.0.213", "Sort Mode: Category/A-Z, now Category", ItemMenuSpeech.Choice("Sort Mode: {{W|Category}}/A-Z"));
+        Same("a key without a choice", "Close Menu", ItemMenuSpeech.Choice("{{W|Close Menu}}"));
         Same("a question for a direction", "Talk. Select a direction", TargetSpeech.Question("Talk | [Select a direction]"));
         Same("one without a verb", "Select a direction", TargetSpeech.Question("[Select a direction]"));
         Same("a price", "2.86 drams", ItemMenuSpeech.Price("[2.86]"));

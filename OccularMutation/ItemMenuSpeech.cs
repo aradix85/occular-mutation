@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using HarmonyLib;
 using Qud.UI;
 using UnityEngine;
@@ -23,6 +24,7 @@ namespace OccularMutation
         private static NavigationContext lastFocus;
         private static NavigationContext pendingFocus;
         private static NavigationContext loneFocus;
+        private static FrameworkContext lastLone;
         private static FrameworkContext loneControl;
         private static string lastText;
         private static float nextRead;
@@ -147,11 +149,11 @@ namespace OccularMutation
                 if (row != null && text != labelled) text = Join(text, AddedLabels(row));
                 if (text.Length != 0 && !(window is BookScreen) && !(row?.FrameworkControl is HelpRow topic && HelpSpeech.Within(topic))) text += ", " + (index + 1) + " of " + list.length;
             }
-            if (text.Length == 0 && Lone(active) is FrameworkContext lone)
-            {
-                text = DescribeRow(lone.GetComponent<IFrameworkControl>(), active);
-                if (text.Length == 0) text = Labels(lone);
-            }
+            var lone = text.Length == 0 ? Lone(active) : null;
+            if (lone != null) text = Describe(lone);
+            // The checkbox for advanced options sends the focus into the list as it changes.
+            string left = active == lastFocus || lastLone == null ? null : Describe(lastLone);
+            if (left == lastText) left = null;
             string panel = null;
             var number = AskNumberScreen.instance;
             var summary = GameSummaryScreen.instance;
@@ -229,6 +231,7 @@ namespace OccularMutation
             lastCybernetics = cybernetics;
             lastFilter = filters;
             lastFocus = active;
+            lastLone = lone;
             lastWindow = window;
             lastView = view;
             lastPanel = panel;
@@ -240,6 +243,12 @@ namespace OccularMutation
             for (var context = active; context != null; context = context.parentContext)
                 if (rows.TryGetValue(context, out var row) && row != null && row.scrollContext == context) return row;
             return null;
+        }
+
+        private static string Describe(FrameworkContext lone)
+        {
+            string text = DescribeRow(lone.GetComponent<IFrameworkControl>(), lone.context);
+            return text.Length == 0 ? Labels(lone) : text;
         }
 
         // What takes the focus outside a list, such as the checkbox beside the search field of the options.
@@ -288,6 +297,15 @@ namespace OccularMutation
             return Join(lastPanel, view, lastText, detail, points, SkippedKeys(status ? statusWindow : lastWindow));
         }
 
+        // "Sort Mode: {{y|A-Z}}/{{w|By Class}}": which of them is on shows in its color alone.
+        private static readonly Regex chosen = new Regex(@"\{\{[wW]\|[^{}]+\}\}(?=/)|(?<=/)\{\{[wW]\|[^{}]+\}\}");
+
+        internal static string Choice(string description)
+        {
+            var on = chosen.Match(description ?? "");
+            return Clean(description) + (on.Success ? ", now " + Clean(on.Value) : "");
+        }
+
         // The keys at the bottom of a screen that the arrows pass over. They tell what else can be done, often with the focused row.
         // The arrows themselves and the key that chooses are the same everywhere.
         private static string SkippedKeys(WindowBase window)
@@ -295,10 +313,16 @@ namespace OccularMutation
             if (window == null) return null;
             var keys = new List<string>();
             string accept = ControlManager.getCommandInputDescription("Accept");
+            void Add(MenuOption option)
+            {
+                string key = string.IsNullOrEmpty(option.InputCommand) ? KeyNames.Name(option.KeyDescription, false) : KeyNames.For(option.InputCommand);
+                if (key.Length != 0) keys.Add(Choice(option.Description) + ", " + key);
+            }
             // The key that makes the trade has a label of its own.
-            if (window is TradeScreen) keys.Add(Clean(TradeScreen.OFFER_TRADE.Description) + ", " + KeyNames.For(TradeScreen.OFFER_TRADE.InputCommand));
-            string half = window is StatusScreensScreen sheet ? CharacterSheetSpeech.OtherHalf(CharacterSheetSpeech.Tab(sheet)) : null;
-            if (half != null) keys.Add(half + ", " + KeyNames.For("Toggle"));
+            if (window is TradeScreen) Add(TradeScreen.OFFER_TRADE);
+            // So have the keys that turn Equipment and Tinkering to their other half: "[Tab] show cybernetics".
+            foreach (var label in window.GetComponentsInChildren<UIHotkeySkin>())
+                foreach (string part in Clean(KeyNames.Fill(label.text)).Replace("[", "").Replace("]", "").Split('|')) keys.Add(part.Trim());
             foreach (var bar in window.GetComponentsInChildren<FrameworkScroller>())
             {
                 // What belongs to the focused row, or to the tab around it, is gone from the bar once the focus gets there.
@@ -309,8 +333,7 @@ namespace OccularMutation
                 {
                     if (!(bar.choices[i] is MenuOption option) || option.InputCommand == "NavigationXYAxis" || option.getKeyDescription() == accept) continue;
                     if (!bar.scrollContext.disabled && bar.scrollContext.GetContextAt(i)?.disabled != true && !passing.Contains(option.InputCommand)) continue;
-                    string key = string.IsNullOrEmpty(option.InputCommand) ? KeyNames.Name(option.KeyDescription, false) : KeyNames.For(option.InputCommand);
-                    if (key.Length != 0) keys.Add(Clean(option.Description) + ", " + key);
+                    Add(option);
                 }
             }
             return keys.Count == 0 ? null : "Keys: " + string.Join("; ", keys);

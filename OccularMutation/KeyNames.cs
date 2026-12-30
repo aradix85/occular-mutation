@@ -73,7 +73,7 @@ namespace OccularMutation
         // A text as Qud wrote it, with every key of each "~CommandID".
         internal static string Fill(string source)
         {
-            source = source.Replace("~Highlight", "Alt");
+            if (ControlManager.activeControllerType != ControlManager.InputDeviceType.Gamepad) source = source.Replace("~Highlight", "Alt");
             foreach (var id in CommandBindingManager.CommandBindings.Keys.OrderByDescending(key => key.Length).ToList())
             {
                 if (source.IndexOf('~') < 0 && source.IndexOf('%') < 0) break;
