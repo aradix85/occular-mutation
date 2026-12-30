@@ -288,7 +288,23 @@ Other options in the game that help:
 
 ### Changing what it says
 
-Every text of Occular Mutation stands in `Strings.xml` in its folder, so you can shorten, change or translate it. How much it says stands in `Settings.xml`: from how far off a thing is named, how many at once, at what health it warns, and which lists the locator has. An update replaces both files, so put your own changes in a mod of your own: a folder in the `Mods` folder of your saves with an XML file in the same form that holds only what you change.
+Every text of Occular Mutation stands in `Strings.xml` in its folder, so you can shorten, change or translate it. How much it says stands in `Settings.xml`: from how far off a thing is named, how many at once, at what health it warns, and which lists the locator has. An update replaces both files, so put your own changes in a mod of your own: a folder in the `Mods` folder of your saves with these two files.
+
+`manifest.json` makes the game load it after Occular Mutation:
+
+```json
+{ "ID": "MyTexts", "Title": "My texts", "LoadAfter": [ "OccularMutation" ] }
+```
+
+An XML file with any name holds only what you change, saved as UTF-8:
+
+```xml
+<occularmutation>
+  <text ID="Drams.1" Value="{0} dram" />
+</occularmutation>
+```
+
+Since game version 2.0.213 `<occularmutation Lang="nl">` is for one language of the game only.
 
 ## When something goes wrong
 

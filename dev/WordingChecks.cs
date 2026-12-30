@@ -19,6 +19,8 @@ internal static class WordingChecks
 
     private static int Main()
     {
+        // Qud asks for the names of its data files while it starts.
+        Same("an ordinary text before the files are read", "Factions", SpokenText.Clean("{{W|Factions}}"));
         string here = Path.GetDirectoryName(typeof(WordingChecks).Assembly.Location);
         foreach (string file in new[] { "Strings.xml", "Settings.xml" })
             using (var texts = System.Xml.XmlReader.Create(Path.Combine(here, file))) Wording.Read(texts);
@@ -29,6 +31,7 @@ internal static class WordingChecks
         Aiming();
         Abilities();
         Places();
+        Texts();
         Console.WriteLine(failed == 0 ? "All checks passed." : failed + " failed.");
         return failed == 0 ? 0 : 1;
     }
@@ -153,6 +156,21 @@ internal static class WordingChecks
         Same("the lock while firing", "Unlocked", TargetBarSpeech.News("Space-select | unlock (F1) | Fire Missile Weapon", "Space-select | lock (F1) | Fire Missile Weapon", false));
         Same("the lock while looking", "Locked", TargetBarSpeech.News("Look | Escape | (F1) Lock | W Walk", "Look | Escape | (F1) Unlock | W Walk", false));
         Same("another width", "radius 4", TargetBarSpeech.News("Quills | radius 3 | Space-Select", "Quills | radius 4 | Space-Select", false));
+    }
+
+    // Texts that the code asks for by a name it puts together; one that is missing would stop a key in the middle of a game.
+    private static void Texts()
+    {
+        var ids = new List<string>(SpaceText.Compass) { "List." + Kind.Place };
+        foreach (var detail in Enum.GetNames(typeof(SurroundingsText.Detail))) ids.Add("Detail." + detail);
+        foreach (var kind in NearbyKinds.Lists) ids.Add("List." + kind);
+        foreach (char icon in "\ue802\ue809\ue814\ue816\ue818") ids.Add("Key." + icon);
+        foreach (var rank in Enum.GetNames(typeof(SurroundingsText.Rank))) Same("three distances for " + rank, 3, Settings.Numbers("Distance." + rank).Length);
+        foreach (var id in ids) Same("a text for " + id, true, Wording.Find(id) != null);
+        Same("a mutation and what it costs", "Chimera. Unselected. Cost 1", CharacterCreationSpeech.Describe(new XRL.UI.Framework.PrefixMenuOption { Prefix = "[ ][1]", Description = "Chimera" }));
+        Same("a mutation of a rank that gives points", "Myopia. Rank 2. Grants 3 points", CharacterCreationSpeech.Describe(new XRL.UI.Framework.PrefixMenuOption { Prefix = "[2][-3]", Description = "Myopia" }));
+        Same("one credit", "1 credit", SpokenText.ForOutput("1\u00a2"));
+        Same("many credits", "1,000 credits", SpokenText.ForOutput("1,000\u00a2"));
     }
 
     private static void Places()

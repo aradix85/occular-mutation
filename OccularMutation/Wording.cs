@@ -4,8 +4,8 @@ using System.Xml;
 
 namespace OccularMutation
 {
-    // What the mod says stands in Strings.xml, in the form of Qud's own tables of texts. The code names a text by its ID, as Qud does
-    // with XRL.Language.Strings, which it has only since 2.0.213. Nothing here uses the game's types; WordingFiles reads the files.
+    // What the mod says stands in Strings.xml. The code names a text by its ID, as Qud does with XRL.Language.Strings, which it has only
+    // since 2.0.213. Nothing here uses the game's types; WordingFiles reads the files.
     internal static class Wording
     {
         private static readonly Dictionary<string, string> texts = new Dictionary<string, string>();
@@ -14,8 +14,7 @@ namespace OccularMutation
         internal static void Read(XmlReader xml)
         {
             while (xml.Read())
-                if (xml.NodeType == XmlNodeType.Element && xml.GetAttribute("Context") == "OccularMutation")
-                    texts[xml.GetAttribute("ID")] = xml.GetAttribute("Value") ?? xml.ReadString();
+                if (xml.NodeType == XmlNodeType.Element && xml.Name == "text") texts[xml.GetAttribute("ID")] = xml.GetAttribute("Value");
         }
 
         internal static string _S(string id, params object[] parts) => string.Format(texts[id], parts);

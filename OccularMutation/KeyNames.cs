@@ -65,7 +65,7 @@ namespace OccularMutation
         // A text as Qud wrote it, with every key of each "~CommandID".
         internal static string Fill(string source)
         {
-            if (ControlManager.activeControllerType != ControlManager.InputDeviceType.Gamepad) source = source.Replace("~Highlight", "Alt");
+            if (ControlManager.activeControllerType != ControlManager.InputDeviceType.Gamepad) source = source.Replace("~Highlight", _S("Key.\ue818"));
             foreach (var id in CommandBindingManager.CommandBindings.Keys.OrderByDescending(key => key.Length).ToList())
             {
                 if (source.IndexOf('~') < 0 && source.IndexOf('%') < 0) break;
@@ -119,7 +119,7 @@ namespace OccularMutation
         {
             shown = ForOutput(ConsoleLib.Console.ColorUtility.StripFormatting(shown ?? "")).Trim(' ');
             int split = shown.Length > 1 ? shown.LastIndexOf('+', shown.Length - 2) : -1;
-            string modifiers = shown.Substring(0, split + 1).Replace("Control", "Ctrl"), key = shown.Substring(split + 1);
+            string modifiers = shown.Substring(0, split + 1).Replace("Control", _S("Key.\ue816")), key = shown.Substring(split + 1);
             // With a dead-key layout such as US-International, Windows can prefix a pending accent to the
             // key Unity names next, so the comma key shows as "\",". Keep the key itself.
             if (key.Length == 2 && "'\"`~^\u00a8\u00b4".IndexOf(key[0]) >= 0) key = key.Substring(1);

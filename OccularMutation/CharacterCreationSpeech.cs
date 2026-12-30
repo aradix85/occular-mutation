@@ -119,7 +119,8 @@ namespace OccularMutation
                 return Join(Clean(icon.Title), icon.Chosen != null && icon.IsChosen() ? _S("Selected") : null, Clean(icon.Description));
             if (choice is PrefixMenuOption entry)
             {
-                string prefix = Clean(entry.Prefix);
+                // Not cleaned: that makes words of the brackets.
+                string prefix = ConsoleLib.Console.ColorUtility.StripFormatting(entry.Prefix);
                 // Qud encodes a mutation's selected rank and signed point cost as two brackets.
                 int split = prefix.IndexOf("][", System.StringComparison.Ordinal);
                 if (prefix.StartsWith("[", System.StringComparison.Ordinal) && split >= 1 && prefix.EndsWith("]", System.StringComparison.Ordinal) &&

@@ -1,46 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- How much Occular Mutation says, and when. To change a number, put it in a file like this one in a mod of your own. -->
-<strings>
+<!-- How much Occular Mutation says, and when. The README tells how to change a number without changing this file. -->
+<occularmutation>
   <!-- How many squares off a thing is named while you walk, at the levels Brief, Standard and Full. 0 leaves it out. -->
-  <string Context="OccularMutation" ID="Distance.Danger" Value="3, 3, 3" />
-  <string Context="OccularMutation" ID="Distance.Exit" Value="6, 6, 12" />
-  <string Context="OccularMutation" ID="Distance.Landmark" Value="0, 12, 20" />
-  <string Context="OccularMutation" ID="Distance.Goods" Value="0, 6, 12" />
-  <string Context="OccularMutation" ID="Distance.Furnishing" Value="0, 3, 6" />
-  <string Context="OccularMutation" ID="Distance.Background" Value="0, 0, 12" />
+  <text ID="Distance.Danger" Value="3, 3, 3" />
+  <text ID="Distance.Exit" Value="6, 6, 12" />
+  <text ID="Distance.Landmark" Value="0, 12, 20" />
+  <text ID="Distance.Goods" Value="0, 6, 12" />
+  <text ID="Distance.Furnishing" Value="0, 3, 6" />
+  <text ID="Distance.Background" Value="0, 0, 12" />
   <!-- The most things named in one step, at the same levels -->
-  <string Context="OccularMutation" ID="MostThings" Value="1, 3, 5" />
+  <text ID="MostThings" Value="1, 3, 5" />
   <!-- From how many together plants and the like are named, and after how many turns out of reach a thing is named again -->
-  <string Context="OccularMutation" ID="Crowd" Value="6" />
-  <string Context="OccularMutation" ID="AgainAfterTurns" Value="50" />
+  <text ID="Crowd" Value="6" />
+  <text ID="AgainAfterTurns" Value="50" />
   <!-- After how many turns the side paths of a path are named again -->
-  <string Context="OccularMutation" ID="PathAgainAfterTurns" Value="5" />
+  <text ID="PathAgainAfterTurns" Value="5" />
   <!-- The shortest automatic walk, in steps, that ends with a summary -->
-  <string Context="OccularMutation" ID="SummaryAfterSteps" Value="2" />
+  <text ID="SummaryAfterSteps" Value="2" />
   <!-- Up to how many squares a room is small, and above how many it is large -->
-  <string Context="OccularMutation" ID="SmallRoomSquares" Value="12" />
-  <string Context="OccularMutation" ID="LargeRoomSquares" Value="60" />
+  <text ID="SmallRoomSquares" Value="12" />
+  <text ID="LargeRoomSquares" Value="60" />
 
   <!-- At what part of full health, in percent, a warning comes -->
-  <string Context="OccularMutation" ID="LowHealthPercent" Value="50" />
-  <string Context="OccularMutation" ID="CriticalHealthPercent" Value="25" />
+  <text ID="LowHealthPercent" Value="50" />
+  <text ID="CriticalHealthPercent" Value="25" />
   <!-- Within how many squares the key for creatures looks -->
-  <string Context="OccularMutation" ID="CreatureSquares" Value="8" />
+  <text ID="CreatureSquares" Value="8" />
 
   <!-- The most that is named at once; of the others only how many there are, or nothing -->
-  <string Context="OccularMutation" ID="MostInView" Value="4" />
-  <string Context="OccularMutation" ID="MostLostSight" Value="3" />
-  <string Context="OccularMutation" ID="MostUnderfoot" Value="5" />
-  <string Context="OccularMutation" ID="MostFarLights" Value="2" />
-  <string Context="OccularMutation" ID="MostChangedRows" Value="3" />
+  <text ID="MostInView" Value="4" />
+  <text ID="MostLostSight" Value="3" />
+  <text ID="MostUnderfoot" Value="5" />
+  <text ID="MostFarLights" Value="2" />
+  <text ID="MostChangedRows" Value="3" />
 
   <!-- The lists of the locator, in the order of the keys. The kinds are Loot, Creature, Enemy, Supply, Exit, Thing and Note; one that is left out has no list. -->
-  <string Context="OccularMutation" ID="Lists" Value="Loot, Creature, Enemy, Supply, Exit, Thing, Note" />
+  <text ID="Lists" Value="Loot, Creature, Enemy, Supply, Exit, Thing, Note" />
   <!-- Up to how many zones away a place from the journal is among the marked places -->
-  <string Context="OccularMutation" ID="PlacesWithinZones" Value="3" />
+  <text ID="PlacesWithinZones" Value="3" />
   <!-- Terrain of the world map that is no place to go to -->
-  <string Context="OccularMutation" ID="Biomes" Value="desert canyons, salt marsh, salt dunes, flower fields, jungle, deep jungle, hills, mountains, banana grove, water, craters, mountain stream" />
+  <text ID="Biomes" Value="desert canyons, salt marsh, salt dunes, flower fields, jungle, deep jungle, hills, mountains, banana grove, water, craters, mountain stream" />
 
   <!-- How fast your voice reads, in letters a second. A line about danger is not cut off before it is read. -->
-  <string Context="OccularMutation" ID="LettersPerSecond" Value="20" />
-</strings>
+  <text ID="LettersPerSecond" Value="20" />
+</occularmutation>

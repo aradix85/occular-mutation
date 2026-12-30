@@ -38,15 +38,15 @@ namespace OccularMutation
         private static readonly Regex keyboardIcon = new Regex("[\ue802\ue809\ue814\ue816\ue818]");
 
         // Signs that stand for a word: a heart before a favorite recipe, a check before a finished step, a cent for credits.
-        private static readonly Regex favorite = new Regex(@"\u2665 (?=\S)"), done = new Regex(@"(?m)^\u2713 "), credits = new Regex(@"(\d+)[\u009b\u00a2]");
+        private static readonly Regex favorite = new Regex(@"\u2665 (?=\S)"), done = new Regex(@"(?m)^\u2713 "), credits = new Regex(@"(\d[\d.,]*)[\u009b\u00a2]");
 
         internal static string ForOutput(string text)
         {
             if (text == null) return null;
             if (text.IndexOf(KeyMark) >= 0) text = markedKey.Replace(text, match => KeyNames.InText(match.Groups[1].Value));
-            text = favorite.Replace(text, _S("Favorite") + ", ");
-            text = done.Replace(text, _S("Done") + ", ");
-            text = credits.Replace(text, match => Count("Credits", int.Parse(match.Groups[1].Value)));
+            text = favorite.Replace(text, match => _S("Favorite") + ", ");
+            text = done.Replace(text, match => _S("Done") + ", ");
+            text = credits.Replace(text, match => _S(match.Groups[1].Value == "1" ? "Credits.1" : "Credits", match.Groups[1]));
             if (text.IndexOfAny(bullets) >= 0) text = listBullet.Replace(text, "$1");
             if (text.IndexOfAny(statGlyphs) >= 0) text = Stats(text);
             if (text.IndexOf('[') >= 0) text = tick.Replace(text, match => _S(match.Groups[1].Value == " " ? "Unchecked" : "Checked") + ", ");
