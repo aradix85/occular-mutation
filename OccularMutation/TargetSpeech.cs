@@ -89,9 +89,12 @@ namespace OccularMutation
             if (GameManager.Instance?.CurrentGameView != "PickTarget" ||
                 PickTargetWindow.currentMode != PickTargetWindow.TargetMode.PickDirection) return;
             string text = System.Threading.Volatile.Read(ref pendingDirection);
-            if (text != null && text == PickTargetWindow.currentText && SpeechWish.Announce(Clean(text), true))
+            if (text != null && text == PickTargetWindow.currentText && SpeechWish.Announce(Question(Clean(text)), true))
                 System.Threading.Interlocked.CompareExchange(ref pendingDirection, null, text);
         }
+
+        // "Talk | [Select a direction]"
+        internal static string Question(string text) => Join(System.Array.ConvertAll(text.Split('|'), part => part.Trim(' ', '[', ']')));
 
         private static string pendingDirection;
 
