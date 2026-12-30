@@ -45,9 +45,11 @@ namespace OccularMutation
         internal static class Filled
         {
             [HarmonyPostfix]
-            private static void Shown(VariableContext Context, string __result)
+            private static void Shown(VariableContext Context, ref string __result)
             {
-                if (__result != null && Context.Parameters.Count > 0) commands[ConsoleLib.Console.ColorUtility.StripFormatting(__result)] = Context.Parameters[0];
+                if (string.IsNullOrEmpty(__result) || Context.Parameters.Count == 0 || !Options.ModernUI) return;
+                commands[ConsoleLib.Console.ColorUtility.StripFormatting(__result)] = Context.Parameters[0];
+                __result = KeyMark + __result + KeyMark;
             }
         }
 #endif
