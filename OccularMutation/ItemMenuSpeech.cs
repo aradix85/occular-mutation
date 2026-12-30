@@ -323,7 +323,7 @@ namespace OccularMutation
             // So have the keys that turn Equipment and Tinkering to their other half: "[Tab] show cybernetics".
             if (window is StatusScreensScreen sheet && CharacterSheetSpeech.Tab(sheet) is Component tab)
                 foreach (var label in tab.GetComponentsInChildren<UIHotkeySkin>())
-                    if (label.text.Length != 0) keys.Add(Clean(KeyNames.Fill(label.text)).Replace("[", "").Replace("]", "").Replace(" | ", "; "));
+                    if (label.text.Length != 0) keys.Add(Clean(KeyNames.Fill(label.text)).TrimStart('|').Replace("[", "").Replace("]", "").Replace(" | ", "; "));
             foreach (var bar in window.GetComponentsInChildren<FrameworkScroller>())
             {
                 // What belongs to the focused row, or to the tab around it, is gone from the bar once the focus gets there.
