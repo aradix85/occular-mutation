@@ -42,6 +42,7 @@ internal static class WordingChecks
         Same("the list bullet since 2.0.213 is dropped as well", "Night vision", SpokenText.ForOutput("\u2219 Night vision"));
         Same("an ingredient you carry, with the sign since 2.0.213", "Ingredients: copper wire, carried; iron, missing",
             ItemMenuSpeech.Ingredients("Ingredients\n\u2713 copper wire\nX iron"));
+        Same("a sign that is a key, as 2.0.213 marks it", "[minus] Zoom out", SpokenText.Clean("[{{keybind|-}}] Zoom out"));
         Same("a tick", "Checked, waterskin", SpokenText.ForOutput("[\u221a] waterskin"));
         Same("no tick", "Unchecked, Joppa", SpokenText.ForOutput("[ ] Joppa"));
         Same("a key between brackets is no tick", "[Space] Continue", SpokenText.ForOutput("[Space] Continue"));

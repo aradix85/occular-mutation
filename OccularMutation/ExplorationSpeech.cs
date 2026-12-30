@@ -216,12 +216,7 @@ namespace OccularMutation
                 lines.Add(Join("Target " + target.DisplayNameOnlyStripped, Clean(Strings.WoundLevel(target)), Clean(about?.GetFeelingDescription()), Clean(about?.GetDifficultyDescription()),
                     Offset(target.CurrentCell.X - cell.X, target.CurrentCell.Y - cell.Y)));
             }
-            if (entries.Count == 0)
-            {
-                lines.Add("No visible creatures within eight tiles");
-                return string.Join(". ", lines) + ".";
-            }
-            lines.Add(entries.Count + (entries.Count == 1 ? " visible creature" : " visible creatures") + " within eight tiles");
+            lines.Add((entries.Count == 0 ? "No" : entries.Count.ToString()) + (entries.Count == 1 ? " visible creature" : " visible creatures") + " within eight tiles");
             foreach (var obj in entries)
             {
                 var description = obj.GetPart<XRL.World.Parts.Description>();
@@ -229,7 +224,8 @@ namespace OccularMutation
                     Clean(Strings.WoundLevel(obj)), Clean(description?.GetFeelingDescription()),
                     obj.IsHostileTowards(player) ? Clean(description?.GetDifficultyDescription()) : null));
             }
-            return string.Join(". ", lines);
+            foreach (var (creature, how, known) in SenseSpeech.Around(cell, player)) lines.Add(SenseSpeech.Name(creature, how, known, cell));
+            return string.Join(". ", lines) + ".";
         }
     }
 }

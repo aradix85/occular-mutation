@@ -133,9 +133,10 @@ namespace OccularMutation
             if (floated.Length > 0) changes = Join(floated, changes);
             string needed = newPlayer ? null : NewNeeds(lastNeeds, needs);
             if (needed != null) changes = Join(changes, needed);
-            string sighted = world ? null : Sightings(cell, player, newZone, walking);
             string wounds = Wounds(player);
             if (wounds != null) changes = Join(changes, wounds);
+            string sighted = world ? null : Join(Sightings(cell, player, newZone, walking), Sensed(cell, player));
+            if (string.IsNullOrEmpty(sighted)) sighted = null;
             // Reaching the world map does not start a turn, so its first step can arrive as a zone change.
             string guidance = NearbyNavigation.OnTurn(cell, moved || newZone);
             lastPlayer = player;
@@ -233,6 +234,23 @@ namespace OccularMutation
                 lost.Add(obj.DisplayNameOnlyStripped + ", last " + ExplorationSpeech.Offset(entry.Value.X - cell.X, entry.Value.Y - cell.Y));
             }
             return LostSight(lost);
+        }
+
+        private static HashSet<GameObject> lastSensed = new HashSet<GameObject>();
+
+        // Hostile creatures out of sight that the player now knows by another sense.
+        private static string Sensed(Cell cell, GameObject player)
+        {
+            var known = new HashSet<GameObject>();
+            var names = new List<string>();
+            foreach (var (creature, how, identified) in SenseSpeech.Around(cell, player))
+            {
+                if (!identified || !creature.IsHostileTowards(player)) continue;
+                known.Add(creature);
+                if (!lastSensed.Contains(creature) && !lastSeen.Contains(creature)) names.Add(SenseSpeech.Name(creature, how, true, cell));
+            }
+            lastSensed = known;
+            return names.Count == 0 || Options.GetOption(SightingsOption, "Hostile") == "Off" ? null : string.Join("; ", names);
         }
 
         internal static string LostSight(List<string> creatures)
