@@ -40,7 +40,7 @@ namespace OccularMutation
             string own = KeyNames.For(command);
             if (own.Length > 0) return own;
             foreach (var number in AbilityBar.hotkeyAbilityCommands)
-                if (number.Value.Command == command) return KeyNames.For(number.Key);
+                if (number.Value.Command == command) return KeyNames.For(number.Key).Split(' ')[0]; // the number alone, of all its keys
             return "";
         }
     }
