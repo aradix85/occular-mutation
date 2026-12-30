@@ -33,10 +33,18 @@ namespace OccularMutation
         private static readonly char[] statGlyphs = { '\u0004', '\u2666', '\u25cb', '\u001a', '\u2192', '\u0003', '\u2665' };
         private static readonly char[] keyboardIcons = { '\ue816', '\ue818', '\ue802', '\ue809', '\ue814' };
 
+        // Signs that stand for a word: a heart before a favorite recipe, a check before a finished step, a cent for credits.
+        private static readonly (Regex Sign, string Word)[] signs =
+        {
+            (new Regex(@"\u2665 (?=\S)"), "Favorite, "), (new Regex(@"(?m)^\u2713 "), "Done, "), (new Regex(@"\b1[\u009b\u00a2]"), "1 credit"),
+            (new Regex(@"(\d)[\u009b\u00a2]"), "$1 credits")
+        };
+
         internal static string ForOutput(string text)
         {
             if (text == null) return null;
             if (text.IndexOf(KeyMark) >= 0) text = markedKey.Replace(text, match => KeyNames.InText(match.Groups[1].Value));
+            foreach (var (sign, meaning) in signs) text = sign.Replace(text, meaning);
             if (text.IndexOfAny(bullets) >= 0) text = listBullet.Replace(text, "$1");
             if (text.IndexOfAny(statGlyphs) >= 0) text = Stats(text);
             if (text.IndexOfAny(keyboardIcons) < 0) return text;
