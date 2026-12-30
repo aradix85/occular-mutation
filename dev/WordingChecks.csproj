@@ -13,12 +13,14 @@
     <AssemblyName>OccularMutation-WordingChecks</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
-    <BaseIntermediateOutputPath>obj\WordingChecks\</BaseIntermediateOutputPath>
     <QudDir Condition="'$(QudDir)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\Caves of Qud</QudDir>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="WordingChecks.cs;..\OccularMutation\**\*.cs" />
-    <Reference Include="$(QudDir)\CoQ_Data\Managed\*.dll" Private="false" />
+    <Reference Include="mscorlib;netstandard;System;System.Core;Assembly-CSharp;0Harmony;UnityEngine.CoreModule;Unity.TextMeshPro;UnityEngine.UI;Unity.InputSystem">
+      <HintPath>$(QudDir)\CoQ_Data\Managed\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
   <!-- The game tells a mod its version with a symbol, such as BUILD_2_0_211. -->
   <Target Name="DefineGameVersion" BeforeTargets="CoreCompile">
