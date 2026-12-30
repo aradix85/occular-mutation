@@ -89,8 +89,18 @@ namespace OccularMutation
                 else if (lamp.Cell.IsVisible() && lamp.Cell.IsLit() && lamp.Object.IsVisible()) reading.Distant.Add(lamp);
             }
             // Daylight that reaches as far as the player sees needs no other explanation.
-            if (reading.Reach != 0 && daylight < Math.Max(1, reading.Reach - 1)) reading.Source = Carried(player) ?? reading.Over?.Describe(cell) ?? Sight(cell);
+            if (reading.Reach != 0 && Left(daylight) < Math.Max(1, reading.Reach - 1)) reading.Source = Carried(player) ?? reading.Over?.Describe(cell) ?? Sight(cell);
             return reading;
+        }
+
+        private static readonly Daylight sun = new Daylight();
+
+        // What is left of daylight in a storm that darkens it. Qud asks the same for its own light.
+        private static int Left(int daylight)
+        {
+            var level = LightLevel.Light;
+            GetAmbientLightEvent.Send(sun, "Daylight", ref level, ref daylight);
+            return daylight;
         }
 
         // Squares lit in one direction, and whether darkness rather than a wall or the zone edge ends them.
