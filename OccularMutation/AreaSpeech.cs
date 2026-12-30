@@ -36,7 +36,7 @@ namespace OccularMutation
         internal static string Describe(PickTarget.PickStyle style, int radius, int range, Cell from, Cell to, List<Point> line, Predicate<GameObject> sensed)
         {
             var squares = Squares(style, radius, range, from, to, line).Where(cell => cell != null).Distinct().ToList();
-            int away = Math.Max(Math.Abs(to.X - from.X), Math.Abs(to.Y - from.Y));
+            int away = from.DistanceTo(to.X, to.Y);
             bool beyond = style == PickTarget.PickStyle.Line ? line.Count - 1 > Length(radius, range)
                 : style == PickTarget.PickStyle.Cone ? to != from && !squares.Contains(to) : style != PickTarget.PickStyle.Circle && away > range;
             string reach = beyond ? _S("OutOfRange") : null;

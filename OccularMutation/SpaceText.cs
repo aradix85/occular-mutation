@@ -324,13 +324,11 @@ namespace OccularMutation
                     wide.Add(_S("OpenWithWall", way.Width == 5 && ways.Count == 1 ? _S(Compass[(from + 1) % 8]) : Arc(from, to)));
                 }
                 else wide.Add(_S("OpenTo", Arc(way.From, way.To)));
-            if (wide.Count > 0) return narrow.Count == 0 ? string.Join(". ", wide) : _S("AndWayTo", string.Join(". ", wide), List(narrow));
-            return _S(narrow.Count == 1 ? "OneWay" : narrow.Count == 2 ? "Passage" : "Junction", List(narrow));
+            if (wide.Count > 0) return narrow.Count == 0 ? string.Join(". ", wide) : _S("AndWayTo", string.Join(". ", wide), Chain("And", narrow));
+            return _S(narrow.Count == 1 ? "OneWay" : narrow.Count == 2 ? "Passage" : "Junction", Chain("And", narrow));
         }
 
         private static string Arc(int from, int to) => from == to ? _S(Compass[from]) : _S((to - from + 8) % 8 == 1 ? "And" : "FromTo", _S(Compass[from]), _S(Compass[to]));
 
-        private static string List(List<string> parts) => parts.Count == 1 ? parts[0]
-            : _S("And", string.Join(", ", parts.GetRange(0, parts.Count - 1)), parts[parts.Count - 1]);
     }
 }

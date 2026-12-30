@@ -49,7 +49,12 @@ namespace OccularMutation
         // What the file says of something of Qud's own, such as a key or a part of the day; null when it leaves that out.
         internal static string Find(string id) => texts.TryGetValue(id, out var text) ? text : null;
 
-        // Several joined two by two: "north and south".
-        internal static string Chain(string id, IEnumerable<string> parts) => parts.DefaultIfEmpty("").Aggregate((all, next) => _S(id, all, next));
+        // Several as one, the text between the last two: "chest, table and torch". Where one has a comma of its own a semicolon divides them, as in Qud.
+        internal static string Chain(string id, List<string> parts)
+        {
+            if (parts.Count < 2) return string.Concat(parts);
+            string between = parts.Exists(part => part.Contains(",")) ? "; " : ", ";
+            return _S(id, string.Join(between, parts.GetRange(0, parts.Count - 1)), parts[parts.Count - 1]);
+        }
     }
 }

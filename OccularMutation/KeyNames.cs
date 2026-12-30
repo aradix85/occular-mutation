@@ -82,8 +82,7 @@ namespace OccularMutation
         internal static string For(string id)
         {
             var names = All(id);
-            if (names.Count < 3) return Chain("Or", names);
-            return _S("OrLast", string.Join(", ", names.Take(names.Count - 1)), names[names.Count - 1]);
+            return Chain(names.Count < 3 ? "Or" : "OrLast", names);
         }
 
         // Every key bound to a command. Numpad keys come last because screen readers use the numpad for review.

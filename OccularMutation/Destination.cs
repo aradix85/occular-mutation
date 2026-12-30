@@ -1,4 +1,3 @@
-using System;
 using Qud.API;
 using XRL;
 using XRL.World;
@@ -22,7 +21,7 @@ namespace OccularMutation
         public bool Known;
 
         public bool Navigable => Goal != null;
-        public int Distance(Cell from) => Goal == null ? 0 : Math.Max(Math.Abs(Goal.X - from.X), Math.Abs(Goal.Y - from.Y));
+        public int Distance(Cell from) => Goal == null ? 0 : from.DistanceTo(Goal.X, Goal.Y);
         public string Bearing(Cell from) => ExplorationSpeech.Offset(Goal.X - from.X, Goal.Y - from.Y);
 
         // Creatures move; follow them while they stay in view, or while Qud walks to them. A marked place lies elsewhere from every zone.

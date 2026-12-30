@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using ConsoleLib.Console;
-using UnityEngine;
 using XRL;
 using XRL.Core;
 using XRL.UI;
@@ -19,8 +18,6 @@ namespace OccularMutation
     [HasModSensitiveStaticCache]
     internal static class SurroundingsSpeech
     {
-        internal const string DetailOption = "OptionOccularMutationSurroundings";
-        internal const string TimeOption = "OptionOccularMutationTime";
         private static bool registered, due;
         private static string lastPeriod;
         private static bool lastWorld;
@@ -70,12 +67,12 @@ namespace OccularMutation
             due = true;
         }
 
-        private static Detail Level => SurroundingsText.ParseDetail(Options.GetOption(DetailOption, "Brief"));
+        private static Detail Level => SurroundingsText.ParseDetail(OwnOptions.Surroundings);
 
         internal static Detail NextDetail()
         {
             var next = SurroundingsText.NextDetail(Level);
-            Options.SetOption(DetailOption, next.ToString());
+            OwnOptions.Set(nameof(OwnOptions.Surroundings), next.ToString());
             return next;
         }
 
@@ -96,7 +93,7 @@ namespace OccularMutation
             }
             catch (Exception error)
             {
-                Debug.LogError("[OccularMutation] Surroundings: " + error);
+                UnityEngine.Debug.LogError("[OccularMutation] Surroundings: " + error);
             }
         }
 
@@ -121,7 +118,7 @@ namespace OccularMutation
             var lines = new List<string>();
             bool important = false;
             // The world map is always drawn in full, so coming down from it starts afresh.
-            if (zone.IsWorldMap() || !Options.GetOptionBool(LightSpeech.LightOption)) LightSpeech.Reset();
+            if (zone.IsWorldMap() || !OwnOptions.Light) LightSpeech.Reset();
             else LightSpeech.Changes(cell, player, memory, turn, lines);
             bool moved = arrived || movedX != 0 || movedY != 0;
             bool walking = NearbyNavigation.Walking();
@@ -266,7 +263,7 @@ namespace OccularMutation
             bool arrived = lastPeriod == null || (lastWorld && !world);
             bool changed = !arrived && period != lastPeriod;
             lastPeriod = period;
-            if (!Options.GetOptionBool(TimeOption)) return;
+            if (!OwnOptions.Time) return;
             if (arrived && !world) lines.Add(LightText.PlainTime(period));
             if (changed) lines.Add(LightText.Period(period));
             if (!zone.IsOutside() || world || (!arrived && !changed)) return;

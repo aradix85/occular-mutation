@@ -19,14 +19,8 @@ namespace OccularMutation
         // Interior zones resolve to the world that contains them.
         internal static string World(Zone zone) => zone == null ? null : zone.IsWorldMap() ? zone.ZoneID : zone.ResolveZoneWorld();
 
-        internal static List<JournalMapNote> Notes(string world)
-        {
-            var notes = new List<JournalMapNote>();
-            if (world == null) return notes;
-            foreach (var note in JournalAPI.MapNotes)
-                if (note != null && note.Revealed && note.WorldID == world && !string.IsNullOrWhiteSpace(note.Text)) notes.Add(note);
-            return notes;
-        }
+        internal static List<JournalMapNote> Notes(string world) =>
+            JournalAPI.GetMapNotes(note => note.Revealed && note.WorldID == world && !string.IsNullOrWhiteSpace(note.Text));
 
         // What the player ticked in the Journal, or a mod did, Qud marks on the world map.
         private static string Tracked(JournalMapNote note, string name) => note.Tracked ? _S("TrackedPlace", name) : name;
@@ -95,19 +89,15 @@ namespace OccularMutation
                     result.Add(new Place { Name = Tracked(note, name), X = note.ParasangX, Y = note.ParasangY, Note = note });
             }
             var nearest = new Dictionary<string, Place>(StringComparer.OrdinalIgnoreCase);
-            for (int y = 0; y < world.Height; y++)
-                for (int x = 0; x < world.Width; x++)
-                {
-                    var cell = world.GetCell(x, y);
-                    string name = Terrain(cell);
-                    if (!IsLandmark(name) || name == _S("ClearSquare") || seen.Contains(name + "@" + x + "," + y)) continue;
-                    int distance = Math.Max(Math.Abs(x - from.X), Math.Abs(y - from.Y));
-                    if (!nearest.TryGetValue(name, out var best) || distance < Math.Max(Math.Abs(best.X - from.X), Math.Abs(best.Y - from.Y)))
-                        nearest[name] = new Place { Name = name, X = x, Y = y };
-                }
+            foreach (var cell in world.GetCells())
+            {
+                string name = Terrain(cell);
+                if (!IsLandmark(name) || name == _S("ClearSquare") || seen.Contains(name + "@" + cell.X + "," + cell.Y)) continue;
+                if (!nearest.TryGetValue(name, out var best) || from.DistanceTo(cell.X, cell.Y) < from.DistanceTo(best.X, best.Y))
+                    nearest[name] = new Place { Name = name, X = cell.X, Y = cell.Y };
+            }
             result.AddRange(nearest.Values);
-            result.Sort((a, b) => Math.Max(Math.Abs(a.X - from.X), Math.Abs(a.Y - from.Y))
-                .CompareTo(Math.Max(Math.Abs(b.X - from.X), Math.Abs(b.Y - from.Y))));
+            result.Sort((a, b) => from.DistanceTo(a.X, a.Y).CompareTo(from.DistanceTo(b.X, b.Y)));
             return result;
         }
 

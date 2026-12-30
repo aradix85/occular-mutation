@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using XRL;
 using XRL.UI;
 using XRL.World;
 using static OccularMutation.Settings;
@@ -8,14 +9,18 @@ using static OccularMutation.Wording;
 namespace OccularMutation
 {
     // Who comes into view and who goes out of it, turn by turn.
+    [HasGameBasedStaticCache]
     internal static class SightingSpeech
     {
-        internal const string SightingsOption = "OptionOccularMutationSightings";
+        [GameBasedStaticCache]
         private static HashSet<GameObject> lastSeen = new HashSet<GameObject>();
+        [GameBasedStaticCache]
         private static HashSet<GameObject> lastSensed = new HashSet<GameObject>();
         // Where each hostile creature in view was last seen.
+        [GameBasedStaticCache(ClearInstance = true)]
         private static readonly Dictionary<GameObject, Cell> hostiles = new Dictionary<GameObject, Cell>();
         // Creatures that Qud named itself since the last turn, when it stopped autoexplore or autowalk for them.
+        [GameBasedStaticCache(ClearInstance = true)]
         private static readonly HashSet<GameObject> named = new HashSet<GameObject>();
 
         [HarmonyLib.HarmonyPatch(typeof(GameObject), nameof(GameObject.GenerateSpotMessage))]
@@ -25,17 +30,11 @@ namespace OccularMutation
             private static void Named(GameObject who) => named.Add(who);
         }
 
-        internal static void Reset()
-        {
-            lastSeen = new HashSet<GameObject>();
-            hostiles.Clear();
-        }
-
         // Creatures that came into view since the last turn. Autoexplore and autowalk lead past corners, so whoever
         // was in view on the way counts as in view until the walk ends.
         internal static string Changes(Cell cell, GameObject player, bool newZone, bool walking)
         {
-            string mode = Options.GetOption(SightingsOption, "Hostile");
+            string mode = OwnOptions.Sightings;
             var seen = new HashSet<GameObject>();
             var arrivals = new List<GameObject>();
             foreach (var obj in cell.ParentZone.FastSquareVisibility(cell.X, cell.Y, 80, "Brain", player,
@@ -88,7 +87,7 @@ namespace OccularMutation
                 if (!lastSensed.Contains(creature) && !lastSeen.Contains(creature) && !named.Contains(creature)) names.Add(SenseSpeech.Name(creature, how, true, cell));
             }
             lastSensed = known;
-            return names.Count == 0 || Options.GetOption(SightingsOption, "Hostile") == "Off" ? null : string.Join("; ", names);
+            return names.Count == 0 || OwnOptions.Sightings == "Off" ? null : string.Join("; ", names);
         }
 
         internal static string LostSight(List<string> creatures)

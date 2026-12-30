@@ -87,7 +87,7 @@ namespace OccularMutation
             current.X = x;
             current.Y = y;
             try { Describe(current, points); }
-            catch (Exception error) { UnityEngine.Debug.LogWarning("[OccularMutation] Aim description failed: " + error.Message); }
+            catch (Exception error) { UnityEngine.Debug.LogError("[OccularMutation] Aim: " + error); }
             return points;
         }
 

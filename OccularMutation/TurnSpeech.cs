@@ -12,10 +12,12 @@ using static OccularMutation.Wording;
 
 namespace OccularMutation
 {
-    [HasModSensitiveStaticCache]
+    [HasModSensitiveStaticCache, HasGameBasedStaticCache]
     internal static class TurnSpeech
     {
+        [GameBasedStaticCache(CreateInstance = false)]
         private static GameObject lastPlayer;
+        [GameBasedStaticCache(CreateInstance = false)]
         private static Zone lastZone;
         private static int lastX, lastY;
         private static int lastHealthBand;
@@ -28,11 +30,6 @@ namespace OccularMutation
         {
             XRLCore.RemoveOnBeginPlayerTurnCallback(ReadTurn);
             XRLCore.RegisterOnBeginPlayerTurnCallback(ReadTurn);
-            lastPlayer = null;
-            lastZone = null;
-            lastEffects = new List<string>();
-            SightingSpeech.Reset();
-            companions.Clear();
         }
 
         internal static int HealthBand(int value, int maximum)
@@ -163,6 +160,7 @@ namespace OccularMutation
         }
 
         // How badly each companion was hurt when it was last seen.
+        [GameBasedStaticCache(ClearInstance = true)]
         private static readonly Dictionary<GameObject, int> companions = new Dictionary<GameObject, int>();
 
         // Companions whose health fell as far as a warning goes, worded as Qud does when you look at them.

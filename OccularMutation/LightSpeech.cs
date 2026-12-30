@@ -14,7 +14,6 @@ namespace OccularMutation
     // so torches, weather, night vision and blindness all count. Call it only after a redraw, which fills that map.
     internal static class LightSpeech
     {
-        internal const string LightOption = "OptionOccularMutationLight";
         private const int SmallSpace = 10;
 
         internal sealed class Lamp
@@ -94,6 +93,16 @@ namespace OccularMutation
             return reading;
         }
 
+        private static readonly Daylight sun = new Daylight();
+
+        // What is left of daylight in a storm that darkens it. Qud asks the same for its own light.
+        private static int Left(int daylight)
+        {
+            var level = LightLevel.Light;
+            GetAmbientLightEvent.Send(sun, "Daylight", ref level, ref daylight);
+            return daylight;
+        }
+
         // Squares lit in one direction, and whether darkness rather than a wall or the zone edge ends them.
         private static int Lit(Cell cell, int dx, int dy, out bool dark)
         {
@@ -111,12 +120,8 @@ namespace OccularMutation
             }
         }
 
-        internal static ILightSource Source(GameObject obj)
-        {
-            foreach (var part in obj.PartsList)
-                if (part is ILightSource source && !source.IsDarkvision() && source.IsActive()) return source;
-            return null;
-        }
+        internal static ILightSource Source(GameObject obj) =>
+            obj.GetPartDescendedFrom<ILightSource>(source => !source.IsDarkvision() && source.IsActive());
 
         private static int Radius(GameObject obj) => Source(obj)?.GetRadius() ?? 0;
 
@@ -124,17 +129,9 @@ namespace OccularMutation
         private static List<Lamp> Lamps(Zone zone, Cell from)
         {
             var lamps = new List<Lamp>();
-            for (int y = 0; y < zone.Height; y++)
-                for (int x = 0; x < zone.Width; x++)
-                {
-                    var cell = zone.GetCell(x, y);
-                    foreach (var obj in cell.Objects)
-                    {
-                        if (obj.Render == null || !obj.Render.Visible || obj.IsCreature || Source(obj) == null) continue;
-                        int dx = x - from.X, dy = y - from.Y;
-                        lamps.Add(new Lamp { Object = obj, Cell = cell, Distance = (int)Math.Ceiling(Math.Sqrt(dx * dx + dy * dy)) });
-                    }
-                }
+            foreach (var obj in zone.YieldObjects())
+                if (obj.CurrentCell != null && obj.Render != null && obj.Render.Visible && !obj.IsCreature && Source(obj) != null)
+                    lamps.Add(new Lamp { Object = obj, Cell = obj.CurrentCell, Distance = (int)Math.Ceiling(from.RealDistanceTo(obj.CurrentCell)) });
             lamps.Sort((a, b) => a.Distance.CompareTo(b.Distance));
             return lamps;
         }

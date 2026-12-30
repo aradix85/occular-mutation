@@ -19,7 +19,6 @@ namespace OccularMutation
             ArgumentType.Normal })]
     internal static class MovementSpeech
     {
-        internal const string SoundsOption = "OptionOccularMutationMovementSounds";
         private static Cell lastFrom, lastStep;
         private static DateTime lastSound;
 
@@ -56,7 +55,7 @@ namespace OccularMutation
 
         private static void Play(string clip, float pitch)
         {
-            if (!Options.Sound || !Options.GetOptionBool(SoundsOption)) return;
+            if (!Options.Sound || !OwnOptions.MovementSounds) return;
             // Fast automove can step more often than a footstep lasts.
             var now = DateTime.UtcNow;
             if ((now - lastSound).TotalMilliseconds < 45) return;

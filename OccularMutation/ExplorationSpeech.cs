@@ -28,8 +28,8 @@ namespace OccularMutation
                 !UnityEngine.Application.isFocused) return;
             if (ControlManager.isCommandDown("OccularMutationToggleSounds", skipTutorialCheck: true))
             {
-                bool enabled = !Options.GetOptionBool(MovementSpeech.SoundsOption);
-                Options.SetOption(MovementSpeech.SoundsOption, enabled);
+                bool enabled = !OwnOptions.MovementSounds;
+                OwnOptions.Set(nameof(OwnOptions.MovementSounds), enabled ? "Yes" : "No");
                 SpeechWish.Announce(_S(enabled ? "MovementSoundsOn" : "MovementSoundsOff"), true);
                 return;
             }
@@ -207,10 +207,8 @@ namespace OccularMutation
 
         internal static string Solid(Cell cell, GameObject player, bool visible)
         {
-            foreach (var obj in cell.Objects)
-                if (obj != player && obj.ConsiderSolidFor(player) && (!visible || obj.IsVisible()))
-                    return Clean(obj.DisplayName);
-            return _S("BlockedSquare");
+            var solid = cell.GetSolidObjectsFor(player).Find(obj => obj != player && (!visible || obj.IsVisible()));
+            return solid == null ? _S("BlockedSquare") : Clean(solid.DisplayName);
         }
 
         private static string Creatures(Cell cell)

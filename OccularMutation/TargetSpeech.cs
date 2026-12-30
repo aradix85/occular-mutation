@@ -152,7 +152,7 @@ namespace OccularMutation
                 description = Join(MissileSpeech.Aimed(cell, The.Player, current.Sensed),
                     AreaSpeech.Describe(current.Style.Value, current.Radius, current.Range, zone.GetCell(fromX, fromY), cell, points, current.Sensed));
             }
-            catch (System.Exception error) { UnityEngine.Debug.LogWarning("[OccularMutation] Area description failed: " + error); }
+            catch (System.Exception error) { UnityEngine.Debug.LogError("[OccularMutation] Area: " + error); }
             Say(current, x, y, null, description, "PickTarget");
         }
 

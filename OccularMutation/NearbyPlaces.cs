@@ -33,7 +33,7 @@ namespace OccularMutation
             if (marked?.ParentZone == zone)
             {
                 var at = chest?.CurrentCell;
-                bool chestLesson = at?.ParentZone == zone && Math.Max(Math.Abs(at.X - marked.X), Math.Abs(at.Y - marked.Y)) <= 1;
+                bool chestLesson = at?.ParentZone == zone && at.DistanceTo(marked.X, marked.Y) <= 1;
                 tutorial = new Destination
                 {
                     Name = _S(!chestLesson ? "TutorialTarget" : at == marked ? "TutorialChest" : "TutorialChestApproach"),
@@ -74,23 +74,18 @@ namespace OccularMutation
                         Radius = Math.Max(obj?.IsCreature == true ? 1 : 0, point.GetAppropriateRadius(player))
                     });
                 }
-            for (int y = 0; y < zone.Height; y++)
-                for (int x = 0; x < zone.Width; x++)
+            foreach (var obj in zone.YieldObjects())
+            {
+                var cell = obj.CurrentCell;
+                if (cell == null || obj == player || listed.Contains(obj) || obj.Render == null || !cell.IsExplored()) continue;
+                var kind = NearbyKinds.Of(obj, player);
+                if (kind == null || !Seen(cell, obj, obj.IsCreature || NearbyKinds.IsLoose(obj))) continue;
+                result.Add(new Destination
                 {
-                    var cell = zone.GetCell(x, y);
-                    if (cell == null || !cell.IsExplored()) continue;
-                    foreach (var obj in cell.Objects)
-                    {
-                        if (obj == player || listed.Contains(obj) || obj.Render == null) continue;
-                        var kind = NearbyKinds.Of(obj, player);
-                        if (kind == null || !Seen(cell, obj, obj.IsCreature || NearbyKinds.IsLoose(obj))) continue;
-                        result.Add(new Destination
-                        {
-                            Name = NearbyKinds.Name(obj, player, obj.DisplayNameOnlyStripped), Kind = kind.Value, Player = player, Object = obj,
-                            Goal = cell, ObjectCell = cell, Radius = NearbyKinds.IsLoose(obj) || NearbyKinds.IsStairs(obj) ? 0 : 1
-                        });
-                    }
-                }
+                    Name = NearbyKinds.Name(obj, player, obj.DisplayNameOnlyStripped), Kind = kind.Value, Player = player, Object = obj,
+                    Goal = cell, ObjectCell = cell, Radius = NearbyKinds.IsLoose(obj) || NearbyKinds.IsStairs(obj) ? 0 : 1
+                });
+            }
             result.Sort((a, b) =>
             {
                 int order = a.Distance(from).CompareTo(b.Distance(from));

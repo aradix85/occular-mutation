@@ -17,6 +17,7 @@ namespace OccularMutation
     // that F3 makes of the list. Insert is left to screen readers.
     [HarmonyPatch(typeof(CommandEvent), nameof(CommandEvent.Send), new[] { typeof(GameObject), typeof(string),
         typeof(GameObject), typeof(Cell), typeof(int), typeof(bool), typeof(bool), typeof(GameObject) })]
+    [HasGameBasedStaticCache]
     internal static class NearbyNavigation
     {
         internal const string MenuCommand = "OccularMutationNearby";
@@ -25,11 +26,14 @@ namespace OccularMutation
             "OccularMutationNext", "OccularMutationPrevious", "OccularMutationNextCategory", "OccularMutationPreviousCategory", "OccularMutationGuide", "OccularMutationWhere"
         };
 
+        [GameBasedStaticCache(CreateInstance = false)]
         private static volatile Destination tracked;
-        private static Destination selected;
-        private static Destination offered;
+        [GameBasedStaticCache(CreateInstance = false)]
+        private static Destination selected, offered;
         // What Enter is on its way to use, and the edge of the zone it walks to.
+        [GameBasedStaticCache(CreateInstance = false)]
         private static Destination errand;
+        [GameBasedStaticCache(CreateInstance = false)]
         private static string edge;
         private static int category;
         private static DateTime walkInterrupted;

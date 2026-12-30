@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
 using HarmonyLib;
 using Qud.UI;
 using UnityEngine;
@@ -20,8 +19,6 @@ namespace OccularMutation
         private static int piece;
         private static string read;
         private static readonly ConditionalWeakTable<HelpRow, string> texts = new ConditionalWeakTable<HelpRow, string>();
-        // "{{?KB|Press ~CmdLook}}{{?Gamepad|...}}": Qud shows only what is for the device in use.
-        private static readonly Regex device = new Regex(@"\{\{\?(KB|Gamepad)\|((?:[^{}]|\{\{[^{}]*\}\})*)\}\}");
         private static List<string> pieces = new List<string>();
 
         [HarmonyPostfix, HarmonyPatch(typeof(HelpScreen), nameof(HelpScreen.Show))]
@@ -74,8 +71,8 @@ namespace OccularMutation
             topic = row;
             piece = 0;
             read = text;
-            string shown = ControlManager.activeControllerType == ControlManager.InputDeviceType.Gamepad ? "Gamepad" : "KB";
-            string written = Clean(device.Replace(text, part => part.Groups[1].Value == shown ? part.Groups[2].Value : ""));
+            // Qud's own markup leaves only what is for the device in use: "{{?KB|Press ~CmdLook}}{{?Gamepad|...}}".
+            string written = Clean(ConsoleLib.Console.Markup.Transform(text));
             // Cut before the keys are filled in, for they change how long a line is.
             pieces = Pieces(written).ConvertAll(KeyNames.Fill);
         }
