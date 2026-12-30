@@ -31,6 +31,9 @@ namespace OccularMutation
             return notes;
         }
 
+        // What the player ticked in the Journal, or a mod did, Qud marks on the world map.
+        private static string Tracked(JournalMapNote note) => note.Tracked ? ", tracked" : "";
+
         internal static string Terrain(Cell cell) => ExplorationSpeech.TileName(cell, false);
 
         // A world-map cell: its terrain, then the known locations it contains.
@@ -45,7 +48,7 @@ namespace OccularMutation
             {
                 string name = Clean(note.Text);
                 if (note.ParasangX == cell.X && note.ParasangY == cell.Y && !names.Exists(n => n.Equals(name, StringComparison.OrdinalIgnoreCase)))
-                    names.Add(name);
+                    names.Add(name + Tracked(note));
             }
             names.RemoveAt(0);
             return names.Count == 0 ? null : Join(names.ToArray());
@@ -86,7 +89,7 @@ namespace OccularMutation
             {
                 string name = Clean(note.Text);
                 if (seen.Add(name + "@" + note.ParasangX + "," + note.ParasangY))
-                    result.Add(new Place { Name = name, X = note.ParasangX, Y = note.ParasangY, Note = note });
+                    result.Add(new Place { Name = name + Tracked(note), X = note.ParasangX, Y = note.ParasangY, Note = note });
             }
             var nearest = new Dictionary<string, Place>(StringComparer.OrdinalIgnoreCase);
             for (int y = 0; y < world.Height; y++)
@@ -115,7 +118,7 @@ namespace OccularMutation
                 int dx = note.ResolvedX - zone.ResolvedX, dy = note.ResolvedY - zone.ResolvedY, dz = note.ZoneZ - zone.Z;
                 if (Math.Abs(dx) > reach || Math.Abs(dy) > reach || (dx == 0 && dy == 0 && dz == 0)) continue;
                 result.Add(new KeyValuePair<int, string>(Math.Max(Math.Abs(dx), Math.Abs(dy)) * 100 + Math.Abs(dz),
-                    Join(Clean(note.Text), ZoneOffset(dx, dy, dz))));
+                    Join(Clean(note.Text) + Tracked(note), ZoneOffset(dx, dy, dz))));
             }
             result.Sort((a, b) => a.Key.CompareTo(b.Key));
             return result.ConvertAll(entry => entry.Value);
