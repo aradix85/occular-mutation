@@ -253,6 +253,8 @@ Moving through any list reads the selected item and its position. Popups read th
 - **Trading** marks each row and category as Theirs or Yours. Whenever the selection changes you hear the offer you are putting together, such as "Offer: theirs 11.43 drams, yours 1.75 drams. You would pay 10 drams. You have 96 drams." Nothing changes hands until you make the offer.
 - **Conversations**, books, terminals, saved games and the mod manager are read too.
 
+Screens that a mod draws itself as text are read whole when they open, then whatever changes on them.
+
 ## Sifrah games
 
 Some actions, such as haggling or examining an artifact, can start a Sifrah game, a small puzzle. When it opens you hear the description, the turn, the solved slots and your chances. Left and Right read the selected slot: what it needs, what you chose, and each option you've already tried there. Enter picks an option for the slot, Space completes the turn, I uses insight and Escape quits. You hear the result of each turn. F4 repeats the slot. If you'd rather not play them, the game can turn Sifrah games off in its Options.
