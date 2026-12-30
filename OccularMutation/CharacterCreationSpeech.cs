@@ -52,7 +52,7 @@ namespace OccularMutation
                 if (!string.IsNullOrWhiteSpace(row))
                 {
                     // The letter that Qud writes under a choice chooses it at once.
-                    if (choice is IFrameworkDataHotkey shortcut) row = Join(row, Clean(shortcut.Hotkey).Trim('[', ']'));
+                    if (choice is IFrameworkDataHotkey shortcut) row = Join(row, Clean(shortcut.Hotkey).Trim('[', ']').Replace("Alpha", ""));
                     row += ", " + (index + 1) + " of " + list.data.Count;
                     if (list != __instance.menuBar?.scrollContext && __instance.menuBar != null)
                     {

@@ -22,6 +22,8 @@ namespace OccularMutation
             new ConditionalWeakTable<NavigationContext, EmbarkBuilderModuleBackButton>();
         private static NavigationContext lastFocus;
         private static NavigationContext pendingFocus;
+        private static NavigationContext loneFocus;
+        private static FrameworkContext loneControl;
         private static string lastText;
         private static float nextRead;
         private static StatusScreensScreen statusWindow;
@@ -89,14 +91,16 @@ namespace OccularMutation
             var active = __instance.controller.activeContext;
             var window = UIManager.instance?.currentWindow;
             var view = GameManager.Instance?.CurrentGameView;
-            if (active == null || view == "EmbarkBuilder" || view == "PopupMessage" || view == "DynamicPopupMessage" ||
-                (window is MainMenu main && active.IsInside(main.globalContext)))
+            bool popup = view == "PopupMessage" || view == "DynamicPopupMessage";
+            if (active == null || view == "EmbarkBuilder" || popup || (window is MainMenu main && active.IsInside(main.globalContext)))
             {
-                lastWindow = null;
                 lastFocus = null;
                 pendingFocus = null;
-                lastPanel = null;
                 pendingDescription = null;
+                // After a popup the row is read again, and not what the screen is called.
+                if (popup) return;
+                lastWindow = null;
+                lastPanel = null;
                 return;
             }
             // Unity can move focus before a pooled row and its detail pane have rebound.
@@ -121,9 +125,11 @@ namespace OccularMutation
             {
                 owner = row.GetComponentInParent<WindowBase>();
                 text = DescribeRow(row.FrameworkControl, active);
-                if (text.Length == 0) text = labelled = RowLabels(row);
+                if (text.Length == 0) text = labelled = Labels(row);
             }
             if (owner != null) window = owner;
+            // Qud shows its options outside its own list of windows, so nothing tells whose search field this is.
+            else if (window == null) window = lastWindow;
             bool status = statusWindow != null && active != null && active.IsInside(statusWindow.screenGlobalContext);
             var list = CharacterCreationSpeech.FocusedList(active);
             int index = list?.selectedPosition ?? -1;
@@ -140,6 +146,11 @@ namespace OccularMutation
                 else if (text.Length == 0) text = Clean(data?.Description);
                 if (row != null && text != labelled) text = Join(text, AddedLabels(row));
                 if (text.Length != 0 && !(window is BookScreen) && !(row?.FrameworkControl is HelpRow topic && HelpSpeech.Within(topic))) text += ", " + (index + 1) + " of " + list.length;
+            }
+            if (text.Length == 0 && Lone(active) is FrameworkContext lone)
+            {
+                text = DescribeRow(lone.GetComponent<IFrameworkControl>(), active);
+                if (text.Length == 0) text = Labels(lone);
             }
             string panel = null;
             var number = AskNumberScreen.instance;
@@ -161,11 +172,12 @@ namespace OccularMutation
                 panel = Join(Clean(title), "Page " + Label(book.leftPageNumber) + " of " + Label(book.rightPageNumber));
             }
             else if (window is PickGameObjectScreen picker) panel = Label(picker.titleText);
+            else if (window is TradeScreen shop) panel = Label(shop.traderNames[0]);
             else if (window is CyberneticsTerminalScreen terminal && terminal.displayScroller.choices.Count > 0 &&
                 terminal.displayScroller.choices[0] is CyberneticsTerminalLineData intro) panel = Join(Clean(intro.Text), Label(terminal.footerTextSkin));
             else
             {
-                // On each of Qud's full screens the title is a label with this name. Ended runs and achievements share a screen, so it can change.
+                // Where a full screen of Qud's shows its title, the label has this name. Ended runs and achievements share a screen, so it can change.
                 if (window != lastWindow) screenTitle = window == null ? null
                     : System.Array.Find(window.GetComponentsInChildren<UITextSkin>(true), label => label.name == "header");
                 panel = Label(screenTitle);
@@ -230,6 +242,18 @@ namespace OccularMutation
             return null;
         }
 
+        // What takes the focus outside a list, such as the checkbox beside the search field of the options.
+        private static FrameworkContext Lone(NavigationContext active)
+        {
+            if (active == loneFocus) return loneControl;
+            loneFocus = active;
+            var all = Resources.FindObjectsOfTypeAll<FrameworkContext>();
+            loneControl = null;
+            for (var context = active; context != null && loneControl == null; context = context.parentContext)
+                loneControl = System.Array.Find(all, one => one.isActiveAndEnabled && one.context == context);
+            return loneControl;
+        }
+
         // The focused body part on the Equipment tab, or null among the carried items.
         private static EquipmentLineData Slot(NavigationContext active)
         {
@@ -247,11 +271,10 @@ namespace OccularMutation
             string detail = null;
             string points = null;
             string view = null;
-            string keys = SkippedKeys(lastWindow);
-            if (statusWindow != null && lastFocus.IsInside(statusWindow.screenGlobalContext))
+            bool status = statusWindow != null && lastFocus.IsInside(statusWindow.screenGlobalContext);
+            if (status)
             {
                 var tab = CharacterSheetSpeech.Tab(statusWindow);
-                keys = SkippedKeys(statusWindow);
                 // Rows don't say which of the two views they are in.
                 if (Slot(lastFocus)?.showCybernetics == true) view = "Cybernetics";
                 // Only a row has details. On a tab, filter or search field, the panes still show the last row's.
@@ -262,7 +285,7 @@ namespace OccularMutation
             else if (lastWindow is TradeScreen trade) detail = TradeTotals(trade);
             var (item, compared) = Item(lastFocus);
             if (item != null) detail = Join(Description(item, compared), detail);
-            return Join(lastPanel, view, lastText, detail, points, keys);
+            return Join(lastPanel, view, lastText, detail, points, SkippedKeys(status ? statusWindow : lastWindow));
         }
 
         // The keys at the bottom of a screen that the arrows pass over. They tell what else can be done, often with the focused row.
@@ -272,14 +295,22 @@ namespace OccularMutation
             if (window == null) return null;
             var keys = new List<string>();
             string accept = ControlManager.getCommandInputDescription("Accept");
+            // The key that makes the trade has a label of its own.
+            if (window is TradeScreen) keys.Add(Clean(TradeScreen.OFFER_TRADE.Description) + ", " + KeyNames.For(TradeScreen.OFFER_TRADE.InputCommand));
             foreach (var bar in window.GetComponentsInChildren<FrameworkScroller>())
+            {
+                // What belongs to the focused row, or to the tab around it, is gone from the bar once the focus gets there.
+                var passing = new HashSet<string>();
+                for (var context = lastFocus; context != null && !bar.scrollContext.IsInside(context); context = context.parentContext)
+                    context.menuOptionDescriptions?.ForEach(own => passing.Add(own.InputCommand));
                 for (int i = 0; i < bar.choices.Count; i++)
                 {
                     if (!(bar.choices[i] is MenuOption option) || option.InputCommand == "NavigationXYAxis" || option.getKeyDescription() == accept) continue;
-                    if (!bar.scrollContext.disabled && bar.scrollContext.GetContextAt(i)?.disabled != true) continue;
+                    if (!bar.scrollContext.disabled && bar.scrollContext.GetContextAt(i)?.disabled != true && !passing.Contains(option.InputCommand)) continue;
                     string key = string.IsNullOrEmpty(option.InputCommand) ? KeyNames.Name(option.KeyDescription, false) : KeyNames.For(option.InputCommand);
                     if (key.Length != 0) keys.Add(Clean(option.Description) + ", " + key);
                 }
+            }
             return keys.Count == 0 ? null : "Keys: " + string.Join("; ", keys);
         }
 
@@ -334,7 +365,7 @@ namespace OccularMutation
             return Join(Clean(info.SubHeader), Clean(info.WoundLevel), Clean(info.LongDescription));
         }
 
-        private static string RowLabels(FrameworkUnityScrollChild row, HashSet<UITextSkin> except = null)
+        private static string Labels(Component row, HashSet<UITextSkin> except = null)
         {
             labels.Clear();
             parts.Clear();
@@ -363,7 +394,7 @@ namespace OccularMutation
                 foreach (var field in fields)
                     if (field.GetValue(part) is UITextSkin label) held.Add(label);
             }
-            return RowLabels(row, held);
+            return Labels(row, held);
         }
 
         private static string DescribePick(PickGameObjectLineData data, UITextSkin label)
