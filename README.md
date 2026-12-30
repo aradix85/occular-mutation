@@ -203,6 +203,8 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 - **Time of day.** Outdoors and on the world map you hear each new part of the day in Qud's words and in plain ones, such as "Hindsun, mid-afternoon". Around dawn and dusk you also hear what the light will do: "Jeweled Dusk, early evening. Light starts to fail in about 10 turns. Full dark in about 90 turns." Underground, new parts of the day are only announced at the full level of description.
 - **Light.** When the light changes you hear how far you can see before darkness, and what lights the way: "Dark beyond 4 squares, lit by your torch", "Dim. You see about 38 squares" or "Full daylight". Going underground, total darkness and blindness are announced too. In the dark you also hear of lights further off, such as "Light in the dark, 9 east, 2 north, torch sconce".
 
+Notices that slide into a corner of the screen, such as achievements, are read as well.
+
 Press F4 at any time to hear the last thing again.
 
 ## The tutorial
