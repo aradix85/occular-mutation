@@ -58,6 +58,9 @@ namespace OccularMutation
             return cell == null ? null : ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y) + ", " + ExplorationSpeech.VisibleTile(cell);
         }
 
+        // Lines and blocks, by their place in Qud's font and in Unicode.
+        private static bool IsLine(char shown) => (shown >= '\u00b0' && shown <= '\u00df') || (shown >= '\u2500' && shown <= '\u25ff');
+
         // Each row that holds words. A picture, a line or a wide gap divides it; the map behind it is all pictures.
         private static List<(string Text, bool Chosen)> Rows(ScreenBuffer buffer)
         {
@@ -70,7 +73,7 @@ namespace OccularMutation
                 for (int x = 0; x < buffer.Width; x++)
                 {
                     var shown = buffer[x, y];
-                    bool drawn = shown.Tile == null && shown.Char >= ' ' && (shown.Char < '\u2500' || shown.Char > '\u25ff');
+                    bool drawn = shown.Tile == null && shown.Char >= ' ' && !IsLine(shown.Char);
                     text.Append(drawn ? shown.Char : '\t');
                     bright |= drawn && char.IsLetter(shown.Char) && shown.Foreground == ColorUtility.ColorMap['C'];
                 }
