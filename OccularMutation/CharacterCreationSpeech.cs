@@ -45,6 +45,8 @@ namespace OccularMutation
                 }
                 if (!string.IsNullOrWhiteSpace(row))
                 {
+                    // The letter that Qud writes under a choice chooses it at once.
+                    if (choice is IFrameworkDataHotkey shortcut) row = Join(row, Clean(shortcut.Hotkey).Trim('[', ']').Replace("Alpha", ""));
                     row += ", " + (index + 1) + " of " + list.data.Count;
                     if (list != __instance.menuBar?.scrollContext && __instance.menuBar != null)
                     {
@@ -64,7 +66,9 @@ namespace OccularMutation
 
             bool entering = stage != lastStage;
             if (!entering && active == lastFocus && row == lastRow) return;
-            string heading = entering ? Clean(stage.title) : null;
+            // Some pages show another title than the one in EmbarkModules.xml, such as that of a mod's own kind of character.
+            var title = entering ? stage.window?.GetComponentInChildren<FrameworkScroller>(true)?.titleText : null;
+            string heading = entering ? Clean(title?.text ?? stage.title) : null;
             if (entering && string.IsNullOrEmpty(heading)) heading = Clean(stage.window?.GetBreadcrumb()?.Title);
             string phrase = Join(heading, row);
             if (phrase.Length > 0 && !SpeechWish.Announce(phrase, true)) return;
