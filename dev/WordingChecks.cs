@@ -113,6 +113,13 @@ internal static class WordingChecks
         Same("half", "Partial cover", MissileSpeech.CoverBand(0.5f));
         Same("much", "Heavy cover", MissileSpeech.CoverBand(0.8f));
         Same("a wall", "Blocked", MissileSpeech.CoverBand(1f));
+        Same("a cone's figures", "Cone, angle 40, length 6", AreaSpeech.Shape(XRL.UI.PickTarget.PickStyle.Cone, 40, 6));
+        Same("a line's length", "Line, length 9", AreaSpeech.Shape(XRL.UI.PickTarget.PickStyle.Line, 9, 9999));
+        Same("a burst", "Burst, radius 2. Range 8", AreaSpeech.Shape(XRL.UI.PickTarget.PickStyle.Burst, 2, 8));
+        Same("a square without a reach", null, AreaSpeech.Shape(XRL.UI.PickTarget.PickStyle.EmptyCell, 1, 9999));
+        Same("nobody else", null, AreaSpeech.Caught("in the area", new List<string>(), new List<string>()));
+        Same("enemies and others", "Also in the area: Mehmet; not hostile: you", AreaSpeech.Caught("in the area", new List<string> { "Mehmet" }, new List<string> { "you" }));
+        Same("only others", "Also on the line, not hostile: you", AreaSpeech.Caught("on the line", new List<string>(), new List<string> { "you" }));
     }
 
     private static void Abilities()
