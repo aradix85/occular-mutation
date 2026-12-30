@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection.Emit;
+using System.Text.RegularExpressions;
 using HarmonyLib;
 using Qud.UI;
 using XRL;
@@ -94,7 +95,7 @@ namespace OccularMutation
         }
 
         // "Talk | [Select a direction]"
-        internal static string Question(string text) => Join(System.Array.ConvertAll(text.Split('|'), part => part.Trim(' ', '[', ']')));
+        internal static string Question(string text) => Join(System.Array.ConvertAll(text.Split('|'), part => Regex.Replace(part.Trim(), @"^\[([^\[\]]*)\]$", "$1")));
 
         private static string pendingDirection;
 

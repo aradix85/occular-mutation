@@ -50,6 +50,7 @@ internal static class WordingChecks
         Same("the same before 2.0.213", "Sort Mode: Category/A-Z, now Category", ItemMenuSpeech.Choice("Sort Mode: {{W|Category}}/A-Z"));
         Same("a key without a choice", "Close Menu", ItemMenuSpeech.Choice("{{W|Close Menu}}"));
         Same("a question for a direction", "Talk. Select a direction", TargetSpeech.Question("Talk | [Select a direction]"));
+        Same("the bar for placing a field", "[Space]/[5] Start Wall - 9 squares left - Escape-Cancel", TargetSpeech.Question("[Space]/[5] Start Wall - 9 squares left - Escape-Cancel"));
         Same("one without a verb", "Select a direction", TargetSpeech.Question("[Select a direction]"));
         Same("a price", "2.86 drams", ItemMenuSpeech.Price("[2.86]"));
         Same("a price before 2.0.213", "0.29 drams", ItemMenuSpeech.Price("[$0.29]"));

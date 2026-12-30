@@ -215,10 +215,10 @@ namespace OccularMutation
             bool turnedOn = row?.FrameworkControl is FilterBarCategoryButton filterButton && filterButton.categoryEnabled && text != lastText;
             string changedView = Join(changedMode && !(turnedOn && sheetTab is JournalStatusScreen) ? mode : null,
                 filters != lastFilter && !turnedOn ? filters : null);
-            if (window != lastWindow || active != lastFocus || text != lastText || !string.IsNullOrEmpty(heading) || changedTotals != null ||
+            if (window != lastWindow || active != lastFocus || text != lastText || !string.IsNullOrEmpty(heading) || left != null || changedTotals != null ||
                 changedPoints != null || changedView.Length != 0 || description != null)
             {
-                string phrase = Join(heading, changedView, text, changedTotals, changedPoints, description);
+                string phrase = Join(left, heading, changedView, text, changedTotals, changedPoints, description);
                 if (phrase.Length > 0 && !SpeechWish.Announce(phrase, true)) return;
                 if (status) pendingTitle = null;
                 RebindSpeech.Outcome = null;
@@ -321,8 +321,9 @@ namespace OccularMutation
             // The key that makes the trade has a label of its own.
             if (window is TradeScreen) Add(TradeScreen.OFFER_TRADE);
             // So have the keys that turn Equipment and Tinkering to their other half: "[Tab] show cybernetics".
-            foreach (var label in window.GetComponentsInChildren<UIHotkeySkin>())
-                foreach (string part in Clean(KeyNames.Fill(label.text)).Replace("[", "").Replace("]", "").Split('|')) keys.Add(part.Trim());
+            if (window is StatusScreensScreen sheet && CharacterSheetSpeech.Tab(sheet) is Component tab)
+                foreach (var label in tab.GetComponentsInChildren<UIHotkeySkin>())
+                    if (label.text.Length != 0) keys.Add(Clean(KeyNames.Fill(label.text)).Replace("[", "").Replace("]", "").Replace(" | ", "; "));
             foreach (var bar in window.GetComponentsInChildren<FrameworkScroller>())
             {
                 // What belongs to the focused row, or to the tab around it, is gone from the bar once the focus gets there.
