@@ -1,0 +1,6 @@
+# What bridge.py has to know of this folder. Paths are from here.
+play = "play"  # everything a test game writes
+
+[mods]  # a folder in the game's Mods, and where it comes from
+QudBridge = "QudBridge"
+OccularMutation = "../../OccularMutation"

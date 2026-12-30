@@ -21,6 +21,7 @@ Caves of Qud compiles a mod's C# files itself when it loads them, so the release
 | `scripts/Package-Release.ps1` | Builds all release downloads. |
 | `dev/make_sounds.py` | Generates the footstep, splash and wall sounds. |
 | `dev/SurroundingsChecks.csproj` | A console program that checks the wording and rules of the surroundings announcements without starting the game. |
+| `dev/bridge/` | A mod and a script that test this one in the running game, without a window. `dev/bridge/README.md` says how. |
 | `dev/SpeechCheck.csproj` | A console program that speaks one sentence through Prism without starting the game. |
 
 ## Building
