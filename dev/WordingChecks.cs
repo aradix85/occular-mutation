@@ -46,6 +46,9 @@ internal static class WordingChecks
         Same("a tick", "Checked, waterskin", SpokenText.ForOutput("[\u221a] waterskin"));
         Same("no tick", "Unchecked, Joppa", SpokenText.ForOutput("[ ] Joppa"));
         Same("a key between brackets is no tick", "[Space] Continue", SpokenText.ForOutput("[Space] Continue"));
+        Same("what a mod writes behind a name", "[cross-type]", SpokenText.After("    {{w|dagger}} [{{B|B}}] {{Y|[cross-type]}}", "[{{B|B}}]"));
+        Same("nothing behind the name", "", SpokenText.After("{{G|*}}Right Hand", "Right Hand"));
+        Same("a name that was cut short", null, SpokenText.After("A long note about a pl...", "A long note about a place"));
         Same("a list bullet is dropped, an accent stays", "Night vision\nù-shaped", SpokenText.ForOutput("\u00f9 Night vision\nù-shaped"));
     }
 
