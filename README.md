@@ -179,7 +179,7 @@ When you've chosen a target:
 - **Enter** walks there too, and then does what fits: a chest opens, a thing is picked up, somebody is spoken to.
 - **F3** shows the whole list as a menu, where Enter does the same.
 
-**Marked places** lists places from your journal within three zones, with their distance in zones. Choosing one walks to the edge of the zone on that side; step across and choose again, or travel on the world map.
+**Marked places** lists places from your journal within three zones, with their distance in zones. Enter walks to the edge of the zone on that side; step across and choose again, or travel on the world map.
 
 To understand the space around you, **F7** reads the eight squares next to you, and **Shift+F7** reads how far each direction stays open. A square called "dark" has nothing lighting it; "out of sight" means something is in the way. **Ctrl+F7** puts it into words, such as "Small room, 3 by 3. One exit, door east. Chest, 1 north. Well lit." **F6** gives your column and row. Columns and rows count from 1 in the northwest corner, so column 1 is the west edge and row 1 the north edge.
 
