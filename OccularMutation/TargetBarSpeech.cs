@@ -8,14 +8,15 @@ using static OccularMutation.SpokenText;
 
 namespace OccularMutation
 {
-    // The bar shown while looking, aiming and choosing. Most of it names keys, which stay the same and are read on request.
-    // What carries a figure can change under the player's hands: ways of firing and when they are ready, how wide an effect
-    // is, which of the things on a square is looked at, whether the view is locked.
+    // The bar shown while looking, aiming and choosing. Most of it names keys, which are read on request. What can change
+    // under the player's hands is said when it does: the ways of firing and when they are ready, whether the target is
+    // marked, how wide an effect is, and whether the view is locked while looking.
     [HarmonyPatch(typeof(PickTargetWindow), nameof(PickTargetWindow.Update))]
     internal static class TargetBarSpeech
     {
-        // "2 - Wounding Fire" has only a space before it, everything else a bar.
-        private static readonly Regex division = new Regex(@"\s*\|\s*|\s+(?=\S+ - )");
+        // A bar divides the parts, but "2 - Wounding Fire" follows the one before it with a space or nothing.
+        private static readonly Regex division = new Regex(@"\s*\|\s*|\s*(?=\b\w+ - )|\s+(?=\[)");
+        private static readonly Regex state = new Regex(@"^\w+ - |^marked target|^radius|^entire map|^(\(.*\) )?(Unl|L)ock$");
         private static string last = "";
 
         [HarmonyPostfix]
@@ -38,7 +39,12 @@ namespace OccularMutation
         internal static string Current => last.Length == 0 ? null : string.Join(", ", Parts(Clean(last)));
 
         internal static string News(string before, string after, bool whole) =>
-            string.Join(", ", Parts(after).Where(part => whole || (part.Any(char.IsDigit) && !Parts(before).Contains(part))));
+            string.Join(", ", Parts(after).Where(part => whole || (state.IsMatch(part) && !Parts(before).Contains(part)))
+                .Select(part => Worded(part, before.Length == 0)).Where(part => part != null));
+
+        // The bar names what the key will do next, so "Unlock" means that the view is locked. Said when it changes, not on opening.
+        private static string Worded(string part, bool opening) =>
+            !part.EndsWith("ock") ? part : opening ? null : part.EndsWith("Unlock") ? "Locked" : "Unlocked";
 
         private static IEnumerable<string> Parts(string text) => division.Split(text).Where(part => part.Length > 0);
     }
