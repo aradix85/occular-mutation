@@ -126,11 +126,21 @@ namespace OccularMutation
                 cell.ParentZone.CalculateLOS(from, cell.X, cell.Y) ? "dark" : "out of sight";
         }
 
+        // All that Qud would list of a square, the uppermost first; where that is nothing, what is seen there.
+        private static string Things(Cell cell)
+        {
+            var names = new List<string>();
+            if (cell != null && cell.IsVisible() && cell.IsLit())
+                foreach (var obj in cell.Objects)
+                    if (obj.HasPart("Description") && obj.ShouldShowInNearbyItemsList() && !names.Contains(Clean(obj.DisplayName))) names.Insert(0, Clean(obj.DisplayName));
+            return names.Count == 0 ? VisibleTile(cell) : string.Join(" and ", names);
+        }
+
         private static string Adjacent(Cell cell)
         {
             var tiles = new string[compass.Length];
             for (int i = 0; i < tiles.Length; i++)
-                tiles[i] = compass[i] + ", " + VisibleTile(cell.ParentZone.GetCell(cell.X + dx[i], cell.Y + dy[i]));
+                tiles[i] = compass[i] + ", " + Things(cell.ParentZone.GetCell(cell.X + dx[i], cell.Y + dy[i]));
             return string.Join(". ", tiles);
         }
 
