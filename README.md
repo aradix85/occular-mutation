@@ -151,7 +151,7 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | Home | Start guidance to the selected target, or stop it. |
 | End | Speak the way to the guided or selected target. |
 | Delete | Walk to the selected target automatically. Any key stops the walk. |
-| F3 | The current list as a menu. Choosing something walks there and does what fits: open a chest, pick something up, talk, use. An enemy is looked at instead. |
+| F3 | The current list as a menu, on the target you had selected. Choosing something walks there and does what fits: open a chest, pick something up, talk, use. An enemy is looked at instead. |
 | F4 | Repeat: reads the tutorial instruction, the open popup, the selected menu row with its details, or else the last thing said. |
 | F6 | Your location and status: the zone, your column and row, health, effects, food and water, level and experience, carried weight, money, temperature and time of day. |
 | Shift+F6 | Light and time: the part of the day, how far you can see and by what light, when dawn or dusk will change it, and whether your torch is lit. |
