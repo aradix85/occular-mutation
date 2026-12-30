@@ -8,11 +8,11 @@ using XRL.World;
 
 namespace OccularMutation
 {
-    // Some things Qud only shows as words that float up from a creature, such as "*long sword broken*".
+    // Some things Qud only shows as words that float up from a creature, such as "*long sword broken*" or "*mobility impaired*".
     [HarmonyPatch]
     internal static class FloatingSpeech
     {
-        private static readonly Regex word = new Regex(@"\p{L}{4,}");
+        private static readonly Regex word = new Regex(@"\p{L}{4,}"), vowel = new Regex("[aeiouy]", RegexOptions.IgnoreCase);
         private static readonly List<string> shown = new List<string>();
 
         [HarmonyTargetMethods]
@@ -22,10 +22,12 @@ namespace OccularMutation
         [HarmonyPostfix]
         private static void Shown(GameObject __instance, string Text)
         {
-            if (__instance.IsPlayer()) shown.Add(SpokenText.Clean(Text).Trim('*', ' '));
+            string text = SpokenText.Clean(Text).Trim('*', ' ');
+            if (__instance.IsPlayer()) shown.Add(text);
+            else if (word.IsMatch(text) && __instance.IsVisible()) shown.Add(__instance.DisplayNameOnlyStripped + ": " + text);
         }
 
-        // What floated up from the player since the previous call and was not said in other words.
+        // What floated up since the previous call and was not said in other words.
         internal static string TakeUnsaid(List<string> said)
         {
             string result = Unsaid(shown, said);
@@ -38,9 +40,15 @@ namespace OccularMutation
 
         private static bool HoldsWords(string line, string text)
         {
-            foreach (Match match in word.Matches(text))
-                if (line.IndexOf(match.Value, StringComparison.OrdinalIgnoreCase) < 0) return false;
-            return true;
+            var held = word.Matches(line).Cast<Match>().Select(match => Stem(match.Value)).ToHashSet();
+            return word.Matches(text).Cast<Match>().All(match => held.Contains(Stem(match.Value)));
+        }
+
+        // The first letter and the next consonants, which the forms of an English word share: broken and breaks, rusted and rusts.
+        private static string Stem(string word)
+        {
+            string stem = word.Substring(0, 1) + vowel.Replace(word.Substring(1), "");
+            return stem.Substring(0, Math.Min(3, stem.Length)).ToLowerInvariant();
         }
     }
 }
