@@ -175,9 +175,9 @@ When you've chosen a target:
 - **Delete** walks there with the game's own pathfinding. It stops when something interesting happens, such as a hostile creature coming into view, and any key stops it.
 - **Home** guides you there step by step instead. After each step you hear how far there is still to go. Press Home again to stop. You hear "Arrived" when you get there.
 - **End** tells you the way again at any time.
-- **F3** lists the whole category as a menu, which is quicker when there is a lot to choose from.
+- **F3** shows the whole list as a menu. Choosing something there walks to it and does what fits: a chest opens, a thing is picked up, somebody is spoken to.
 
-The **map notes** category lists places from your journal within three zones, with their distance in zones. Reach them through the world map.
+**Marked places** lists places from your journal within three zones, with their distance in zones. Choosing one walks to the edge of the zone on that side; step across and choose again, or travel on the world map.
 
 To understand the space around you, **F7** reads the eight squares next to you, and **Shift+F7** reads how far each direction stays open. A square called "dark" has nothing lighting it; "out of sight" means something is in the way. **Ctrl+F7** puts it into words, such as "Small room, 3 by 3. One exit, door east. Chest, 1 north. Well lit." **F6** gives your column and row. Columns and rows count from 1 in the northwest corner, so column 1 is the west edge and row 1 the north edge.
 
