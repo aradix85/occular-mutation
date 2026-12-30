@@ -403,21 +403,20 @@ namespace OccularMutation
             return counts.Count == 0 ? null : "Cost " + string.Join(", ", counts);
         }
 
-        // What a recipe needs besides bits: below "| Ingredients |" in the detail pane, and since 2.0.213 below "| Liquid |". A check stands
-        // before what the player carries and an X before what is missing. Not cleaned as a whole: that makes a word of the check.
+        // What a recipe needs besides bits. The detail pane has the bits below its first heading, "| Bit Cost |", then "| Ingredients |" and
+        // since 2.0.213 "| Liquid |". A check stands before what the player carries and an X before what is missing. Not cleaned as a whole:
+        // that makes a word of the check.
         internal static string Needed(string pane)
         {
-            string title = null;
-            List<string> things = new List<string>(), liquids = new List<string>();
+            var parts = new List<(string Title, List<string> Needs)>();
             foreach (var raw in ConsoleLib.Console.ColorUtility.StripFormatting(pane).Split('\n'))
             {
                 string line = raw.Trim();
                 if (line.Length == 0) continue;
-                if (line[0] == '|') title = line.Trim('|', ' ');
-                else if (title == "Ingredients") things.Add(Need(line));
-                else if (title == "Liquid") liquids.Add(Need(line));
+                if (line[0] == '|') parts.Add((line.Trim('|', ' '), new List<string>()));
+                else if (parts.Count > 1) parts[parts.Count - 1].Needs.Add(Need(line));
             }
-            return Join(things.Count == 0 ? null : "Ingredients: " + string.Join("; ", things), liquids.Count == 0 ? null : "Liquid: " + string.Join("; ", liquids));
+            return Join(parts.ConvertAll(part => part.Needs.Count == 0 ? null : part.Title + ": " + string.Join("; ", part.Needs)).ToArray());
         }
 
         private static string Need(string line) => line == "-or-" ? "or" : line[0] == 'û' || line[0] == '✓' ? Clean(line.Substring(1)) + ", carried"
