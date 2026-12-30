@@ -29,6 +29,7 @@ namespace OccularMutation
         private static WindowBase lastWindow;
         private static string lastView;
         private static string lastPanel;
+        private static UITextSkin screenTitle;
         private static string lastTotals;
         private static string lastPoints;
         private static string lastMode;
@@ -158,6 +159,13 @@ namespace OccularMutation
             else if (window is PickGameObjectScreen picker) panel = Label(picker.titleText);
             else if (window is CyberneticsTerminalScreen terminal && terminal.displayScroller.choices.Count > 0 &&
                 terminal.displayScroller.choices[0] is CyberneticsTerminalLineData intro) panel = Join(Clean(intro.Text), Label(terminal.footerTextSkin));
+            else
+            {
+                // On each of Qud's full screens the title is a label with this name. Ended runs and achievements share a screen, so it can change.
+                if (window != lastWindow) screenTitle = window == null ? null
+                    : System.Array.Find(window.GetComponentsInChildren<UITextSkin>(true), label => label.name == "header");
+                panel = Label(screenTitle);
+            }
             string heading = status ? pendingTitle : null;
             if (lastWindow != window || panel != lastPanel) heading = Join(heading, panel);
             if (RebindSpeech.Outcome != null) heading = Join(RebindSpeech.Outcome, heading);
@@ -235,9 +243,11 @@ namespace OccularMutation
             string detail = null;
             string points = null;
             string view = null;
+            string keys = SkippedKeys(lastWindow);
             if (statusWindow != null && lastFocus.IsInside(statusWindow.screenGlobalContext))
             {
                 var tab = CharacterSheetSpeech.Tab(statusWindow);
+                keys = SkippedKeys(statusWindow);
                 // Rows don't say which of the two views they are in.
                 if (Slot(lastFocus)?.showCybernetics == true) view = "Cybernetics";
                 // Only a row has details. On a tab, filter or search field, the panes still show the last row's.
@@ -248,7 +258,23 @@ namespace OccularMutation
             else if (lastWindow is TradeScreen trade) detail = TradeTotals(trade);
             var (item, compared) = Item(lastFocus);
             if (item != null) detail = Join(Description(item, compared), detail);
-            return Join(lastPanel, view, lastText, detail, points);
+            return Join(lastPanel, view, lastText, detail, points, keys);
+        }
+
+        // The keys at the bottom of a screen that the arrows pass over. They tell what else can be done, often with the focused row.
+        private static string SkippedKeys(WindowBase window)
+        {
+            if (window == null) return null;
+            var keys = new List<string>();
+            foreach (var bar in window.GetComponentsInChildren<FrameworkScroller>())
+                for (int i = 0; i < bar.choices.Count; i++)
+                {
+                    if (!(bar.choices[i] is MenuOption option) || option.InputCommand == "NavigationXYAxis") continue;
+                    if (!bar.scrollContext.disabled && bar.scrollContext.GetContextAt(i)?.disabled != true) continue;
+                    string key = string.IsNullOrEmpty(option.InputCommand) ? KeyNames.Name(option.KeyDescription, false) : KeyNames.For(option.InputCommand);
+                    if (key.Length != 0) keys.Add(Clean(option.Description) + ", " + key);
+                }
+            return keys.Count == 0 ? null : "Keys: " + string.Join("; ", keys);
         }
 
         // Holding Alt on an item opens its description, beside the item Qud compares it with. Both are read as Qud shows them.
