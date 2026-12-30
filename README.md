@@ -250,7 +250,7 @@ The **Build Summary** at the end opens on its first card. Left and Right read wh
 
 ## Menus, items and trading
 
-Moving through any list reads the selected item and its position. Popups read their title, text and first choice. When you type a name, each character is read back. Screens say their title when they open. **F4** ends with the keys at the bottom of the screen that the arrows skip, such as those that sort or search your abilities.
+Moving through any list reads the selected item and its position. Popups read their title, text and first choice. When you type a name, each character is read back. In Help (F1) Up and Down read a topic piece by piece and go on to the next one, Left goes to the list of topics, and Space collapses one. Screens say their title when they open. **F4** ends with the keys at the bottom of the screen that the arrows skip, such as those that sort or search your abilities.
 
 - **Inventory and containers** announce each category as you move into it.
 - **Other mods** can add words to a row, such as how an item compares with yours. They are read with the row.
