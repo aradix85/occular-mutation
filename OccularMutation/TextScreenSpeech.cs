@@ -78,7 +78,7 @@ namespace OccularMutation
                     bright |= drawn && char.IsLetter(shown.Char) && shown.Foreground == ColorUtility.ColorMap['C'];
                 }
                 var parts = Regex.Split(text.ToString(), @"\s*\t\s*|\s{2,}").Where(part => word.IsMatch(part)).ToList();
-                if (parts.Count > 0) rows.Add((string.Join(", ", parts), bright || parts[0].StartsWith(">")));
+                if (parts.Count > 0) rows.Add((string.Join(", ", parts.Select(part => part.Trim('[', ']', ' '))), bright || parts[0].StartsWith(">")));
             }
             return rows;
         }
