@@ -151,7 +151,8 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | Home | Start guidance to the selected target, or stop it. |
 | End | Speak the way to the guided or selected target. |
 | Delete | Walk to the selected target automatically. Any key stops the walk. |
-| F3 | The current list as a menu, on the target you had selected. Choosing something walks there and does what fits: open a chest, pick something up, talk, use. An enemy is looked at instead. |
+| Enter | Walk to the selected target and do what fits there: open a chest, pick something up, talk, use. An enemy is looked at instead. |
+| F3 | The current list as a menu, on the target you had selected. Enter does the same there. |
 | F4 | Repeat: reads the tutorial instruction, the open popup, the selected menu row with its details, or else the last thing said. |
 | F6 | Your location and status: the zone, your column and row, health, effects, food and water, level and experience, carried weight, money, temperature and time of day. |
 | Shift+F6 | Light and time: the part of the day, how far you can see and by what light, when dawn or dusk will change it, and whether your torch is lit. |
@@ -175,7 +176,8 @@ When you've chosen a target:
 - **Delete** walks there with the game's own pathfinding. It stops when something interesting happens, such as a hostile creature coming into view, and any key stops it.
 - **Home** guides you there step by step instead. After each step you hear how far there is still to go. Press Home again to stop. You hear "Arrived" when you get there.
 - **End** tells you the way again at any time.
-- **F3** shows the whole list as a menu. Choosing something there walks to it and does what fits: a chest opens, a thing is picked up, somebody is spoken to.
+- **Enter** walks there too, and then does what fits: a chest opens, a thing is picked up, somebody is spoken to.
+- **F3** shows the whole list as a menu, where Enter does the same.
 
 **Marked places** lists places from your journal within three zones, with their distance in zones. Choosing one walks to the edge of the zone on that side; step across and choose again, or travel on the world map.
 

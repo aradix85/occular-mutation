@@ -12,7 +12,8 @@ namespace OccularMutation
 {
     // The locator follows the layout other screen reader mods use: Page Up and Page Down step
     // through nearby targets, Ctrl with them changes the category, Home toggles walking guidance,
-    // End speaks the way to the target, and Delete autowalks. F3 opens the category as a menu; Insert is left to screen readers.
+    // End speaks the way to the target, and Delete autowalks. Enter autowalks and does there what fits, on the map as in the menu
+    // that F3 makes of the list. Insert is left to screen readers.
     [HarmonyPatch(typeof(CommandEvent), nameof(CommandEvent.Send), new[] { typeof(GameObject), typeof(string),
         typeof(GameObject), typeof(Cell), typeof(int), typeof(bool), typeof(bool), typeof(GameObject) })]
     internal static class NearbyNavigation
@@ -136,7 +137,8 @@ namespace OccularMutation
                 case "OccularMutationPreviousCategory": if (from != null) ChangeCategory(Actor, from, -1); break;
                 case "OccularMutationGuide": if (from != null) ToggleGuidance(Actor, from); break;
                 case "OccularMutationWhere": if (from != null) Where(Actor, from); break;
-                case "OccularMutationAutowalk": if (from != null) Autowalk(Actor, from); break;
+                case "OccularMutationAutowalk": if (from != null) Autowalk(Actor, from, act: false); break;
+                case "OccularMutationAct": if (from != null) Autowalk(Actor, from, act: true); break;
                 default: return true;
             }
             __result = true;
@@ -237,7 +239,7 @@ namespace OccularMutation
             Speak(TutorialSpeech.Guidance(from) ?? Join("Nothing selected", string.IsNullOrEmpty(key) ? null : key + " chooses a target"));
         }
 
-        private static void Autowalk(GameObject player, Cell from)
+        private static void Autowalk(GameObject player, Cell from, bool act)
         {
             if (Walking())
             {
@@ -253,7 +255,8 @@ namespace OccularMutation
             var target = Target(player, from);
             if (target == null) { Speak(CategoryName(from) + ": nothing found"); return; }
             taking = null;
-            Guide(target, from, true);
+            if (act) Act(target, from);
+            else Guide(target, from, true);
         }
 
         private static void Guide(Destination target, Cell from, bool walk)
