@@ -133,6 +133,15 @@ namespace OccularMutation
             return ForOutput(ColorUtility.StripFormatting(NameBits(text))).Trim();
         }
 
+        // What stands in a text behind a part of it, or null when that part isn't there.
+        internal static string After(string text, string own)
+        {
+            text = Clean(text);
+            own = Clean(own);
+            int at = own.Length == 0 ? -1 : text.IndexOf(own, System.StringComparison.Ordinal);
+            return at < 0 ? null : text.Substring(at + own.Length).Trim();
+        }
+
         internal static string Join(params string[] parts)
         {
             var result = new StringBuilder();
