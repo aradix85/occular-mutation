@@ -99,6 +99,7 @@ namespace OccularMutation
                 lastFocus = null;
                 pendingFocus = null;
                 pendingDescription = null;
+                lastLone = null;
                 // After a popup the row is read again, and not what the screen is called.
                 if (popup) return;
                 lastWindow = null;
@@ -248,7 +249,10 @@ namespace OccularMutation
         private static string Describe(FrameworkContext lone)
         {
             string text = DescribeRow(lone.GetComponent<IFrameworkControl>(), lone.context);
-            return text.Length == 0 ? Labels(lone) : text;
+            if (text.Length == 0) text = Labels(lone);
+            // Qud writes a text with keys in it on a label of another kind.
+            if (text.Length == 0) text = Clean(KeyNames.Fill(lone.GetComponentInChildren<UIHotkeySkin>()?.text ?? ""));
+            return text;
         }
 
         // What takes the focus outside a list, such as the checkbox beside the search field of the options.
