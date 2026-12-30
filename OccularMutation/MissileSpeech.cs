@@ -25,6 +25,7 @@ namespace OccularMutation
         }
 
         private static volatile Session session;
+        private static readonly System.Reflection.FieldInfo locked = AccessTools.Field(typeof(MissileWeapon), "LockActive");
         private static int throwing;
 
         [HarmonyPrefix, HarmonyPatch(typeof(Combat), nameof(Combat.ThrowWeapon))]
@@ -42,7 +43,7 @@ namespace OccularMutation
             string item = Projectile == null || Projectile.IsPlayer() ? (throwing > 0 ? null : Weapons()) : Projectile.DisplayNameOnlyStripped;
             string action = Join(throwing > 0 ? "Throw" : "Fire", item);
             // Bows and guns report 999, Qud's unlimited range.
-            session = new Session { Introduction = Join(action, Range < UnlimitedRange ? "Range " + Range : null), Range = Range };
+            session = new Session { Introduction = Join(action, Range < UnlimitedRange ? "Range " + Range : null, TargetSpeech.Lock((bool)locked.GetValue(null))), Range = Range };
         }
 
         [HarmonyFinalizer, HarmonyPatch(typeof(MissileWeapon), nameof(MissileWeapon.ShowPicker))]
@@ -78,13 +79,12 @@ namespace OccularMutation
             var points = Zone.Line(fromX, fromY, x, y, readOnly);
             var current = session;
             if (current == null) return points;
-            bool arrow = current.Arrow;
-            current.Arrow = false;
             if (x == current.X && y == current.Y)
             {
-                if (arrow) GameManager.Instance.uiQueue.queueTask(() => SpeechWish.Announce(TargetSpeech.Stayed, true));
+                TargetSpeech.Stay(ref current.Arrow);
                 return points;
             }
+            current.Arrow = false;
             current.X = x;
             current.Y = y;
             try { Describe(current, points); }
@@ -101,22 +101,24 @@ namespace OccularMutation
             if (cell == null) return;
             int distance = Math.Max(0, points.Count - 1);
             var blockers = new List<string>();
-            for (int i = 1; i < points.Count - 1; i++)
+            // A confused player sees nobody marked, and no cover.
+            bool clear = !player.IsConfused;
+            for (int i = 1; clear && i < points.Count - 1; i++)
             {
                 var step = zone.GetCell(points[i].X, points[i].Y);
-                if (step == null || !step.IsVisible()) continue;
+                if (step == null || !step.IsVisible() || !step.IsLit()) continue;
                 var obstacle = step.GetCombatTarget(player, IgnoreFlight: true, Phase: 5, AllowInanimate: false);
                 if (obstacle != null && obstacle.IsVisible()) blockers.Add(obstacle.DisplayNameOnlyStripped);
             }
             float cover = 0f;
-            if (distance > 0)
+            if (distance > 0 && clear)
             {
                 var path = MissileWeapon.CalculateMissilePath(zone, from.X, from.Y, cell.X, cell.Y, IncludeStart: false,
                     IncludeCover: true, MapCalculated: true, Actor: player);
                 if (path?.Cover != null && path.Cover.Count > 0) cover = path.Cover[Math.Min(path.Cover.Count - 1, distance - 1)];
             }
             string text = Join(current.Introduction, ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y), Aimed(cell, player),
-                distance > current.Range ? "Out of range" : null, blockers.Count == 0 ? null : "In the way: " + string.Join(", ", blockers), distance > 0 ? CoverBand(cover) : null);
+                distance > current.Range ? "Out of range" : null, blockers.Count == 0 ? null : "In the way: " + string.Join(", ", blockers), distance > 0 && clear ? CoverBand(cover) : null);
             current.Introduction = null;
             GameManager.Instance.uiQueue.queueTask(() =>
             {
@@ -124,10 +126,19 @@ namespace OccularMutation
             });
         }
 
-        internal static string Aimed(Cell cell, GameObject player)
+        // Who is aimed at on that square, as far as the player perceives anybody there. Qud passes over one that is camouflaged.
+        internal static GameObject Target(Cell cell, GameObject player, Predicate<GameObject> sensed = null)
         {
-            var target = cell.IsVisible() ? cell.GetCombatTarget(player, IgnoreFlight: true, Phase: 5, AllowInanimate: false) : null;
-            if (target == null || !target.IsVisible()) return ExplorationSpeech.VisibleTile(cell);
+            var target = cell.GetCombatTarget(player, IgnoreFlight: true, Phase: 5, AllowInanimate: false);
+            if (target == null || target.HasProperty("HideCon")) return null;
+            return (cell.IsLit() && target.IsVisible()) || sensed?.Invoke(target) == true ? target : null;
+        }
+
+        internal static string Aimed(Cell cell, GameObject player, Predicate<GameObject> sensed = null)
+        {
+            var target = Target(cell, player, sensed);
+            if (target == null) return ExplorationSpeech.VisibleTile(cell);
+            if (target == player) return "you";
             var description = target.GetPart<Description>();
             return Join(target.DisplayNameOnlyStripped, Clean(Strings.WoundLevel(target)), Clean(description?.GetFeelingDescription()),
                 Clean(description?.GetDifficultyDescription()));

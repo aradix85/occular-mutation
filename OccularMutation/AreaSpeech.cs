@@ -29,16 +29,18 @@ namespace OccularMutation
 
         private static int Length(int radius, int range) => radius > 0 ? radius : range;
 
-        internal static string Describe(PickTarget.PickStyle style, int radius, int range, Cell from, Cell to, List<Point> line)
+        internal static string Describe(PickTarget.PickStyle style, int radius, int range, Cell from, Cell to, List<Point> line, Predicate<GameObject> sensed)
         {
+            var squares = Squares(style, radius, range, from, to, line).Where(cell => cell != null).Distinct().ToList();
             int away = Math.Max(Math.Abs(to.X - from.X), Math.Abs(to.Y - from.Y));
             bool beyond = style == PickTarget.PickStyle.Line ? line.Count - 1 > Length(radius, range)
-                : style != PickTarget.PickStyle.Cone && style != PickTarget.PickStyle.Circle && away > range;
+                : style == PickTarget.PickStyle.Cone ? to != from && !squares.Contains(to) : style != PickTarget.PickStyle.Circle && away > range;
             string reach = beyond ? "Out of range" : null;
             // A confused player sees no creatures marked.
             if (The.Player.IsConfused) return reach;
-            var caught = Squares(style, radius, range, from, to, line).Where(cell => cell != null && cell != to && cell.IsVisible() && cell.IsLit())
-                .Distinct().SelectMany(cell => cell.Objects).Where(obj => obj.IsCombatObject() && obj.IsVisible()).ToList();
+            var aimed = MissileSpeech.Target(to, The.Player, sensed);
+            var caught = squares.SelectMany(cell => cell.Objects).Where(obj => obj != aimed && obj.IsCombatObject() && !obj.HasProperty("HideCon") &&
+                ((obj.CurrentCell.IsLit() && obj.IsVisible()) || sensed?.Invoke(obj) == true)).ToList();
             var hostile = caught.FindAll(obj => obj.IsHostileTowards(The.Player)).ConvertAll(obj => obj.DisplayNameOnlyStripped);
             var others = caught.FindAll(obj => !obj.IsHostileTowards(The.Player)).ConvertAll(obj => obj.IsPlayer() ? "you" : obj.DisplayNameOnlyStripped);
             return SpokenText.Join(reach, Caught(style == PickTarget.PickStyle.Line ? "on the line" : "in the area", hostile, others));
