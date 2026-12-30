@@ -104,7 +104,7 @@ namespace OccularMutation
                 health = (band == 2 ? "Critical health, " : "Low health, ") + player.hitpoints + " of " + player.baseHitpoints;
             var effects = ExplorationSpeech.EffectNames(player);
             string changes = newPlayer ? null : EffectChanges(lastEffects, effects, messages);
-            string sighted = world ? null : Sightings(cell, player, newZone, messages);
+            string sighted = world ? null : Sightings(cell, player, newZone, walking);
             // Reaching the world map does not start a turn, so its first step can arrive as a zone change.
             string guidance = NearbyNavigation.OnTurn(cell, moved || newZone);
             lastPlayer = player;
@@ -130,9 +130,19 @@ namespace OccularMutation
         // Where each hostile creature in view was last seen.
         private static readonly Dictionary<GameObject, Cell> hostiles = new Dictionary<GameObject, Cell>();
 
-        // Creatures that came into view since the last turn. Qud names a creature itself when it
-        // stops autoexplore or autowalk, so those already in this turn's messages are left out.
-        private static string Sightings(Cell cell, GameObject player, bool newZone, List<string> messages)
+        // Creatures that Qud named itself since the last turn, when it stopped autoexplore or autowalk for them.
+        private static readonly HashSet<GameObject> named = new HashSet<GameObject>();
+
+        [HarmonyLib.HarmonyPatch(typeof(GameObject), nameof(GameObject.GenerateSpotMessage))]
+        internal static class Spotted
+        {
+            [HarmonyLib.HarmonyPostfix]
+            private static void Named(GameObject who) => named.Add(who);
+        }
+
+        // Creatures that came into view since the last turn. Autoexplore and autowalk lead past corners, so whoever
+        // was in view on the way counts as in view until the walk ends.
+        private static string Sightings(Cell cell, GameObject player, bool newZone, bool walking)
         {
             string mode = Options.GetOption(SightingsOption, "Hostile");
             var seen = new HashSet<GameObject>();
@@ -143,12 +153,17 @@ namespace OccularMutation
                 if (obj.CurrentCell == null || !obj.CurrentCell.IsLit() || !obj.IsCreature) continue;
                 seen.Add(obj);
                 if ((newZone || !lastSeen.Contains(obj)) && (mode == "All" || (mode == "Hostile" && obj.IsHostileTowards(player))) &&
-                    !messages.Exists(line => line.IndexOf(obj.DisplayNameOnlyStripped, StringComparison.OrdinalIgnoreCase) >= 0))
-                    arrivals.Add(obj);
+                    !named.Contains(obj)) arrivals.Add(obj);
             }
-            lastSeen = seen;
-            string lost = mode == "Off" ? null : Lost(cell, seen, newZone, messages);
-            hostiles.Clear();
+            named.Clear();
+            bool passing = walking && !newZone;
+            string lost = mode == "Off" || newZone || passing ? null : Lost(cell, seen);
+            if (passing) lastSeen.UnionWith(seen);
+            else
+            {
+                lastSeen = seen;
+                hostiles.Clear();
+            }
             foreach (var obj in seen) if (obj.IsHostileTowards(player)) hostiles[obj] = obj.CurrentCell;
             if (arrivals.Count == 0) return lost;
             arrivals.Sort((a, b) => a.DistanceTo(player).CompareTo(b.DistanceTo(player)));
@@ -157,18 +172,15 @@ namespace OccularMutation
         }
 
         // Hostile creatures that are still about but can't be seen any more. Qud says so itself about the current target.
-        private static string Lost(Cell cell, HashSet<GameObject> seen, bool newZone, List<string> messages)
+        private static string Lost(Cell cell, HashSet<GameObject> seen)
         {
-            if (newZone) return null;
             var lost = new List<string>();
             foreach (var entry in hostiles)
             {
                 var obj = entry.Key;
                 if (seen.Contains(obj) || obj == Sidebar.CurrentTarget || !obj.IsValid() || obj.IsInGraveyard() ||
                     obj.CurrentCell?.ParentZone != cell.ParentZone) continue;
-                string name = obj.DisplayNameOnlyStripped;
-                if (messages.Exists(line => line.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0)) continue;
-                lost.Add(name + ", last " + ExplorationSpeech.Offset(entry.Value.X - cell.X, entry.Value.Y - cell.Y));
+                lost.Add(obj.DisplayNameOnlyStripped + ", last " + ExplorationSpeech.Offset(entry.Value.X - cell.X, entry.Value.Y - cell.Y));
             }
             return LostSight(lost);
         }
