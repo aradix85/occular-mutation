@@ -26,6 +26,7 @@ namespace OccularMutation
         private static WindowBase lastWindow;
         private static string lastView;
         private static string lastPanel;
+        private static UITextSkin screenTitle;
         private static string lastTotals;
         private static string lastPoints;
         private static string lastMode;
@@ -98,16 +99,20 @@ namespace OccularMutation
             nextRead = Time.unscaledTime + 0.15f;
             string text = active is FrameworkSearchInput.SearchContext search
                 ? Join("Search", string.IsNullOrEmpty(search.inputText) ? "Blank" : search.inputText) : "";
+            WindowBase owner = null;
             if (buttons.TryGetValue(active, out var button) && button != null && button.navigationContext == active)
+            {
+                owner = button.GetComponentInParent<WindowBase>();
                 text = Join(Clean(button.menuOption?.Description), "Button");
+            }
             var row = text.Length == 0 ? FocusedRow(active) : null;
             if (row != null)
             {
-                var owner = row.GetComponentInParent<WindowBase>();
-                if (owner != null) window = owner;
+                owner = row.GetComponentInParent<WindowBase>();
                 text = DescribeRow(row.FrameworkControl, active);
                 if (text.Length == 0) text = RowLabels(row);
             }
+            if (owner != null) window = owner;
             bool status = statusWindow != null && active != null && active.IsInside(statusWindow.screenGlobalContext);
             var list = CharacterCreationSpeech.FocusedList(active);
             int index = list?.selectedPosition ?? -1;
@@ -117,7 +122,7 @@ namespace OccularMutation
                 if (data is ButtonBar.ButtonBarButtonData tab) text = Join(Clean(tab.label), "Tab");
                 else if (data is SaveInfoData save && save.SaveGame != null)
                     text = Join(Clean(save.SaveGame.Name), Clean(save.SaveGame.Description), Clean(save.SaveGame.Info),
-                        "Last saved " + save.SaveGame.SaveTime);
+                        "Last saved " + save.SaveGame.SaveTime, row?.FrameworkControl is SaveManagementRow saved && saved.modsDiffer.activeSelf ? "Mods differ" : null);
                 else if (data is PickGameObjectLineData pick) text = DescribePick(pick);
                 else if (text.Length == 0 && data is EquipmentLineData slot && slot.bodyPart != null) text = Equipment(slot);
                 else if (data is CyberneticsTerminalLineData terminalRow) text = Clean(terminalRow.Text);
@@ -147,6 +152,13 @@ namespace OccularMutation
             else if (window is PickGameObjectScreen picker) panel = Label(picker.titleText);
             else if (window is CyberneticsTerminalScreen terminal && terminal.displayScroller.choices.Count > 0 &&
                 terminal.displayScroller.choices[0] is CyberneticsTerminalLineData intro) panel = Clean(intro.Text);
+            else
+            {
+                // On each of Qud's full screens the title is a label with this name. Ended runs and achievements share a screen, so it can change.
+                if (window != lastWindow) screenTitle = window == null ? null
+                    : System.Array.Find(window.GetComponentsInChildren<UITextSkin>(true), label => label.name == "header");
+                panel = Label(screenTitle);
+            }
             string heading = status ? pendingTitle : null;
             if (lastWindow != window || panel != lastPanel) heading = Join(heading, panel);
             string totals = null, changedTotals = null;
@@ -222,9 +234,11 @@ namespace OccularMutation
             string detail = null;
             string points = null;
             string view = null;
+            string keys = SkippedKeys(lastWindow);
             if (statusWindow != null && lastFocus.IsInside(statusWindow.screenGlobalContext))
             {
                 var tab = CharacterSheetSpeech.Tab(statusWindow);
+                keys = SkippedKeys(statusWindow);
                 // Rows don't say which of the two views they are in.
                 if (Slot(lastFocus)?.showCybernetics == true) view = "Cybernetics";
                 // Only a row has details. On a tab, filter or search field, the panes still show the last row's.
@@ -233,7 +247,25 @@ namespace OccularMutation
             }
             else if (lastWindow is AbilityManagerScreen abilities) detail = VisibleLabel(abilities.rightSideDescriptionArea);
             else if (lastWindow is TradeScreen trade) detail = TradeTotals(trade);
-            return Join(lastPanel, view, lastText, detail, points);
+            return Join(lastPanel, view, lastText, detail, points, keys);
+        }
+
+        // The keys at the bottom of a screen that the arrows pass over. They tell what else can be done, often with the focused row.
+        // The arrows themselves and the key that chooses are the same everywhere.
+        private static string SkippedKeys(WindowBase window)
+        {
+            if (window == null) return null;
+            var keys = new List<string>();
+            string accept = ControlManager.getCommandInputDescription("Accept");
+            foreach (var bar in window.GetComponentsInChildren<FrameworkScroller>())
+                for (int i = 0; i < bar.choices.Count; i++)
+                {
+                    if (!(bar.choices[i] is MenuOption option) || option.InputCommand == "NavigationXYAxis" || option.getKeyDescription() == accept) continue;
+                    if (!bar.scrollContext.disabled && bar.scrollContext.GetContextAt(i)?.disabled != true) continue;
+                    string key = string.IsNullOrEmpty(option.InputCommand) ? KeyNames.Name(option.KeyDescription, false) : KeyNames.For(option.InputCommand);
+                    if (key.Length != 0) keys.Add(Clean(option.Description) + ", " + key);
+                }
+            return keys.Count == 0 ? null : "Keys: " + string.Join("; ", keys);
         }
 
         // Holding Alt on an item opens its description, beside the item Qud compares it with. Both are read as Qud shows them.
