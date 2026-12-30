@@ -16,6 +16,8 @@ namespace OccularMutation
     {
         private static readonly ConditionalWeakTable<NavigationContext, FrameworkUnityScrollChild> rows =
             new ConditionalWeakTable<NavigationContext, FrameworkUnityScrollChild>();
+        private static readonly ConditionalWeakTable<FrameworkUnityScrollChild, UITextSkin[]> ownLabels =
+            new ConditionalWeakTable<FrameworkUnityScrollChild, UITextSkin[]>();
         private static readonly ConditionalWeakTable<NavigationContext, EmbarkBuilderModuleBackButton> buttons =
             new ConditionalWeakTable<NavigationContext, EmbarkBuilderModuleBackButton>();
         private static NavigationContext lastFocus;
@@ -67,6 +69,11 @@ namespace OccularMutation
             buttons.Remove(context);
             buttons.Add(context, __instance);
         }
+
+        // A row is used again for other data, so only its first labels are sure to be those that Qud made it with.
+        [HarmonyPrefix, HarmonyPatch(typeof(FrameworkUnityScrollChild), nameof(FrameworkUnityScrollChild.Setup))]
+        private static void Made(FrameworkUnityScrollChild __instance) =>
+            ownLabels.GetValue(__instance, row => row.GetComponentsInChildren<UITextSkin>(true));
 
         [HarmonyPostfix, HarmonyPatch(typeof(FrameworkUnityScrollChild), nameof(FrameworkUnityScrollChild.Setup))]
         private static void Bound(FrameworkUnityScrollChild __instance, ScrollChildContext scrollContext)
@@ -311,10 +318,11 @@ namespace OccularMutation
             return parts.Count == 0 ? "" : parts.Count == 1 ? parts[0] : Join(parts.ToArray());
         }
 
-        // Each visible label in a row of Qud's own is held by one of its components. The others were put there by a mod.
+        // A label that came into a row after Qud made it, and that none of Qud's own components holds, was put there by a mod.
         private static string AddedLabels(FrameworkUnityScrollChild row)
         {
             held.Clear();
+            if (ownLabels.TryGetValue(row, out var own)) held.UnionWith(own);
             foreach (var part in row.GetComponentsInChildren<MonoBehaviour>(true))
             {
                 if (part == null || part.GetType().Assembly != typeof(UITextSkin).Assembly) continue;
