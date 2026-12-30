@@ -95,7 +95,7 @@ namespace OccularMutation
             else if (moved && world && !walking)
                 where = WorldMapSpeech.NotesAt(cell);
             else if (moved && !world && !walking)
-                here = Underfoot(cell, player);
+                here = Underfoot(cell, player, messages);
 
             // Analgesia replaces the numeric HUD readout with wound descriptions.
             int band = player.GetIntProperty("Analgesia") > 0 ? 0 : HealthBand(player.hitpoints, player.baseHitpoints);
@@ -191,17 +191,17 @@ namespace OccularMutation
             return "In view: " + string.Join("; ", parts);
         }
 
-        // Items, stairs and containers in the square the player just stepped onto. Qud says
-        // "You pass by ..." for these itself unless its terse messages option is on.
-        private static string Underfoot(Cell cell, GameObject player)
+        // Items, stairs and containers in the square the player just stepped onto, unless Qud's own
+        // "You pass by ..." named them. With its terse messages, or a mod that hides that line, it does not.
+        private static string Underfoot(Cell cell, GameObject player, List<string> messages)
         {
-            if (!IComponent<GameObject>.TerseMessages) return null;
             var names = new List<string>();
             foreach (var obj in cell.Objects)
             {
                 if (obj == player || obj.Render == null || !obj.IsVisible() || obj.IsCreature) continue;
                 if (obj.Physics?.Takeable == true || obj.HasPart("StairsUp") || obj.HasPart("StairsDown") || obj.HasPart("Container"))
-                    names.Add(Clean(obj.DisplayName));
+                    if (!messages.Exists(line => line.IndexOf(obj.DisplayNameOnlyStripped, StringComparison.OrdinalIgnoreCase) >= 0))
+                        names.Add(Clean(obj.DisplayName));
             }
             return Here(names);
         }
