@@ -48,7 +48,8 @@ namespace OccularMutation
         private static string Stem(string word)
         {
             string stem = word.Substring(0, 1) + vowel.Replace(word.Substring(1), "");
-            return stem.Substring(0, Math.Min(3, stem.Length)).ToLowerInvariant();
+            // Too few of them would make "fire" and "free" the same.
+            return (stem.Length < 3 ? word : stem.Substring(0, 3)).ToLowerInvariant();
         }
     }
 }
