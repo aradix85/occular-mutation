@@ -21,6 +21,7 @@ Occular Mutation speaks the game through your screen reader. These keys work whi
 ~OccularMutationDescribe describes this place: its shape, the ground, what is around you and the light.
 ~OccularMutationLight reads the time of day, how far you can see and what lights the way.
 ~OccularMutationCreatures names your target and the creatures within eight squares.
+~OccularMutationAbilities reads the ammunition left and your abilities, with the key of each and when it is ready.
 
 {{W|Speech and sound}}
 
