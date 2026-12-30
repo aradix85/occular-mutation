@@ -89,6 +89,7 @@ namespace OccularMutation
                 pendingFocus = null;
                 lastPanel = null;
                 pendingDescription = null;
+                lastLone = null;
                 return;
             }
             // Unity can move focus before a pooled row and its detail pane have rebound.
@@ -217,7 +218,10 @@ namespace OccularMutation
         private static string Describe(FrameworkContext lone)
         {
             string text = DescribeRow(lone.GetComponent<IFrameworkControl>(), lone.context);
-            return text.Length == 0 ? Labels(lone) : text;
+            if (text.Length == 0) text = Labels(lone);
+            // Qud writes a text with keys in it on a label of another kind.
+            if (text.Length == 0) text = Clean(KeyNames.Fill(lone.GetComponentInChildren<UIHotkeySkin>()?.text ?? ""));
+            return text;
         }
 
         // What takes the focus outside a list, such as the checkbox beside the search field of the options.
