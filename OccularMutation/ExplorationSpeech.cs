@@ -93,6 +93,9 @@ namespace OccularMutation
             foreach (var effect in player.Effects)
             {
                 if (effect == null || effect.SuppressInStageDisplay() || effect.Duration <= 0) continue;
+#if !BUILD_2_0_211
+                if (!effect.Visible) continue; // the game keeps it out of its own list
+#endif
                 string name = Clean(effect.GetDescription());
                 if (name.Length > 0 && !names.Contains(name)) names.Add(name);
             }
