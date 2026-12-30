@@ -23,6 +23,7 @@ internal static class WordingChecks
         Messages();
         Popups();
         Aiming();
+        Abilities();
         Places();
         Console.WriteLine(failed == 0 ? "All checks passed." : failed + " failed.");
         return failed == 0 ? 0 : 1;
@@ -109,6 +110,17 @@ internal static class WordingChecks
         Same("half", "Partial cover", MissileSpeech.CoverBand(0.5f));
         Same("much", "Heavy cover", MissileSpeech.CoverBand(0.8f));
         Same("a wall", "Blocked", MissileSpeech.CoverBand(1f));
+    }
+
+    private static void Abilities()
+    {
+        Same("an ability that is ready", "1, Sprint", AbilitySpeech.Ability("1", "Sprint", true, 0, null));
+        Same("one that is on and cools down", "2, Phasing, on, ready in 1 round", AbilitySpeech.Ability("2", "Phasing", true, 1, true));
+        Same("one without a key that can't be used", "Recharge, disabled", AbilitySpeech.Ability("", "Recharge", false, 5, null));
+        Same("the bar tells only what changed", "2 - Wounding Fire", TargetBarSpeech.News("1 - Suppressive Fire 2 - Wounding Fire (not marked) | Fire Missile Weapon",
+            "1 - Suppressive Fire 2 - Wounding Fire | Fire Missile Weapon", false));
+        Same("the whole bar where nothing else introduces it", "Quills, radius 3, Space-Select", TargetBarSpeech.News("", "Quills | radius 3 | Space-Select", true));
+        Same("another width", "radius 4", TargetBarSpeech.News("Quills | radius 3 | Space-Select", "Quills | radius 4 | Space-Select", false));
     }
 
     private static void Places()
