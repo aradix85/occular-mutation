@@ -225,7 +225,9 @@ On the world map the locator lists known locations, nearest first: places from y
 
 Walk into a creature to attack it with your weapon. **F8** tells you where nearby creatures are and how hurt they are.
 
-When you throw something (T) or fire a missile weapon (F), you hear what you are using and its range. Each move of the aiming cursor reads where it is, the creature there with its wounds, attitude and difficulty, whether it is out of range, what is in the way, and how much cover protects the target. Space or Enter fires, and Escape cancels. Abilities that need a target are aimed the same way.
+When you throw something (T) or fire a missile weapon (F), you hear what you are using and its range. Each move of the aiming cursor reads where it is, the creature there with its wounds, attitude and difficulty, whether it is out of range, what is in the way, and how much cover protects the target. Space or Enter fires, and Escape cancels. Abilities that need a target are aimed the same way; one that covers an area or a line also names who else is in it, enemies first and then who is not, you included.
+
+**F1** switches the lock while you aim, and you hear "Locked" or "Unlocked". While it is locked, the arrow keys go from creature to creature; unlocked, they go square by square, for aiming at the ground or a wall.
 
 Look (L) works the same way when you only want to look. Where the game has a description, you hear it with the creature's attitude, difficulty and wounds.
 
