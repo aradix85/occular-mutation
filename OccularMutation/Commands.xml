@@ -46,6 +46,9 @@
   <command ID="OccularMutationCreatures" DisplayText="Read target and nearby creatures" Category="Accessibility" Layer="Adventure">
     <keyboardBind Key="F8"/>
   </command>
+  <command ID="OccularMutationAbilities" DisplayText="Read loaded weapons and abilities with their keys" Category="Accessibility" Layer="Adventure">
+    <keyboardBind Modifier="shift" Key="F8"/>
+  </command>
   <command ID="OccularMutationToggleSounds" DisplayText="Toggle movement sounds" Category="Accessibility" Layer="Adventure">
     <keyboardBind Key="F10"/>
   </command>
