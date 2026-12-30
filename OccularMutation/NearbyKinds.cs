@@ -1,8 +1,10 @@
+using System;
 using XRL.UI;
 using XRL.World;
 using XRL.World.Capabilities;
 using XRL.World.Parts;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Settings;
 using static OccularMutation.Wording;
 
 namespace OccularMutation
@@ -12,7 +14,7 @@ namespace OccularMutation
     // The lists of the locator, in the order the keys go through them, and what goes in which. What a thing is, Qud itself is asked.
     internal static class NearbyKinds
     {
-        internal static readonly Kind[] Lists = { Kind.Loot, Kind.Creature, Kind.Enemy, Kind.Supply, Kind.Exit, Kind.Thing, Kind.Note };
+        internal static Kind[] Lists => Array.ConvertAll(Names("Lists"), name => (Kind)Enum.Parse(typeof(Kind), name));
 
         // The first list that takes it; null for what is only scenery.
         internal static Kind? Of(GameObject obj, GameObject player)

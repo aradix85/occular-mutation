@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Qud.API;
 using XRL.World;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Settings;
 using static OccularMutation.Wording;
 
 namespace OccularMutation
@@ -12,13 +13,8 @@ namespace OccularMutation
     // of interest.
     internal static class WorldMapSpeech
     {
-        private static readonly HashSet<string> biomes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "desert canyons", "salt marsh", "salt dunes", "flower fields", "jungle", "deep jungle", "hills",
-            "mountains", "banana grove", "water", "craters", "mountain stream"
-        };
-
-        internal static bool IsLandmark(string terrain) => !string.IsNullOrWhiteSpace(terrain) && !biomes.Contains(terrain.Trim());
+        internal static bool IsLandmark(string terrain) => !string.IsNullOrWhiteSpace(terrain) &&
+            !Array.Exists(Names("Biomes"), biome => biome.Equals(terrain.Trim(), StringComparison.OrdinalIgnoreCase));
 
         // Interior zones resolve to the world that contains them.
         internal static string World(Zone zone) => zone == null ? null : zone.IsWorldMap() ? zone.ZoneID : zone.ResolveZoneWorld();
@@ -116,8 +112,9 @@ namespace OccularMutation
         }
 
         // Known locations within a few zones of a local map, described by zone offset.
-        internal static List<(string Name, string Edge, JournalMapNote Note)> NearbyNotes(Zone zone, int reach = 3)
+        internal static List<(string Name, string Edge, JournalMapNote Note)> NearbyNotes(Zone zone)
         {
+            int reach = Number("PlacesWithinZones");
             var result = new List<(int Far, JournalMapNote Note)>();
             if (zone == null || zone.IsWorldMap() || zone is InteriorZone) return new List<(string, string, JournalMapNote)>();
             foreach (var note in Notes(World(zone)))

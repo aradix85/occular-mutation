@@ -10,6 +10,7 @@ using XRL.UI;
 using XRL.World;
 using XRL.World.Effects;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Settings;
 using static OccularMutation.Wording;
 
 namespace OccularMutation
@@ -215,7 +216,7 @@ namespace OccularMutation
 
         private static string Creatures(Cell cell)
         {
-            const int radius = 8;
+            int radius = Number("CreatureSquares");
             var player = The.Player;
             var nearby = cell.ParentZone.FastSquareVisibility(cell.X, cell.Y, radius, "Brain", player,
                 VisibleToPlayerOnly: true, IncludeWalls: true, skip: player);

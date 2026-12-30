@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using static OccularMutation.Settings;
 using static OccularMutation.Wording;
 
 namespace OccularMutation
@@ -29,7 +30,7 @@ namespace OccularMutation
 
         // How far, in steps, a way must lead to be one.
         private const int WayLength = 5;
-        private const int CorridorLength = 5, CorridorWidth = 2, LargestRoom = 200, TinyRoom = 6, SmallRoom = 12, LargeRoom = 60, Sight = 80;
+        private const int CorridorLength = 5, CorridorWidth = 2, LargestRoom = 200, TinyRoom = 6, Sight = 80;
         internal static readonly string[] Compass = { "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest" };
         private static readonly int[] dx = { 0, 1, 1, 1, 0, -1, -1, -1 };
         private static readonly int[] dy = { -1, -1, 0, 1, 1, 1, 0, -1 };
@@ -174,8 +175,8 @@ namespace OccularMutation
             // A winding passage fills little of the space it spans.
             if (found.Count * 20 < width * height * 11) return null;
             bool regular = found.Count * 4 >= width * height * 3;
-            string noun = _S(outside && !regular ? "EnclosedSpace" : found.Count <= SmallRoom ? (regular ? "SmallRoom" : "SmallChamber")
-                : found.Count > LargeRoom ? (regular ? "LargeRoom" : "LargeChamber") : regular ? "Room" : "Chamber");
+            string noun = _S(outside && !regular ? "EnclosedSpace" : found.Count <= Number("SmallRoomSquares") ? (regular ? "SmallRoom" : "SmallChamber")
+                : found.Count > Number("LargeRoomSquares") ? (regular ? "LargeRoom" : "LargeChamber") : regular ? "Room" : "Chamber");
             long id = long.MaxValue;
             foreach (var square in found) id = Math.Min(id, Key(square[0], square[1]));
             string ways = Exits(exits, (minX + maxX) / 2.0, (minY + maxY) / 2.0);

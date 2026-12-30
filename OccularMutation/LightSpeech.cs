@@ -6,6 +6,7 @@ using XRL.World.Effects;
 using XRL.World.Parts;
 using static OccularMutation.SpokenText;
 using Band = OccularMutation.SurroundingsText.Band;
+using static OccularMutation.Settings;
 using static OccularMutation.Wording;
 
 namespace OccularMutation
@@ -15,7 +16,7 @@ namespace OccularMutation
     internal static class LightSpeech
     {
         internal const string LightOption = "OptionOccularMutationLight";
-        private const int SmallSpace = 10, DistantShown = 2;
+        private const int SmallSpace = 10;
 
         internal sealed class Lamp
         {
@@ -211,7 +212,7 @@ namespace OccularMutation
                 foreach (var lamp in now.Distant)
                 {
                     memory.InRange(lamp.Object, turn);
-                    if (shown == DistantShown || !memory.Fresh(lamp.Object, turn)) continue;
+                    if (shown == Number("MostFarLights") || !memory.Fresh(lamp.Object, turn)) continue;
                     memory.Tell(lamp.Object, turn);
                     lines.Add(_S("LightInTheDark", ExplorationSpeech.Offset(lamp.Cell.X - cell.X, lamp.Cell.Y - cell.Y), Named(lamp.Object)));
                     shown++;

@@ -73,10 +73,10 @@ namespace OccularMutation
             bool cut = (otherSince == null || now - otherSince.Value <= unheardFor) && (important || now >= importantUntil);
             if (!Announce(phrase, cut, carry: false, unheardFirst: true)) return;
             otherSince = null;
-            if (important) importantUntil = now + TimeSpan.FromSeconds(Math.Min(3, phrase.Length / 20.0));
+            if (important) importantUntil = now + TimeSpan.FromSeconds(Math.Min(3, phrase.Length / (double)Settings.Number("LettersPerSecond")));
         }
 
-        // When the last important line has most likely been read, at about 20 letters a second.
+        // When the last important line has most likely been read.
         private static DateTime importantUntil;
 
         // One action often logs a message or shows a tutorial prompt and then moves focus a few

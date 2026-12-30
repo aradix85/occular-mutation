@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using XRL.World;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Settings;
 using static OccularMutation.Wording;
 
 namespace OccularMutation
@@ -9,7 +10,6 @@ namespace OccularMutation
     // Follows what the player walks on. Qud's "You pass by" leaves out floors, paths and water that is waded through.
     internal static class GroundSpeech
     {
-        private const int BranchWait = 5;
         private static readonly Dictionary<string, bool> floors = new Dictionary<string, bool>();
 
         private static bool started;
@@ -100,7 +100,7 @@ namespace OccularMutation
             started = true;
 
             string branches = trace == null ? null : SurroundingsText.PathBranches(trace);
-            if (branches != null && branches != lastBranches && turn - branchTurn > BranchWait)
+            if (branches != null && branches != lastBranches && turn - branchTurn > Number("PathAgainAfterTurns"))
             {
                 lines.Add(branches);
                 branchTurn = turn;

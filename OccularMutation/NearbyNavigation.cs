@@ -162,11 +162,15 @@ namespace OccularMutation
             var all = Find(from, player);
             all.AddRange(WorldMapSpeech.NearbyNotes(from.ParentZone).ConvertAll(note =>
                 new Destination { Name = note.Name, Edge = note.Edge, Note = note.Note, Kind = Kind.Note, Player = player }));
-            return all;
+            var lists = NearbyKinds.Lists;
+            return all.FindAll(item => item.Kind == Kind.Tutorial || Array.IndexOf(lists, item.Kind) >= 0);
         }
 
-        private static List<Destination> Current(List<Destination> all, Cell from) => from.ParentZone.IsWorldMap() ? all
-            : all.FindAll(item => item.Kind == NearbyKinds.Lists[category] || item.Kind == Kind.Tutorial);
+        private static List<Destination> Current(List<Destination> all, Cell from)
+        {
+            var kind = NearbyKinds.Lists[category];
+            return from.ParentZone.IsWorldMap() ? all : all.FindAll(item => item.Kind == kind || item.Kind == Kind.Tutorial);
+        }
 
         private static string Entry(Destination item, Cell from, int index, int count) =>
             item.Report(from) + ", " + _S("Place", index + 1, count);
@@ -201,9 +205,10 @@ namespace OccularMutation
                 Speak(selected == null ? _S("NothingInAnyList") : Entry(selected, from, 0, 1));
                 return;
             }
+            var lists = NearbyKinds.Lists;
             if (!world)
-                do category = (category + direction + NearbyKinds.Lists.Length) % NearbyKinds.Lists.Length;
-                while (!all.Exists(item => item.Kind == NearbyKinds.Lists[category]));
+                do category = (category + direction + lists.Length) % lists.Length;
+                while (!all.Exists(item => item.Kind == lists[category]));
             var list = Current(all, from);
             selected = list.Count > 0 ? list[0] : null;
             Speak(list.Count == 0 ? NothingFound(from) : Join(_S("ListFound", ListName(from), list.Count), Entry(selected, from, 0, list.Count)));

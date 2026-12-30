@@ -288,7 +288,7 @@ Other options in the game that help:
 
 ### Changing what it says
 
-Every text of Occular Mutation stands in `Strings.xml` in its folder, so you can shorten, change or translate it. An update replaces that file, so put your own texts in a mod of your own: a folder in the `Mods` folder of your saves with an XML file in the same form that holds only the texts you change.
+Every text of Occular Mutation stands in `Strings.xml` in its folder, so you can shorten, change or translate it. How much it says stands in `Settings.xml`: from how far off a thing is named, how many at once, at what health it warns, and which lists the locator has. An update replaces both files, so put your own changes in a mod of your own: a folder in the `Mods` folder of your saves with an XML file in the same form that holds only what you change.
 
 ## When something goes wrong
 

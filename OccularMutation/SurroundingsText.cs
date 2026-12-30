@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using static OccularMutation.Settings;
 using static OccularMutation.Wording;
 
 namespace OccularMutation
@@ -11,14 +12,6 @@ namespace OccularMutation
         internal enum Band { Blind, Dark, Near, Dim, Full }
         internal enum Detail { Off, Brief, Standard, Full }
         internal enum Rank { Danger, Exit, Landmark, Goods, Furnishing, Background }
-
-        // How many squares off each rank is worth naming, for Brief, Standard and Full. Zero leaves it out.
-        private static readonly int[][] ranges =
-        {
-            new[] { 3, 3, 3 }, new[] { 6, 6, 12 }, new[] { 0, 12, 20 }, new[] { 0, 6, 12 }, new[] { 0, 3, 6 }, new[] { 0, 0, 12 }
-        };
-        private static readonly int[] limits = { 1, 3, 5 };
-        private const int CrowdSize = 6;
 
         private const int NearReach = 10, DimReach = 40, Margin = 2;
 
@@ -104,10 +97,11 @@ namespace OccularMutation
 
         internal static Detail NextDetail(Detail detail) => detail == Detail.Full ? Detail.Off : detail + 1;
 
-        internal static int Range(Rank rank, Detail detail) => detail == Detail.Off ? 0 : ranges[(int)rank][(int)detail - 1];
+        // How many squares off things of a rank are worth naming.
+        internal static int Range(Rank rank, Detail detail) => detail == Detail.Off ? 0 : Numbers("Distance." + rank)[(int)detail - 1];
 
         // The most things to name in one step.
-        internal static int Limit(Detail detail) => detail == Detail.Off ? 0 : limits[(int)detail - 1];
+        internal static int Limit(Detail detail) => detail == Detail.Off ? 0 : Numbers("MostThings")[(int)detail - 1];
 
         internal static string Offset(int x, int y)
         {
@@ -170,7 +164,7 @@ namespace OccularMutation
                 var nearest = Nearest(cluster);
                 if (nearest.Distance > Range(nearest.Rank, detail)) continue;
                 bool danger = nearest.Rank == Rank.Danger;
-                if (!danger && cluster.Count < CrowdSize) continue;
+                if (!danger && cluster.Count < Number("Crowd")) continue;
                 // A danger is worth a second warning when it is one step away.
                 bool close = danger && nearest.Distance <= 1;
                 var mention = new Mention { Rank = nearest.Rank, Distance = nearest.Distance };
@@ -322,10 +316,9 @@ namespace OccularMutation
         // What has been mentioned. A thing is mentioned again only after it has been out of range for a while.
         internal sealed class Memory
         {
-            private const int Forgotten = 50;
             private readonly Dictionary<object, long> told = new Dictionary<object, long>();
 
-            internal bool Fresh(object thing, long turn) => !told.TryGetValue(thing, out long last) || turn - last > Forgotten;
+            internal bool Fresh(object thing, long turn) => !told.TryGetValue(thing, out long last) || turn - last > Number("AgainAfterTurns");
 
             internal void Tell(object thing, long turn) => told[thing] = turn;
 

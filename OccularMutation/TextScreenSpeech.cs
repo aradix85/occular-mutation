@@ -15,7 +15,6 @@ namespace OccularMutation
     internal static class TextScreenSpeech
     {
         private static readonly Regex word = new Regex(@"\p{L}{2,}");
-        private const int MostRows = 3;
         private static readonly HashSet<string> readElsewhere = new HashSet<string> { "WorldCreationProgress", "Sifrah" };
         private static string lastView, failedView;
         private static HashSet<(string, bool)> lastRows;
@@ -60,7 +59,7 @@ namespace OccularMutation
         {
             var changed = rows.FindAll(row => !before.Contains(row));
             if (changed.Exists(row => row.Chosen)) changed = changed.FindAll(row => row.Chosen);
-            return SpokenText.Join(changed.Take(MostRows).Select(row => row.Text).ToArray());
+            return SpokenText.Join(changed.Take(Settings.Number("MostChangedRows")).Select(row => row.Text).ToArray());
         }
 
         // The square that the screen points at, as far as it says so.

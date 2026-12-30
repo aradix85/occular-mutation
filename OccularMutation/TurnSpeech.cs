@@ -8,6 +8,7 @@ using XRL.UI;
 using XRL.World;
 using XRL.World.Capabilities;
 using static OccularMutation.SpokenText;
+using static OccularMutation.Settings;
 using static OccularMutation.Wording;
 
 namespace OccularMutation
@@ -39,8 +40,8 @@ namespace OccularMutation
         internal static int HealthBand(int value, int maximum)
         {
             if (maximum <= 0 || value <= 0) return 0;
-            if (4L * value <= maximum) return 2;
-            return 2L * value <= maximum ? 1 : 0;
+            if (100L * value <= Number("CriticalHealthPercent") * maximum) return 2;
+            return 100L * value <= Number("LowHealthPercent") * maximum ? 1 : 0;
         }
 
         // Effects the log has not already announced in this turn's messages.
@@ -258,22 +259,22 @@ namespace OccularMutation
             return names.Count == 0 || Options.GetOption(SightingsOption, "Hostile") == "Off" ? null : string.Join("; ", names);
         }
 
+        // The first so many, and how many more there are.
+        private static List<string> First(int most, List<string> names)
+        {
+            var parts = names.GetRange(0, Math.Min(most, names.Count));
+            if (names.Count > most) parts.Add(_S("More", names.Count - most));
+            return parts;
+        }
+
         internal static string LostSight(List<string> creatures)
         {
-            const int shown = 3;
-            if (creatures.Count == 0) return null;
-            var parts = creatures.GetRange(0, Math.Min(shown, creatures.Count));
-            if (creatures.Count > shown) parts.Add(_S("More", creatures.Count - shown));
-            return _S("LostSightOf", string.Join("; ", parts));
+            return creatures.Count == 0 ? null : _S("LostSightOf", string.Join("; ", First(Number("MostLostSight"), creatures)));
         }
 
         internal static string Sighting(List<string> creatures)
         {
-            const int shown = 4;
-            if (creatures.Count == 0) return null;
-            var parts = creatures.GetRange(0, Math.Min(shown, creatures.Count));
-            if (creatures.Count > shown) parts.Add(_S("More", creatures.Count - shown));
-            return _S("InView", string.Join("; ", parts));
+            return creatures.Count == 0 ? null : _S("InView", string.Join("; ", First(Number("MostInView"), creatures)));
         }
 
         // Items, stairs and containers in the square the player just stepped onto, unless Qud's own
@@ -293,12 +294,8 @@ namespace OccularMutation
 
         internal static string Here(List<string> names)
         {
-            const int shown = 5;
             names = names.FindAll(name => !string.IsNullOrWhiteSpace(name));
-            if (names.Count == 0) return null;
-            var parts = names.GetRange(0, Math.Min(shown, names.Count));
-            if (names.Count > shown) parts.Add(_S("More", names.Count - shown));
-            return _S("Underfoot", string.Join(", ", parts));
+            return names.Count == 0 ? null : _S("Underfoot", string.Join(", ", First(Number("MostUnderfoot"), names)));
         }
     }
 }

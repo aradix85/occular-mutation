@@ -8,6 +8,7 @@ using XRL.UI;
 using XRL.World;
 using Detail = OccularMutation.SurroundingsText.Detail;
 using GameObject = XRL.World.GameObject;
+using static OccularMutation.Settings;
 using static OccularMutation.Wording;
 
 namespace OccularMutation
@@ -27,8 +28,6 @@ namespace OccularMutation
 
         // While steps follow each other this closely, wait for a pause, but no longer than the second time.
         private static readonly TimeSpan pause = TimeSpan.FromSeconds(0.25), longestWait = TimeSpan.FromSeconds(0.5);
-        // The shortest automatic walk, in steps, that ends with a summary.
-        private const int SummaryAfter = 2;
         // A line cut off sooner than this wasn't heard.
         private static readonly TimeSpan unheardFor = TimeSpan.FromSeconds(0.4);
         private static DateTime lastDue, lastRead;
@@ -131,7 +130,7 @@ namespace OccularMutation
             if (!zone.IsWorldMap())
             {
                 // After an automatic walk, one summary stands in for what each of its steps would have said.
-                bool ended = !walking && walked >= SummaryAfter && Level != Detail.Off;
+                bool ended = !walking && walked >= Number("SummaryAfterSteps") && Level != Detail.Off;
                 var steps = ended ? new List<string>() : lines;
                 if (moved)
                 {

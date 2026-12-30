@@ -20,7 +20,8 @@ internal static class WordingChecks
     private static int Main()
     {
         string here = Path.GetDirectoryName(typeof(WordingChecks).Assembly.Location);
-        using (var texts = System.Xml.XmlReader.Create(Path.Combine(here, "Strings.xml"))) Wording.Read(texts);
+        foreach (string file in new[] { "Strings.xml", "Settings.xml" })
+            using (var texts = System.Xml.XmlReader.Create(Path.Combine(here, file))) Wording.Read(texts);
         Text();
         Status();
         Messages();
