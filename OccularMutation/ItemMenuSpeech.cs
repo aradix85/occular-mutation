@@ -266,14 +266,16 @@ namespace OccularMutation
         }
 
         // The keys at the bottom of a screen that the arrows pass over. They tell what else can be done, often with the focused row.
+        // The arrows themselves and the key that chooses are the same everywhere.
         private static string SkippedKeys(WindowBase window)
         {
             if (window == null) return null;
             var keys = new List<string>();
+            string accept = ControlManager.getCommandInputDescription("Accept");
             foreach (var bar in window.GetComponentsInChildren<FrameworkScroller>())
                 for (int i = 0; i < bar.choices.Count; i++)
                 {
-                    if (!(bar.choices[i] is MenuOption option) || option.InputCommand == "NavigationXYAxis") continue;
+                    if (!(bar.choices[i] is MenuOption option) || option.InputCommand == "NavigationXYAxis" || option.getKeyDescription() == accept) continue;
                     if (!bar.scrollContext.disabled && bar.scrollContext.GetContextAt(i)?.disabled != true) continue;
                     string key = string.IsNullOrEmpty(option.InputCommand) ? KeyNames.Name(option.KeyDescription, false) : KeyNames.For(option.InputCommand);
                     if (key.Length != 0) keys.Add(Clean(option.Description) + ", " + key);
@@ -371,7 +373,7 @@ namespace OccularMutation
             string context = PickGameObjectScreen.ShowContext ? item.GetListDisplayContext(XRL.The.Player) : null;
             bool owned = PickGameObjectScreen.NotePlayerOwned && item.OwnedByPlayer;
             return Join(Clean(item.DisplayName), owned ? "Owned by you" : null, Clean(context),
-                Behind(label, context != null ? "[" + context + "]" : owned ? "[owned by you]" : item.DisplayName), item.GetWeight() + " lb");
+                Behind(label, PickGameObjectScreen.ShowContext ? "[" + context + "]" : owned ? "[owned by you]" : item.DisplayName), item.GetWeight() + " lb");
         }
 
         private static string Equipment(EquipmentLineData slot)
