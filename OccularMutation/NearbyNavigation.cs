@@ -331,11 +331,11 @@ namespace OccularMutation
         // What Enter chose to pick up. Qud takes only from the square underfoot, so this waits for the arrival there.
         private static GameObject taking;
 
-        private static void Take(Cell from)
+        private static bool Take(Cell from)
         {
-            bool here = taking?.CurrentCell == from;
+            var item = taking;
             taking = null;
-            if (here) ConsoleLib.Console.Keyboard.PushCommand("CmdGet");
+            return item?.CurrentCell == from && The.Player.FireEvent(Event.New("CommandTakeObject", "Object", item));
         }
 
         private static void LookAt(GameObject player, Cell cell)
@@ -470,8 +470,7 @@ namespace OccularMutation
             if (target.Distance(from) <= target.Radius)
             {
                 tracked = null;
-                if (target.Object == taking) Take(from);
-                return target.Arrival(from);
+                return target.Object == taking && Take(from) ? null : target.Arrival(from);
             }
             return moved && !Walking() ? target.Bearing(from) : null;
         }
