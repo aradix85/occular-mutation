@@ -26,6 +26,9 @@ namespace OccularMutation
 
         private static volatile Session session;
 
+        // Whether this class says what is being aimed or looked at.
+        internal static bool Introduces => session != null;
+
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
         private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, string Label, bool Locked)
         {
