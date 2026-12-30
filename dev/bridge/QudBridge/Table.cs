@@ -9,7 +9,6 @@ using UnityEngine;
 using XRL;
 using XRL.UI;
 using XRL.UI.Framework;
-using XRL.World;
 using XRL.World.Capabilities;
 
 namespace QudBridge

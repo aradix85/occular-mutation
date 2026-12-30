@@ -30,7 +30,7 @@ namespace QudBridge
             Application.logMessageReceivedThreaded += (text, trace, kind) =>
             {
                 if (kind != LogType.Log && kind != LogType.Warning) Log.Note("error", text + "\n" + trace);
-                else if (text.StartsWith("MODERROR")) Log.Note("error", text);
+                else if (text.StartsWith("MODERROR", StringComparison.Ordinal)) Log.Note("error", text);
             };
 #if BUILD_2_0_211
             XRLCore.RegisterNewMessageLogEntryCallback(text => Log.Note("message", ConsoleLib.Console.ColorUtility.StripFormatting(text)));
@@ -47,7 +47,7 @@ namespace QudBridge
                 harmony.Patch(AccessTools.GetDeclaredMethods(type).Where(method => method.Name == name)
                     .OrderBy(method => method.GetParameters().Length).Last(), prefix: Mine(nameof(Float))); // the others call that one
 
-            foreach (var method in AccessTools.GetDeclaredMethods(typeof(ControlManager)).Where(method => method.Name.StartsWith("GetButton"))) // the others ask InFront's flag already
+            foreach (var method in AccessTools.GetDeclaredMethods(typeof(ControlManager)).Where(method => method.Name.StartsWith("GetButton", StringComparison.Ordinal))) // the others ask InFront's flag already
                 harmony.Patch(method, transpiler: Mine(nameof(AskGame)));
 
             var speech = AccessTools.TypeByName("OccularMutation.SpeechProbe");

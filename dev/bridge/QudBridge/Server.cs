@@ -55,7 +55,8 @@ namespace QudBridge
                     try { Serve(context, words[1]); }
                     catch (Exception trouble) { Log.Note("error", trouble.Message); } // the asker left before the answer came
                 }
-            }) { IsBackground = true, Name = "QudBridge" }.Start();
+            })
+            { IsBackground = true, Name = "QudBridge" }.Start();
             return true;
         }
 
