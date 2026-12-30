@@ -37,7 +37,11 @@ namespace OccularMutation
         {
             string name = obj.DisplayNameOnlyStripped;
             if (!obj.IsCreature) return IsAnothers(obj) ? name + ", not yours" : name;
-            if (obj.IsHostileTowards(player)) return Join(name + ", hostile", Clean(obj.GetPart<Description>()?.GetDifficultyDescription()));
+            if (obj.IsHostileTowards(player))
+            {
+                string danger = Clean(obj.GetPart<Description>()?.GetDifficultyDescription());
+                return name + ", hostile" + (danger.Length > 0 ? ", " + danger.ToLowerInvariant() : "");
+            }
             return obj.IsMerchant() ? name + ", trades" : name;
         }
     }
