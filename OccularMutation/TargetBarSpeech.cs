@@ -31,13 +31,12 @@ namespace OccularMutation
             }
             string text = PickTargetWindow.currentText ?? "";
             if (text == last) return;
-            bool cells = view != "PickTarget" || PickTargetWindow.currentMode == PickTargetWindow.TargetMode.PickCells; // the others are read whole
-            string news = cells ? News(Clean(last), Clean(text), last.Length == 0 && !TargetSpeech.Introduces && view == "PickTarget") : null;
+            string news = Divided ? News(Clean(last), Clean(text), last.Length == 0 && !TargetSpeech.Introduces && view == "PickTarget") : null;
             last = text;
             SpeechWish.Announce(news, false);
         }
 
-        internal static string Current => last.Length == 0 ? null : string.Join(", ", Parts(Clean(last)).Select(Truly));
+        internal static string Current => last.Length == 0 ? null : Divided ? string.Join(", ", Parts(Clean(last)).Select(Truly)) : Clean(last);
 
         // While an ability is aimed Qud's bar offers to unlock, whether the cursor is locked or not.
         private static string Truly(string part) => TargetSpeech.Locked == false ? Regex.Replace(part, "unlock", "lock", RegexOptions.IgnoreCase) : part;
@@ -50,6 +49,9 @@ namespace OccularMutation
         private static string Worded(string part, bool opening) =>
             !Regex.IsMatch(part, locks, RegexOptions.IgnoreCase) ? part : opening ? null :
             part.IndexOf("unlock", System.StringComparison.OrdinalIgnoreCase) >= 0 ? "Locked" : "Unlocked";
+
+        // The bars for a direction and for placing a field are read whole.
+        private static bool Divided => GameManager.Instance.CurrentGameView != "PickTarget" || PickTargetWindow.currentMode == PickTargetWindow.TargetMode.PickCells;
 
         private static List<string> Parts(string text) => division.Split(text).Where(part => part.Length > 0).ToList();
     }
