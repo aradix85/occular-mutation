@@ -22,6 +22,14 @@ namespace OccularMutation
             public GameObject TooltipObject;
             public string Tooltip;
             public string Instructions;
+            // While an ability is aimed.
+            public PickTarget.PickStyle? Style;
+            public int Radius, Range;
+            public bool Locked, Arrow;
+            // Whom the player perceives beside those in view.
+            public System.Predicate<GameObject> Sensed;
+            // Looking at a companion can open another picker, and goes on after it.
+            public Session Before;
         }
 
         private static volatile Session session;
@@ -29,22 +37,51 @@ namespace OccularMutation
         // Whether this class says what is being aimed or looked at.
         internal static bool Introduces => session != null;
 
+        // Whether the cursor is locked while an ability is aimed; null at any other time.
+        internal static bool? Locked => session?.Style == null ? (bool?)null : session.Locked;
+
+        private static void End() => session = session?.Before;
+
+        internal static string Lock(bool locked) => locked ? "Locked" : "Unlocked";
+
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
-        private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, string Label, bool Locked)
+        private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, System.Predicate<GameObject> ExtraVisibility, string Label, bool Locked)
         {
-            string range = Range >= 9999 ? null : "Range " + Range;
-            session = new Session { Introduction = Join("Aim", Clean(Label), Style.ToString(),
-                Radius > 0 ? "Radius " + Radius : null, range, Locked ? "Locked" : "Unlocked") };
+            session = new Session { Introduction = Join("Aim", Clean(Label), AreaSpeech.Shape(Style, Radius, Range), Lock(Locked)),
+                Style = Style, Radius = Radius, Range = Range, Locked = Locked, Sensed = ExtraVisibility, Before = session };
+        }
+
+        // While locked, the arrows go from creature to creature; Qud shows nowhere that it changed, nor why the cursor stays where it is.
+        [HarmonyPostfix, HarmonyPatch(typeof(Keyboard), nameof(Keyboard.getvk), typeof(bool), typeof(bool), typeof(bool))]
+        private static void Pressed(Keys __result)
+        {
+            bool arrow = __result >= Keys.NumPad1 && __result <= Keys.NumPad9 && __result != Keys.NumPad5;
+            if (arrow) MissileSpeech.ArrowPressed();
+            var current = session;
+            if (current == null) return;
+            current.Arrow = arrow;
+            if (current.Style == null) return;
+            if (__result != Keys.F1 && !(__result == Keys.MouseEvent && Keyboard.CurrentMouseEvent.Event == "Command:CmdLockUnlock")) return;
+            current.Locked = !current.Locked;
+            string state = Lock(current.Locked);
+            GameManager.Instance.uiQueue.queueTask(() => SpeechWish.Announce(state, true));
+        }
+
+        // An arrow key that left the cursor where it was: at the edge, or because nothing in reach lies that way.
+        internal static void Stay(ref bool arrow)
+        {
+            if (arrow) GameManager.Instance.uiQueue.queueTask(() => SpeechWish.Announce("No farther", true));
+            arrow = false;
         }
 
         [HarmonyPrefix, HarmonyPatch(typeof(Look), nameof(Look.ShowLooker))]
-        private static void StartLook() => session = new Session { Introduction = "Look" };
+        private static void StartLook() => session = new Session { Introduction = Join("Look", Lock(Look.bLocked)), Before = session };
 
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowFieldPicker))]
-        private static void StartField(string What) => session = new Session { Introduction = Join("Place field", Clean(What)) };
+        private static void StartField(string What) => session = new Session { Introduction = Join("Place field", Clean(What)), Before = session };
 
         [HarmonyFinalizer, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowFieldPicker))]
-        private static void EndField() => session = null;
+        private static void EndField() => End();
 
         [HarmonyPostfix, HarmonyPatch(typeof(PickTargetWindow), nameof(PickTargetWindow.Update))]
         private static void DirectionPrompt()
@@ -66,10 +103,10 @@ namespace OccularMutation
         private static void EndDirection() => System.Threading.Volatile.Write(ref pendingDirection, null);
 
         [HarmonyFinalizer, HarmonyPatch(typeof(Look), nameof(Look.ShowLooker))]
-        private static void EndLook() => session = null;
+        private static void EndLook() => End();
 
         [HarmonyFinalizer, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
-        private static void EndAim() => session = null;
+        private static void EndAim() => End();
 
         // The camera focus can stay on the player until the first keyboard movement.
         // Observe the endpoint the picker gives its line renderer, including on entry.
@@ -90,10 +127,25 @@ namespace OccularMutation
         {
             Zone.Line(fromX, fromY, x, y, points);
             var current = session;
-            if (current == null || (x == current.X && y == current.Y)) return;
-            var player = The.PlayerCell;
-            if (player == null) return;
-            Say(current, x, y, null, ExplorationSpeech.VisibleTile(player.ParentZone.GetCell(x, y)), "PickTarget");
+            if (current?.Style == null) return;
+            if (x == current.X && y == current.Y)
+            {
+                Stay(ref current.Arrow);
+                return;
+            }
+            current.Arrow = false;
+            var zone = The.PlayerCell?.ParentZone;
+            var cell = zone?.GetCell(x, y);
+            if (cell == null) return;
+            string description = null;
+            // An error here would leave the game in its picker.
+            try
+            {
+                description = Join(MissileSpeech.Aimed(cell, The.Player, current.Sensed),
+                    AreaSpeech.Describe(current.Style.Value, current.Radius, current.Range, zone.GetCell(fromX, fromY), cell, points, current.Sensed));
+            }
+            catch (System.Exception error) { UnityEngine.Debug.LogWarning("[OccularMutation] Area description failed: " + error); }
+            Say(current, x, y, null, description, "PickTarget");
         }
 
         // Look has finished visibility filtering and stacked-object selection when it
@@ -136,7 +188,12 @@ namespace OccularMutation
             if (current == null) return;
             var pos = PickTarget.Buffer.focusPosition;
             var instructions = PickTargetWindow.currentText;
-            if (current.X == pos.x && current.Y == pos.y && current.Instructions == instructions) return;
+            if (current.X == pos.x && current.Y == pos.y && current.Instructions == instructions)
+            {
+                Stay(ref current.Arrow);
+                return;
+            }
+            current.Arrow = false;
             var player = The.PlayerCell;
             if (player == null) return;
             var tile = ExplorationSpeech.VisibleTile(player.ParentZone.GetCell(pos.x, pos.y));
@@ -162,7 +219,12 @@ namespace OccularMutation
             if (current == null) return;
             var pos = buffer.focusPosition;
             var obj = Look.lookingAt;
-            if (current.X == pos.x && current.Y == pos.y && current.Object == obj) return;
+            if (current.X == pos.x && current.Y == pos.y && current.Object == obj)
+            {
+                Stay(ref current.Arrow);
+                return;
+            }
+            current.Arrow = false;
             var player = The.PlayerCell;
             if (player == null) return;
             string description = obj == null ? ExplorationSpeech.VisibleTile(player.ParentZone.GetCell(pos.x, pos.y))

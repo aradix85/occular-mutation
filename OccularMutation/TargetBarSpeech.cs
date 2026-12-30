@@ -37,7 +37,10 @@ namespace OccularMutation
             SpeechWish.Announce(news, false);
         }
 
-        internal static string Current => last.Length == 0 ? null : string.Join(", ", Parts(Clean(last)));
+        internal static string Current => last.Length == 0 ? null : string.Join(", ", Parts(Clean(last)).Select(Truly));
+
+        // While an ability is aimed Qud's bar offers to unlock, whether the cursor is locked or not.
+        private static string Truly(string part) => TargetSpeech.Locked == false ? Regex.Replace(part, "unlock", "lock", RegexOptions.IgnoreCase) : part;
 
         internal static string News(string before, string after, bool whole) =>
             string.Join(", ", Parts(after).Where(part => whole || (state.IsMatch(part) && !Parts(before).Contains(part)))
