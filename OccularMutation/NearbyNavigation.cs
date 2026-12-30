@@ -23,9 +23,6 @@ namespace OccularMutation
             "OccularMutationNext", "OccularMutationPrevious", "OccularMutationNextCategory", "OccularMutationPreviousCategory", "OccularMutationGuide", "OccularMutationWhere"
         };
 
-        internal enum Kind { Tutorial, Creature, Item, Exit, Point, Note, Place }
-
-        internal static readonly string[] Categories = { "Everything", "Creatures", "Items", "Doors and stairs", "Points of interest", "Map notes" };
         private const string WorldCategory = "Known locations";
 
         private sealed class Destination
@@ -33,10 +30,12 @@ namespace OccularMutation
             public string Name, Hint;
             public Kind Kind;
             public Cell Goal, ObjectCell;
+            // For a place on the journal's map, which edge of the zone leads there.
+            public string Edge;
             public GameObject Object, Player;
             public int Radius;
-            // One of a field of plants or a pool of squares, where the nearest is as good as any.
-            public bool Plenty;
+            // Qud's own list of points of interest names it, and follows it out of sight.
+            public bool Known;
 
             public bool Navigable => Goal != null;
             public int Distance(Cell from) => Goal == null ? 0 : Math.Max(Math.Abs(Goal.X - from.X), Math.Abs(Goal.Y - from.Y));
@@ -47,7 +46,7 @@ namespace OccularMutation
             {
                 if (Object?.IsCreature != true || !Object.IsValid()) return;
                 var at = Object.CurrentCell;
-                if (at?.ParentZone == from?.ParentZone && at.IsVisible() && at.IsLit() && Object.IsVisible()) ObjectCell = Goal = at;
+                if (at?.ParentZone == from?.ParentZone && (Known || (at.IsVisible() && at.IsLit() && Object.IsVisible()))) ObjectCell = Goal = at;
             }
 
             public bool Available(Cell from) => Player == The.Player && (Goal == null || (from?.ParentZone == Goal.ParentZone &&
@@ -58,8 +57,8 @@ namespace OccularMutation
 
             public string Arrival(Cell from) => Join("Arrived", Report(from), Hint);
 
-            public bool Same(Destination other) => other != null && Kind == other.Kind &&
-                (Object != null ? Object == other.Object : Goal == other.Goal && Name == other.Name);
+            public bool Same(Destination other) => other != null &&
+                (Object != null ? Object == other.Object : Kind == other.Kind && Goal == other.Goal && Name == other.Name);
         }
 
         private static volatile Destination tracked;
@@ -144,18 +143,16 @@ namespace OccularMutation
             return false;
         }
 
-        private static string CategoryName(Cell from) => from.ParentZone.IsWorldMap() ? WorldCategory : Categories[category];
+        private static string CategoryName(Cell from) => from.ParentZone.IsWorldMap() ? WorldCategory : NearbyKinds.Lists[category].Name;
 
         private static List<Destination> Current(GameObject player, Cell from)
         {
             if (from.ParentZone.IsWorldMap()) return WorldPlaces(from, player);
-            string name = Categories[category];
-            if (name == "Map notes")
-                return WorldMapSpeech.NearbyNotes(from.ParentZone).ConvertAll(note => new Destination { Name = note, Kind = Kind.Note, Player = player });
-            var all = Find(from, player);
-            if (name == "Everything") return all;
-            var wanted = name == "Creatures" ? Kind.Creature : name == "Items" ? Kind.Item : name == "Doors and stairs" ? Kind.Exit : Kind.Point;
-            return all.FindAll(item => item.Kind == wanted || (wanted == Kind.Point && item.Kind == Kind.Tutorial));
+            var kind = NearbyKinds.Lists[category].Kind;
+            var found = Find(from, player);
+            if (kind == Kind.Note) found.AddRange(WorldMapSpeech.NearbyNotes(from.ParentZone).ConvertAll(note =>
+                new Destination { Name = note.Name, Edge = note.Edge, Kind = Kind.Note, Player = player }));
+            return found.FindAll(item => item.Kind == kind || item.Kind == Kind.Tutorial);
         }
 
         private static string Entry(Destination item, Cell from, int index, int count) =>
@@ -182,8 +179,15 @@ namespace OccularMutation
 
         private static void ChangeCategory(GameObject player, Cell from, int direction)
         {
-            if (!from.ParentZone.IsWorldMap()) category = (category + direction + Categories.Length) % Categories.Length;
             var list = Current(player, from);
+            // Past the empty lists, once around at most.
+            if (!from.ParentZone.IsWorldMap())
+                for (int tries = NearbyKinds.Lists.Length; tries > 0; tries--)
+                {
+                    category = (category + direction + NearbyKinds.Lists.Length) % NearbyKinds.Lists.Length;
+                    list = Current(player, from);
+                    if (list.Count > 0) break;
+                }
             selected = list.Count > 0 ? list[0] : null;
             Speak(list.Count == 0 ? CategoryName(from) + ", nothing found"
                 : Join(CategoryName(from) + ", " + list.Count + " found", Entry(selected, from, 0, list.Count)));
@@ -248,6 +252,7 @@ namespace OccularMutation
             }
             var target = Target(player, from);
             if (target == null) { Speak(CategoryName(from) + ": nothing found"); return; }
+            taking = null;
             Guide(target, from, true);
         }
 
@@ -255,7 +260,8 @@ namespace OccularMutation
         {
             if (!target.Navigable)
             {
-                Speak(Join(target.Name, "Travel there on the world map"));
+                if (walk && target.Edge != null) ConsoleLib.Console.Keyboard.PushCommand("CmdMoveFar" + target.Edge);
+                Speak(walk && target.Edge != null ? Join("Autowalk to the edge", target.Name) : Join(target.Name, "Travel there on the world map"));
                 return;
             }
             if (target.Distance(from) <= target.Radius) { tracked = null; Speak(Join(target.Report(from), target.Hint)); return; }
@@ -290,6 +296,7 @@ namespace OccularMutation
                 return;
             }
             int chosen = Popup.PickOption(CategoryName(from), Options: labels, AllowEscape: true, ForceNewPopup: true);
+            from = player.CurrentCell;
             if (chosen < 0) return;
             if (chosen == choices.Count)
             {
@@ -297,18 +304,38 @@ namespace OccularMutation
                 Speak("Guidance stopped");
                 return;
             }
-            var target = choices[chosen];
-            selected = target;
-            if (!target.Navigable) { Speak(target.Name); return; }
-            bool creature = target.Object?.IsCreature == true;
-            var actions = creature ? new[] { "Look", "Guide my steps", "Autowalk" } : new[] { "Autowalk", "Guide my steps" };
-            int action = Popup.PickOption(target.Name, Options: actions, AllowEscape: true, ForceNewPopup: true);
-            if (action < 0) return;
-            from = player.CurrentCell;
-            target.Refresh(from);
-            if (!target.Available(from)) { Speak("That destination is no longer available."); return; }
-            if (actions[action] == "Look") LookAt(player, target.ObjectCell);
-            else Guide(target, from, actions[action] == "Autowalk");
+            selected = choices[chosen];
+            Act(selected, from);
+        }
+
+        // Go there and do what fits: what Qud does for a click there, or Space next to it.
+        private static void Act(Destination target, Cell from)
+        {
+            if (target.Kind == Kind.Enemy) LookAt(target.Player, target.ObjectCell);
+            else if (target.Kind == Kind.Tutorial || target.Object == null || !SmartUse.CanPlayerSmartUse(target.Object, 100))
+            {
+                taking = target.Object?.IsTakeable() == true ? target.Object : null;
+                if (taking != null && target.Distance(from) == 0) Take(from);
+                else Guide(target, from, true);
+            }
+            else
+            {
+                tracked = null;
+                XRLCore.Core.PlayerAvoid.Clear();
+                AutoAct.Setting = "!" + target.Object.ID;
+                target.Player.ForfeitTurn();
+                Speak(Join("Autowalk", target.Report(from)));
+            }
+        }
+
+        // What Enter chose to pick up. Qud takes only from the square underfoot, so this waits for the arrival there.
+        private static GameObject taking;
+
+        private static void Take(Cell from)
+        {
+            bool here = taking?.CurrentCell == from;
+            taking = null;
+            if (here) ConsoleLib.Console.Keyboard.PushCommand("CmdGet");
         }
 
         private static void LookAt(GameObject player, Cell cell)
@@ -359,10 +386,10 @@ namespace OccularMutation
                 {
                     var obj = point.Object;
                     var cell = point.Location == null ? obj?.CurrentCell : zone.GetCell(point.Location);
-                    if (cell?.ParentZone != zone || !Seen(cell, obj, obj?.IsCreature == true)) continue;
+                    if (cell?.ParentZone != zone) continue;
                     if (obj == player || (obj != null && (obj.CurrentCell?.ParentZone != zone || !listed.Add(obj)))) continue;
                     result.Add(new Destination { Name = Join(Clean(point.DisplayName), Clean(point.Explanation)),
-                        Kind = obj == null ? Kind.Point : Classify(obj) ?? Kind.Point,
+                        Kind = obj == null ? Kind.Note : NearbyKinds.Of(obj, player) ?? Kind.Thing, Known = true,
                         Goal = cell, ObjectCell = obj?.CurrentCell, Object = obj, Player = player,
                         Radius = Math.Max(obj?.IsCreature == true ? 1 : 0, point.GetAppropriateRadius(player)) });
                 }
@@ -374,14 +401,10 @@ namespace OccularMutation
                 foreach (var obj in cell.Objects)
                 {
                     if (obj == player || listed.Contains(obj) || obj.Render == null) continue;
-                    var kind = Classify(obj);
-                    // Whatever else Space does something with, by Qud's own rule.
-                    bool useful = kind == null && SmartUse.CanPlayerSmartUse(obj);
-                    if (useful) kind = Kind.Point;
-                    if (kind == null || !Seen(cell, obj, kind == Kind.Creature || kind == Kind.Item)) continue;
-                    result.Add(new Destination { Name = Name(obj, player), Kind = kind.Value, Player = player, Object = obj,
-                        Goal = cell, ObjectCell = cell, Radius = kind == Kind.Item || (kind == Kind.Exit && !obj.HasPart("Door")) ? 0 : 1,
-                        Plenty = useful && (obj.IsOpenLiquidVolume() || ThingSpeech.IsPlant(obj.GetBlueprint())) });
+                    var kind = NearbyKinds.Of(obj, player);
+                    if (kind == null || !Seen(cell, obj, obj.IsCreature || obj.Physics?.Takeable == true)) continue;
+                    result.Add(new Destination { Name = NearbyKinds.Name(obj, player), Kind = kind.Value, Player = player, Object = obj,
+                        Goal = cell, ObjectCell = cell, Radius = obj.IsTakeable() || (kind == Kind.Exit && !obj.HasPart("Door")) ? 0 : 1 });
                 }
             }
             result.Sort((a, b) =>
@@ -389,19 +412,11 @@ namespace OccularMutation
                 int order = a.Distance(from).CompareTo(b.Distance(from));
                 return order != 0 ? order : string.CompareOrdinal(a.Name, b.Name);
             });
-            var plenty = new HashSet<string>();
-            result.RemoveAll(item => item.Plenty && !plenty.Add(item.Name));
+            // Of a field of plants or a pool of squares the nearest is as good as any.
+            var supplies = new HashSet<string>();
+            result.RemoveAll(item => item.Kind == Kind.Supply && !supplies.Add(item.Name));
             if (tutorial != null) result.Insert(0, tutorial);
             return result;
-        }
-
-        internal static Kind? Classify(GameObject obj)
-        {
-            if (obj.IsCreature) return Kind.Creature;
-            if (obj.HasPart("StairsUp") || obj.HasPart("StairsDown") || obj.HasPart("Door")) return Kind.Exit;
-            if (obj.HasPart("Container")) return Kind.Point;
-            if (obj.Physics?.Takeable == true) return Kind.Item;
-            return null;
         }
 
         // Moving things count only while in view; fixtures stay listed once their square has been seen.
@@ -410,12 +425,6 @@ namespace OccularMutation
             if (cell.IsVisible() && cell.IsLit()) return obj == null || obj.IsVisible();
             if (needsSight || !cell.IsExplored()) return false;
             return obj == null || (obj.Render?.Visible == true && obj.GetPart<XRL.World.Parts.Hidden>()?.Found != false);
-        }
-
-        private static string Name(GameObject obj, GameObject player)
-        {
-            string name = obj.DisplayNameOnlyStripped;
-            return obj.IsCreature && obj.IsHostileTowards(player) ? name + ", hostile" : name;
         }
 
         private static List<Destination> WorldPlaces(Cell from, GameObject player)
@@ -461,6 +470,7 @@ namespace OccularMutation
             if (target.Distance(from) <= target.Radius)
             {
                 tracked = null;
+                if (target.Object == taking) Take(from);
                 return target.Arrival(from);
             }
             return moved && !Walking() ? target.Bearing(from) : null;
