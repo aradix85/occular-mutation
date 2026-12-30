@@ -233,7 +233,7 @@ Look (L) works the same way when you only want to look. Where the game has a des
 
 Everything in character creation is read: each step, every choice, mutation costs and levels, and starting locations. Choosing a preset character is the quickest way to start.
 
-The **Attributes** screen: Left and Right move between attributes, Up and Down choose Raise or Lower, and the Accept button applies it. You hear each score, the cost to raise it and the points left.
+The **Attributes** screen: Left and Right move between attributes, Up and Down choose Raise or Lower, and the Accept button applies it. You hear each score, its modifier, the cost to raise it and the points left, and on arriving at an attribute where its bonuses come from and what it does.
 
 The **Build Summary** at the end opens on its first card. Left and Right read whole cards, Up and Down read the lines on a card, and Right from the last card reaches Next.
 
