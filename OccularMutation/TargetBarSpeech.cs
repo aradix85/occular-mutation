@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -39,7 +38,7 @@ namespace OccularMutation
         internal static string Current => last.Length == 0 ? null : string.Join(", ", Parts(Clean(last)));
 
         internal static string News(string before, string after, bool whole) =>
-            string.Join(", ", Parts(after).Where(part => whole || (part.Any(char.IsDigit) && before.IndexOf(part, StringComparison.Ordinal) < 0)));
+            string.Join(", ", Parts(after).Where(part => whole || (part.Any(char.IsDigit) && !Parts(before).Contains(part))));
 
         private static IEnumerable<string> Parts(string text) => division.Split(text).Where(part => part.Length > 0);
     }
