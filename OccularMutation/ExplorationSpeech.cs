@@ -7,6 +7,7 @@ using XRL;
 using XRL.Rules;
 using XRL.UI;
 using XRL.World;
+using XRL.World.Effects;
 using static OccularMutation.SpokenText;
 
 namespace OccularMutation
@@ -96,7 +97,8 @@ namespace OccularMutation
 #if !BUILD_2_0_211
                 if (!effect.Visible) continue; // the game keeps it out of its own list
 #endif
-                string name = Clean(effect.GetDescription());
+                // Qud leaves these three out of the player's list, because it draws them on the player.
+                string name = Clean(effect.GetDescription() ?? (effect is Burning || effect is Freezing || effect is Frozen ? effect.DisplayName : null));
                 if (name.Length > 0 && !names.Contains(name)) names.Add(name);
             }
             return names;
