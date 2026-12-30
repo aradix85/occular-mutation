@@ -106,7 +106,7 @@ namespace OccularMutation
         }
 
         // Known locations within a few zones of a local map, described by zone offset.
-        // The edge is the one to walk to on the way there, as in Qud's commands "CmdMoveFarNE"; none for what is right above or below.
+        // The edge is the one to walk to first on the way there; none for what is right above or below.
         internal static List<(string Name, string Edge)> NearbyNotes(Zone zone, int reach = 3)
         {
             var result = new List<(int Far, string Name, string Edge)>();
@@ -115,9 +115,8 @@ namespace OccularMutation
             {
                 int dx = note.ResolvedX - zone.ResolvedX, dy = note.ResolvedY - zone.ResolvedY, dz = note.ZoneZ - zone.Z;
                 if (Math.Abs(dx) > reach || Math.Abs(dy) > reach || (dx == 0 && dy == 0 && dz == 0)) continue;
-                string edge = (dy < 0 ? "N" : dy > 0 ? "S" : "") + (dx < 0 ? "W" : dx > 0 ? "E" : "");
-                result.Add((Math.Max(Math.Abs(dx), Math.Abs(dy)) * 100 + Math.Abs(dz), Join(Clean(note.Text), ZoneOffset(dx, dy, dz)),
-                    edge.Length == 0 ? null : edge));
+                string edge = dx == 0 && dy == 0 ? null : Math.Abs(dx) >= Math.Abs(dy) ? (dx < 0 ? "west" : "east") : dy < 0 ? "north" : "south";
+                result.Add((Math.Max(Math.Abs(dx), Math.Abs(dy)) * 100 + Math.Abs(dz), Join(Clean(note.Text), ZoneOffset(dx, dy, dz)), edge));
             }
             result.Sort((a, b) => a.Far.CompareTo(b.Far));
             return result.ConvertAll(entry => (entry.Name, entry.Edge));
