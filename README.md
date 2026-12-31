@@ -73,7 +73,7 @@ Occular Mutation needs the Linux version of Caves of Qud, which Steam installs b
 3. In a terminal, extract it and run the setup:
 
    ```sh
-   unzip OccularMutation-v0.7.6-linux.zip
+   unzip OccularMutation-v0.7.7-linux.zip
    cd OccularMutation-linux
    bash setup.sh
    ```

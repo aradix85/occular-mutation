@@ -19,7 +19,7 @@
     The release version. It must match Version in OccularMutation\manifest.json.
 
 .EXAMPLE
-    pwsh -File .\scripts\Package-Release.ps1 -Version 0.7.6
+    pwsh -File .\scripts\Package-Release.ps1 -Version 0.7.7
 #>
 [CmdletBinding()]
 param(
