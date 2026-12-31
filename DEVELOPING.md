@@ -5,7 +5,7 @@ Caves of Qud compiles a mod's C# files itself when it loads them, so the release
 ## What you need
 
 - Caves of Qud installed.
-- The .NET SDK 8 or later, with the .NET Framework 4.8 targeting pack. Windows has it; elsewhere, Mono's reference assemblies work.
+- The .NET SDK 8 or later. The installer and the programs in `dev` also need the .NET Framework 4.8 targeting pack. Windows has it; elsewhere, Mono's reference assemblies work.
 - PowerShell 7.4 or later, to package a release.
 - Python 3 with NumPy, only to regenerate the sounds.
 
@@ -29,7 +29,11 @@ Caves of Qud compiles a mod's C# files itself when it loads them, so the release
 dotnet build OccularMutation.csproj -p:QudDir="path/to/Caves of Qud"
 ```
 
-`QudDir` defaults to the usual Steam folder on Windows. The build references the game's own assemblies and copies none of them.
+`QudDir` defaults to the usual Steam folder on Windows. The build references the game's own assemblies, its runtime libraries included, and copies none of them.
+
+### Game versions
+
+The mod supports two versions of the game: the default branch, 2.0.211, and the `diaspora` beta branch, 2.0.213. When Qud compiles a mod it defines a symbol for its version, such as `BUILD_2_0_211`, and the build here defines the same symbol from your copy of the game. Code that differs between the two sits under `#if BUILD_2_0_211`, with the code for 2.0.213 and later under `#else`. A build checks only the version you have installed, so build against both when you change such code.
 
 To try the mod, copy the `OccularMutation` folder into Qud's mods folder, with a `Native` folder inside it holding Prism: `prism.dll` on Windows or `libprism.so` on Linux. `scripts/Package-Release.ps1` downloads the right versions into `obj/prism`. Qud's mods folder is `%USERPROFILE%\AppData\LocalLow\Freehold Games\CavesOfQud\Mods` on Windows and `~/.config/unity3d/Freehold Games/CavesOfQud/Mods` on Linux. Turn on "Allow scripting mods" in Qud's options. Compile errors appear in the game's `Player.log` and in the Mods screen.
 
