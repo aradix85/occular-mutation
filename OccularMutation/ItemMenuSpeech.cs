@@ -45,7 +45,7 @@ namespace OccularMutation
             statusWindow = __instance;
             pendingTitle = Clean(___activeScreen?.GetTabString());
             if (___activeScreen is CharacterStatusScreen sheet)
-                pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), Label(sheet.levelText).Replace(" ¯ ", ". ").Replace("#", " lb"));
+                pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), Label(sheet.levelText).Replace(" ¯ ", ". ").Replace(" » ", ". ").Replace("#", " lb"));
             lastPoints = CharacterSheetSpeech.Points(___activeScreen);
             lastMode = CharacterSheetSpeech.Mode(___activeScreen);
             // Qud keeps the cybernetics view when the sheet closes, but may open on the carried items, so Read names it on a body part.
@@ -324,7 +324,7 @@ namespace OccularMutation
                 bit.data != null && XRL.World.Tinkering.BitType.BitMap.TryGetValue(bit.data.cBit, out var bitType))
                 return Join(Clean(bitType.Description), Label(bits.amountText));
             if (control is FactionsLine faction)
-                return Join(Label(faction.barText), Label(faction.barReputationText), Label(faction.expanderText) == "+" ? "Collapsed" : "Expanded",
+                return Join(Label(faction.barText), Label(faction.barReputationText), Label(faction.expanderText).Contains("+") ? "Collapsed" : "Expanded",
                     VisibleLabel(faction.detailsText), VisibleLabel(faction.detailsText2), VisibleLabel(faction.detailsText3));
             if (control is FilterBarCategoryButton filter)
                 return Join(CharacterSheetSpeech.Category(filter.category), "Filter", filter.categoryEnabled ? "On" : "Off");
@@ -403,23 +403,24 @@ namespace OccularMutation
             return counts.Count == 0 ? null : "Cost " + string.Join(", ", counts);
         }
 
-        // The detail pane marks carried ingredients with a check glyph and missing ones with X.
-        internal static string Ingredients(string pane)
+        // What a recipe needs besides bits. The detail pane has the bits below its first heading, "| Bit Cost |", then "| Ingredients |" and
+        // since 2.0.213 "| Liquid |". A check stands before what the player carries and an X before what is missing. Not cleaned as a whole:
+        // that makes a word of the check.
+        internal static string Needed(string pane)
         {
-            int at = pane?.IndexOf("Ingredients", System.StringComparison.Ordinal) ?? -1;
-            if (at < 0) return null;
-            var items = new List<string>();
-            foreach (var raw in pane.Substring(at + "Ingredients".Length).Split('\n'))
+            var parts = new List<(string Title, List<string> Needs)>();
+            foreach (var raw in ConsoleLib.Console.ColorUtility.StripFormatting(pane).Split('\n'))
             {
-                string line = raw.Trim().Trim('|').Trim();
+                string line = raw.Trim();
                 if (line.Length == 0) continue;
-                if (line == "-or-") items.Add("or");
-                else if (line.StartsWith("û ")) items.Add(line.Substring(2).Trim() + ", carried");
-                else if (line.StartsWith("X ")) items.Add(line.Substring(2).Trim() + ", missing");
-                else items.Add(line);
+                if (line[0] == '|') parts.Add((line.Trim('|', ' '), new List<string>()));
+                else if (parts.Count > 1) parts[parts.Count - 1].Needs.Add(Need(line));
             }
-            return items.Count == 0 ? null : "Ingredients: " + string.Join("; ", items);
+            return Join(parts.ConvertAll(part => part.Needs.Count == 0 ? null : part.Title + ": " + string.Join("; ", part.Needs)).ToArray());
         }
+
+        private static string Need(string line) => line == "-or-" ? "or" : line[0] == 'û' || line[0] == '✓' ? Clean(line.Substring(1)) + ", carried"
+            : line.StartsWith("X ") ? Clean(line.Substring(2)) + ", missing" : Clean(line);
 
         // The totals describe the offer being put together; nothing changes hands until it is offered.
         internal static string TradeTotals(TradeScreen trade)

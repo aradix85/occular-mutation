@@ -1,3 +1,4 @@
+#if BUILD_2_0_211
 using System.Collections.Generic;
 using HarmonyLib;
 using XRL;
@@ -98,3 +99,13 @@ namespace OccularMutation
             index >= 0 && index < game.Tokens.Count ? Clean(game.Tokens[index].Description) : "unknown";
     }
 }
+#else
+namespace OccularMutation
+{
+    // Sifrah left the game with 2.0.213.
+    internal static class SifrahSpeech
+    {
+        internal static string CurrentPrompt() => null;
+    }
+}
+#endif

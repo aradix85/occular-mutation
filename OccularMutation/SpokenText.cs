@@ -8,30 +8,44 @@ namespace OccularMutation
 {
     internal static class SpokenText
     {
-        // EmbarkModules.xml and genotype descriptions use tile 249 as a list bullet.
-        // Match it only in its list-marker position so names and prose keep their accents.
-        private static readonly Regex listBullet = new Regex(@"(?m)^([ \t]*)\u00f9[ \t]+");
+        // EmbarkModules.xml and genotype descriptions use tile 249 as a list bullet, and since 2.0.213 the Unicode one.
+        // Match them only in their list-marker position so names and prose keep their accents.
+        private static readonly char[] bullets = { '\u00f9', '\u2219' };
+        private static readonly Regex listBullet = new Regex(@"(?m)^([ \t]*)[\u00f9\u2219][ \t]+");
         // Qud marks key names it inserts into text; a symbol there is a key, not punctuation.
         private static readonly Regex hotkey = new Regex(@"\{\{hotkey\|([^{}]+)\}\}");
+        // Since 2.0.213 KeyNames marks them, with a space that takes no room, because the colours are often gone before a text gets here.
+        internal const char KeyMark = '\u200b';
+        private static readonly Regex markedKey = new Regex(KeyMark + "([^" + KeyMark + "]*)" + KeyMark);
         // Item names carry their stats as font glyphs: 0x04 armor (AV), a tab for dodge (DV), 0x1A penetration (PV)
-        // with an optional strength cap, and 0x03 damage. Lesson text uses the Unicode diamond and circle.
+        // with an optional strength cap, and 0x03 damage. Since 2.0.213 they are the Unicode signs of TextConstants.xml:
+        // diamond, circle, arrow and heart, with those for adaptive and for infinite.
         private static readonly Regex armorStats = new Regex(@"\s*[\u0004\u2666](-?\d+)(?:\s*[\t\u25cb](-?\d+))?");
         private static readonly Regex dodgeStat = new Regex(@"\u25cb(-?\d+)");
-        private static readonly Regex penetration = new Regex(@"\s*\u001a(\u00f7)?([+-]?\d+)?(?:/(\d+|\u00ec))?");
-        private static readonly Regex damage = new Regex(@"\s*\u0003(\S+)");
+        private static readonly Regex penetration = new Regex(@"\s*[\u001a\u2192]([\u00f7\u2248])?([+-]?\d+)?(?:/(\d+|[\u00ec\u221e]))?");
+        private static readonly Regex damage = new Regex(@"\s*[\u0003\u2665](\S+)");
         // Colors are written "{{B|C}}", or "&BC" once Qud has prepared a message for display.
         private const string bitMark = @"\{\{[A-Za-z]?\||\}\}|[&^][A-Za-z]";
-        private const string bitRun = "(?:" + bitMark + @"|[A-D1-8\a]|\(\d+\))+";
-        private static readonly Regex bitToken = new Regex(bitMark + @"|[A-D1-8\a]|\(\d+\)");
+        private const string bitRun = "(?:" + bitMark + @"|[A-D1-8\a\u2022\u2219]|\(\d+\))+";
+        private static readonly Regex bitToken = new Regex(bitMark + @"|[A-D1-8\a\u2022\u2219]|\(\d+\)");
         private static readonly Regex bitTag = new Regex(@"\s*((?:\{\{[A-Za-z]?\||[&^][A-Za-z])*)<(" + bitRun + ")>");
         private static readonly Regex looseBits = new Regex(@"(?<=\s)" + bitRun + @"(?= bits?\b)");
-        private static readonly char[] statGlyphs = { '\u0004', '\u2666', '\u25cb', '\u001a', '\u0003' };
+        private static readonly char[] statGlyphs = { '\u0004', '\u2666', '\u25cb', '\u001a', '\u2192', '\u0003', '\u2665' };
         private static readonly char[] keyboardIcons = { '\ue816', '\ue818', '\ue802', '\ue809', '\ue814' };
+
+        // Signs that stand for a word: a heart before a favorite recipe, a check before a finished step, a cent for credits.
+        private static readonly (Regex Sign, string Word)[] signs =
+        {
+            (new Regex(@"\u2665 (?=\S)"), "Favorite, "), (new Regex(@"(?m)^\u2713 "), "Done, "), (new Regex(@"\b1[\u009b\u00a2]"), "1 credit"),
+            (new Regex(@"(\d)[\u009b\u00a2]"), "$1 credits")
+        };
 
         internal static string ForOutput(string text)
         {
             if (text == null) return null;
-            if (text.IndexOf('\u00f9') >= 0) text = listBullet.Replace(text, "$1");
+            if (text.IndexOf(KeyMark) >= 0) text = markedKey.Replace(text, match => KeyNames.InText(match.Groups[1].Value));
+            foreach (var (sign, meaning) in signs) text = sign.Replace(text, meaning);
+            if (text.IndexOfAny(bullets) >= 0) text = listBullet.Replace(text, "$1");
             if (text.IndexOfAny(statGlyphs) >= 0) text = Stats(text);
             if (text.IndexOfAny(keyboardIcons) < 0) return text;
             return text.Replace("\ue816", "Ctrl").Replace("\ue818", "Alt").Replace("\ue802", "Shift")
@@ -44,7 +58,7 @@ namespace OccularMutation
             text = dodgeStat.Replace(text, "DV $1");
             text = penetration.Replace(text, m => !m.Groups[1].Success && !m.Groups[2].Success ? m.Value :
                 ", PV " + (m.Groups[1].Success ? "adaptive " : "") + m.Groups[2].Value +
-                (!m.Groups[3].Success ? "" : m.Groups[3].Value == "\u00ec" ? ", no strength cap" : ", up to " + m.Groups[3].Value));
+                (!m.Groups[3].Success ? "" : !char.IsDigit(m.Groups[3].Value[0]) ? ", no strength cap" : ", up to " + m.Groups[3].Value));
             text = damage.Replace(text, ", damage $1");
             // A stat right after an opening bracket or at the start needs no comma.
             return text.Replace("(, ", "(").TrimStart(',', ' ');
@@ -96,7 +110,7 @@ namespace OccularMutation
                 }
                 else
                 {
-                    if (!BitType.BitMap.ContainsKey(color) || value[0] != '\a' && value[0] != BitType.CharTranslateBit(color)) return null;
+                    if (!BitType.BitMap.ContainsKey(color) || "\a\u2022\u2219".IndexOf(value[0]) < 0 && value[0] != BitType.CharTranslateBit(color)) return null;
                     last = BitType.GetBitSortOrder(color);
                     counts[last] = new KeyValuePair<char, int>(color, (counts.TryGetValue(last, out var had) ? had.Value : 0) + 1);
                 }

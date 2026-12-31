@@ -1,9 +1,14 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using UnityEngine.InputSystem;
 using XRL.UI;
+#if !BUILD_2_0_211
+using XRL.World.Text.Attributes;
+using XRL.World.Text.Delegates;
+#endif
 using static OccularMutation.SpokenText;
 
 namespace OccularMutation
@@ -17,8 +22,9 @@ namespace OccularMutation
             { "-", "minus" }, { "+", "plus" }, { "=", "equals" }, { ",", "comma" }, { ".", "period" }, { "/", "slash" }, { "\\", "backslash" },
             { ";", "semicolon" }, { ":", "colon" }, { "'", "apostrophe" }, { "`", "grave accent" }, { "Grave", "grave accent" },
             { "[", "left bracket" }, { "]", "right bracket" }, { "*", "asterisk" }, { "<", "less than" }, { ">", "greater than" }, { "?", "question mark" },
-            // Qud's font has the arrows at these code points.
+            // Qud's font has the arrows at these code points; since 2.0.213 they are Unicode.
             { "\u0018", "Up arrow" }, { "\u0019", "Down arrow" }, { "\u001a", "Right arrow" }, { "\u001b", "Left arrow" },
+            { "\u2191", "Up arrow" }, { "\u2193", "Down arrow" }, { "\u2192", "Right arrow" }, { "\u2190", "Left arrow" },
             { "LMB", "left click" }, { "RMB", "right click" }, { "MMB", "middle click" }
         };
 
@@ -31,6 +37,31 @@ namespace OccularMutation
             if (source == null || __result == null || source == __result || sources.ContainsKey(__result)) return;
             if (sources.Count >= 64) sources.Clear();
             sources[__result] = source;
+        }
+
+#if !BUILD_2_0_211
+        // Since 2.0.213 Qud fills most keys into a text before anybody asks for it, and only the first key of each command.
+        [HarmonyPatch(typeof(VariableReplacers), nameof(VariableReplacers.CommandKey))]
+        internal static class Filled
+        {
+            [HarmonyPostfix]
+            private static void Shown(VariableContext Context, ref string __result)
+            {
+                if (string.IsNullOrEmpty(__result) || Context.Parameters.Count == 0 || !Options.ModernUI) return;
+                commands[ConsoleLib.Console.ColorUtility.StripFormatting(__result)] = Context.Parameters[0];
+                __result = KeyMark + __result + KeyMark;
+            }
+        }
+#endif
+
+        // The command that a key was last shown for.
+        private static readonly ConcurrentDictionary<string, string> commands = new ConcurrentDictionary<string, string>();
+
+        // A key as it stands in a text. For a sign, or a key of the numeric pad, all keys of the command: screen readers use that pad for review.
+        internal static string InText(string shown)
+        {
+            string name = Name(shown, false);
+            return name != shown && commands.TryGetValue(shown, out var id) ? For(id) : name;
         }
 
         internal static bool Mentions(string shown, string command) =>
@@ -97,8 +128,9 @@ namespace OccularMutation
             // With a dead-key layout such as US-International, Windows can prefix a pending accent to the
             // key Unity names next, so the comma key shows as "\",". Keep the key itself.
             if (key.Length == 2 && "'\"`~^\u00a8\u00b4".IndexOf(key[0]) >= 0) key = key.Substring(1);
-            // Numpad keys show as "Num 9" or "NumEnter", or as a bare symbol.
-            if (key.StartsWith("Num") && key.Length > 3 && !char.IsLower(key[3])) { numpad = true; key = key.Substring(3).TrimStart(); }
+            // Numpad keys show as "Num 9" or "NumEnter", or as a bare symbol, and since 2.0.213 as "Numpad -".
+            if (key.StartsWith("Numpad ")) { numpad = true; key = key.Substring(7); }
+            else if (key.StartsWith("Num") && key.Length > 3 && !char.IsLower(key[3])) { numpad = true; key = key.Substring(3).TrimStart(); }
             if (words.TryGetValue(key, out var word)) key = word;
             if (numpad && key.Length > 0) key = "numpad " + key;
             return modifiers + key;
