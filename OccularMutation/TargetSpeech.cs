@@ -34,8 +34,10 @@ namespace OccularMutation
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
         private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, string Label, bool Locked)
         {
-            session = new Session { Introduction = Join("Aim", Clean(Label), AimText.Shape(Style.ToString(), Radius, Range)),
-                Style = Style, Size = Radius, Range = Range, Locked = Locked };
+            // Pounce gives its line no length, only a range.
+            int size = Style == PickTarget.PickStyle.Line && Radius <= 0 ? Range : Radius;
+            session = new Session { Introduction = Join("Aim", Clean(Label), AimText.Shape(Style.ToString(), size, Range)),
+                Style = Style, Size = size, Range = Range, Locked = Locked };
         }
 
         [HarmonyPrefix, HarmonyPatch(typeof(Look), nameof(Look.ShowLooker))]
