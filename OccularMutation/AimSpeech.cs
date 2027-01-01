@@ -3,7 +3,6 @@ using System.Reflection;
 using ConsoleLib.Console;
 using Genkit;
 using HarmonyLib;
-using XRL;
 using XRL.UI;
 using XRL.World;
 using static OccularMutation.Wording;
