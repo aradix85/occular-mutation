@@ -33,17 +33,17 @@ namespace OccularMutation
             return string.Join(", ", said);
         }
 
-        internal const string NoFarther = "No farther";
+        internal const string You = "you", NotMoved = "Cursor not moved";
 
         internal static string Toggled(bool locked) => locked ? "Locked to creatures" : "Unlocked";
 
         internal static string Lock(bool locked, string key) =>
             string.IsNullOrEmpty(key) ? Toggled(locked) : Toggled(locked) + ", " + key + (locked ? " to unlock" : " to lock to creatures");
 
-        // Null names mean that the player can't tell, which is not the same as nobody. Several of one name are
-        // counted; along a path the order says who is hit first, so there each is named.
+        // Null names mean that the player can't tell, which is not the same as nobody. The player comes first, and several
+        // of one name are counted; along a path the order says who is hit first, so there each is named in its place.
         internal static string Area(List<string> names, Func<string, string> plural) => names == null ? null
-            : names.Count == 0 ? "Nobody in the area" : "In the area, " + names.Count + ": " + string.Join(", ", names.GroupBy(name => name)
+            : names.Count == 0 ? "Nobody in the area" : "In the area, " + names.Count + ": " + string.Join(", ", names.OrderBy(name => name != You).GroupBy(name => name)
                 .Select(same => same.Count() == 1 ? same.Key : same.Count() + " " + plural(same.Key)));
 
         internal static string Path(string label, List<string> names) =>

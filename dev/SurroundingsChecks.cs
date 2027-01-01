@@ -55,7 +55,7 @@ internal static class SurroundingsChecks
         Same("nobody in the area", "Nobody in the area", AimText.Area(new List<string>(), plural));
         Same("one in the area", "In the area, 1: you", AimText.Area(new List<string> { "you" }, plural));
         Same("several in the area", "In the area, 3: you, ally Mehmet, snapjaw hunter",
-            AimText.Area(new List<string> { "you", "ally Mehmet", "snapjaw hunter" }, plural));
+            AimText.Area(new List<string> { "ally Mehmet", "you", "snapjaw hunter" }, plural));
         Same("several of one name in the area are counted", "In the area, 4: 2 snapjaw hunters, neutral Mehmet, glowfish",
             AimText.Area(new List<string> { "snapjaw hunter", "neutral Mehmet", "snapjaw hunter", "glowfish" }, plural));
         Same("an area that can't be judged is not called empty", null, AimText.Area(null, plural));

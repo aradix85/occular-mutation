@@ -7,6 +7,7 @@ using HarmonyLib;
 using XRL;
 using XRL.UI;
 using XRL.World;
+using XRL.World.Effects;
 
 namespace OccularMutation
 {
@@ -68,24 +69,32 @@ namespace OccularMutation
             if (cell != null) cells.Add(cell);
         }
 
-        // Who the player can see or sense there: the player first, then the rest in order. Null while
-        // confused, when the pickers stop marking creatures.
-        internal static List<string> Seen(List<Cell> cells, GameObject player, Predicate<GameObject> sensed = null)
+        // Who the player can see there, in order. Null while confused, when the pickers stop marking creatures.
+        internal static List<string> Seen(List<Cell> cells, GameObject player)
         {
             if (player.IsConfused) return null;
             var names = new List<string>();
             foreach (var cell in cells)
                 foreach (var obj in cell.Objects)
                 {
-                    if (obj == player) names.Insert(0, "you");
-                    else if (obj.IsCombat && Perceived(obj, cell, sensed)) names.Add(Side(obj, player) + obj.DisplayNameOnlyStripped);
+                    if (obj == player) names.Add(AimText.You);
+                    else if (obj.IsCombat && InView(obj)) names.Add(Side(obj, player) + obj.DisplayNameOnlyStripped);
                 }
             return names;
         }
 
-        // An ability can count creatures that the player only hears, smells or senses. Qud's own lock passes over one that is camouflaged.
-        internal static bool Perceived(GameObject obj, Cell cell, Predicate<GameObject> sensed) => !obj.HasProperty("HideCon") &&
-            ((cell.IsVisible() && cell.IsLit() && obj.IsVisible()) || sensed?.Invoke(obj) == true);
+        // In the dark the player still sees who stands beside them. Qud's own lock passes over one that is camouflaged.
+        internal static bool InView(GameObject obj) => obj.IsVisible() && !obj.HasProperty("HideCon");
+
+        // A mind out of sight, at which Sunder Mind can be aimed. Qud draws it with a question mark until the player knows whose it is.
+        internal static string Sensed(GameObject obj, GameObject player)
+        {
+            if (obj.IsVisible() || !obj.CanHypersensesDetect()) return null;
+            foreach (var effect in obj.Effects)
+                if (effect is SensePsychicEffect mind && mind.Listener == player)
+                    return (mind.Identified ? obj.DisplayNameOnlyStripped : "something") + ", sensed";
+            return null;
+        }
 
         private static string Side(GameObject obj, GameObject player) => obj.IsPlayerLed() || obj.IsAlliedTowards(player) ? "ally "
             : obj.IsHostileTowards(player) ? "" : "neutral ";

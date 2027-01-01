@@ -28,8 +28,6 @@ namespace OccularMutation
             public int Size, Range;
             // Null where there is no lock to speak of.
             public bool? Locked;
-            // Whom the ability lets the player perceive besides those in view.
-            public Predicate<GameObject> Sensed;
             // Whether the last key should have moved the cursor.
             public bool Moving;
             // Looking at a companion can open another picker, and goes on after it.
@@ -46,12 +44,13 @@ namespace OccularMutation
         internal static bool? Locked => session?.Locked;
 
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
-        private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, Predicate<GameObject> ExtraVisibility, string Label, bool Locked)
+        private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, string Label, bool Locked)
         {
             // Pounce gives its line no length, only a range.
             int size = Style == PickTarget.PickStyle.Line && Radius <= 0 ? Range : Radius;
             session = new Session { Introduction = Join("Aim", Clean(Label), AimText.Shape(Style.ToString(), size, Range)),
-                Style = Style, Size = size, Range = Range, Locked = Locked, Sensed = ExtraVisibility, Before = session };
+                // The picker takes no notice of its lock while the player is confused.
+                Style = Style, Size = size, Range = Range, Locked = The.Player.IsConfused ? (bool?)null : Locked, Before = session };
         }
 
         [HarmonyPrefix, HarmonyPatch(typeof(Look), nameof(Look.ShowLooker))]
@@ -130,11 +129,12 @@ namespace OccularMutation
             if (session == current && GameManager.Instance.CurrentGameView == view) SpeechWish.Announce(text, true);
         });
 
-        // Whether the cursor is where it was. A key that should have moved it met the edge of the map.
+        // Whether the cursor is where it was. A key that should have moved it met the edge of the map or of the range, or a
+        // square that the picker refuses.
         private static bool Stays(Session current, int x, int y, bool same, string view)
         {
             bool stays = same && x == current.X && y == current.Y;
-            if (stays && current.Moving) Say(current, AimText.NoFarther, view);
+            if (stays && current.Moving) Say(current, AimText.NotMoved, view);
             current.Moving = false;
             return stays;
         }
@@ -146,22 +146,19 @@ namespace OccularMutation
             if (current == null || Stays(current, x, y, true, "PickTarget")) return;
             var zone = The.PlayerCell?.ParentZone;
             if (zone == null) return;
-            string description;
+            string description = null;
+            // An error here would leave the game in its picker.
             try { description = Describe(current, zone, fromX, fromY, x, y, points); }
-            catch (Exception error)
-            {
-                UnityEngine.Debug.LogWarning("[OccularMutation] Aim description failed: " + error.Message);
-                description = ExplorationSpeech.VisibleTile(zone.GetCell(x, y));
-            }
+            catch (Exception error) { UnityEngine.Debug.LogWarning("[OccularMutation] Aim description failed: " + error); }
             Say(current, x, y, null, description, "PickTarget");
         }
 
         private static string Describe(Session current, Zone zone, int fromX, int fromY, int x, int y, List<Point> points)
         {
             var player = The.Player;
-            string aimed = MissileSpeech.Aimed(zone.GetCell(x, y), player, current.Sensed);
+            string aimed = MissileSpeech.Aimed(zone.GetCell(x, y), player);
             int distance = Math.Max(Math.Abs(x - fromX), Math.Abs(y - fromY));
-            string area(List<Cell> cells) => AimText.Area(AimSpeech.Seen(cells, player, current.Sensed), name => Grammar.Pluralize(name));
+            string area(List<Cell> cells) => AimText.Area(AimSpeech.Seen(cells, player), name => Grammar.Pluralize(name));
             switch (current.Style)
             {
                 case PickTarget.PickStyle.Line:
@@ -169,7 +166,7 @@ namespace OccularMutation
                     // Whoever is under the cursor has just been read, and the first square holds whoever or whatever sets out.
                     int end = current.Size < points.Count - 1 ? current.Size + 1 : points.Count - 1;
                     return Join(aimed, distance > current.Size ? "Out of range" : null,
-                        AimText.Path("In the path", AimSpeech.Seen(AimSpeech.Along(zone, points, 1, end), player, current.Sensed)));
+                        AimText.Path("In the path", AimSpeech.Seen(AimSpeech.Along(zone, points, 1, end), player)));
                 case PickTarget.PickStyle.Cone:
                     // A cone stops at its length, however far away the cursor is.
                     var cone = AimSpeech.Area(zone, current.Style, current.Size, current.Range, fromX, fromY, x, y);

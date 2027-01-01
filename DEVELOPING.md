@@ -43,7 +43,7 @@ Every feature is a set of Harmony patches on the game's screens and systems, one
 
 `SurroundingsSpeech.cs` describes the world as the player moves. Qud calls its start-of-turn callbacks before it works out light and sight for the turn, so `TurnSpeech.cs` only marks a reading as due, and the reading runs in a callback after the next redraw. `LightSpeech.cs` reads the light and `ThingSpeech.cs` finds and ranks what is near, and `GroundSpeech.cs` follows the ground underfoot. The wording and rules are in `SurroundingsText.cs` and `SpaceText.cs`, which use none of the game's types so that they can be checked on their own.
 
-`TargetSpeech.cs` reads the ability picker and Look, and `MissileSpeech.cs` the separate picker for firing and throwing. Each picker is one long loop, so transpilers send its calls for the aiming line and for key presses through the mod. `AimSpeech.cs` works out who is in an ability's area, and `AimText.cs` holds the wording, again without the game's types.
+`TargetSpeech.cs` reads the ability picker and Look, and `MissileSpeech.cs` the separate picker for firing and throwing. Each picker is one long loop, so transpilers send its calls for the aiming line and for key presses through the mod. `AimSpeech.cs` works out who is in an ability's area, and `AimText.cs` holds the wording, again without the game's types. `TargetBarSpeech.cs` reads the bar above the map.
 
 The key bindings in `Commands.xml` follow the convention of other screen reader mods, with the locator on Page Up, Page Down, Home, End and Delete, and F1 left to the game's help. Never bind Insert, which screen readers use.
 

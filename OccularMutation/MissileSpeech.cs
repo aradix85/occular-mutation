@@ -21,9 +21,10 @@ namespace OccularMutation
         private sealed class Session
         {
             public string Introduction;
-            public int Range;
+            // Beyond the middle range a throw can fall short; negative where there is none.
+            public int Range, MidRange;
             public int X = int.MinValue, Y;
-            public bool Locked;
+            public bool? Locked;
             // The last key pressed, until the picker has acted on it.
             public Keys Key;
         }
@@ -34,23 +35,23 @@ namespace OccularMutation
         [HarmonyPrefix, HarmonyPatch(typeof(Combat), nameof(Combat.ThrowWeapon))]
         private static void StartThrow() => throwing++;
 
-        // The picker's lock, which it remembers from one shot to the next.
+        // The picker's lock, which it remembers from one shot to the next. For a confused player it does nothing.
         private static readonly FieldInfo lockActive = AccessTools.Field(typeof(MissileWeapon), "LockActive");
 
-        private static bool Locked => lockActive != null && (bool)lockActive.GetValue(null);
+        private static bool? Locked => lockActive == null || The.Player.IsConfused ? (bool?)null : (bool)lockActive.GetValue(null);
 
         [HarmonyFinalizer, HarmonyPatch(typeof(Combat), nameof(Combat.ThrowWeapon))]
         private static void EndThrow() => throwing = Math.Max(0, throwing - 1);
 
         [HarmonyPrefix, HarmonyPatch(typeof(MissileWeapon), nameof(MissileWeapon.ShowPicker))]
-        private static void StartFire(int Range, GameObject Projectile)
+        private static void StartFire(int Range, GameObject Projectile, int MidRange)
         {
             // Firing passes the loaded projectile, or the shooter when the weapon has none; then the weapons are named.
             string item = Projectile == null || Projectile.IsPlayer() ? (throwing > 0 ? null : Weapons()) : Projectile.DisplayNameOnlyStripped;
             string action = Join(throwing > 0 ? "Throw" : "Fire", item);
             // Bows and guns report 999, Qud's unlimited range.
             session = new Session { Introduction = Join(action, Range < AimText.Unlimited ? "Range " + Range : null),
-                Range = Range, Locked = Locked };
+                Range = Range, MidRange = MidRange, Locked = Locked };
         }
 
         [HarmonyFinalizer, HarmonyPatch(typeof(MissileWeapon), nameof(MissileWeapon.ShowPicker))]
@@ -106,23 +107,22 @@ namespace OccularMutation
         {
             if (current.Locked != Locked)
             {
-                current.Locked = !current.Locked;
-                Say(current, AimText.Toggled(current.Locked), false);
+                current.Locked = Locked;
+                Say(current, AimText.Toggled(current.Locked == true), false);
             }
-            else if (AimSpeech.Moves(key)) Say(current, BeyondRange(current, key) ?? AimText.NoFarther, false);
+            else if (AimSpeech.Moves(key)) Say(current, Join(BeyondRange(current, key), AimText.NotMoved), false);
         }
 
         private static string BeyondRange(Session current, Keys key)
         {
             var from = The.PlayerCell;
-            if (!current.Locked || from == null || The.Player.IsConfused) return null;
+            if (current.Locked != true || from == null) return null;
             int direction = key - Keys.NumPad1;
             var creatures = new List<GameObject>();
             MissileWeapon.GetObjectListCone(current.X + direction % 3 - 1, current.Y + 1 - direction / 3, creatures, directions[direction]);
             var cell = creatures.Count == 0 ? null : creatures[0].CurrentCell;
             if (cell == null || Math.Max(Math.Abs(cell.X - from.X), Math.Abs(cell.Y - from.Y)) <= current.Range) return null;
-            return Join("Out of range: " + creatures[0].DisplayNameOnlyStripped + ", " + ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y),
-                "Cursor not moved");
+            return "Out of range: " + creatures[0].DisplayNameOnlyStripped + ", " + ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y);
         }
 
         // In the order of the numpad keys.
@@ -130,11 +130,11 @@ namespace OccularMutation
 
         private static void Say(Session current, string text, bool withLock)
         {
-            bool locked = current.Locked;
+            bool? locked = withLock ? current.Locked : null;
             GameManager.Instance.uiQueue.queueTask(() =>
             {
                 if (session == current && GameManager.Instance.CurrentGameView == View)
-                    SpeechWish.Announce(withLock ? Join(text, AimSpeech.Lock(locked)) : text, true);
+                    SpeechWish.Announce(locked == null ? text : Join(text, AimSpeech.Lock(locked.Value)), true);
             });
         }
 
@@ -154,21 +154,24 @@ namespace OccularMutation
             {
                 var path = MissileWeapon.CalculateMissilePath(zone, from.X, from.Y, cell.X, cell.Y, IncludeStart: false,
                     IncludeCover: true, MapCalculated: true, Actor: player);
-                if (path?.Cover != null && path.Cover.Count > 0) cover = path.Cover[Math.Min(path.Cover.Count - 1, distance - 1)];
+                // The first is the player's own square, as in the line.
+                if (path?.Cover != null && path.Cover.Count > 0) cover = path.Cover[Math.Min(path.Cover.Count - 1, distance)];
             }
+            string reach = distance > current.Range ? "Out of range" : current.MidRange >= 0 && distance > current.MidRange ? "May fall short" : null;
             string text = Join(current.Introduction, ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y), Aimed(cell, player),
-                distance > current.Range ? "Out of range" : null, blockers, covered ? CoverBand(cover) : null);
+                reach, blockers, covered ? CoverBand(cover) : null);
             // The first reading ends with the lock, so that the target is heard before it.
             bool first = current.Introduction != null;
             current.Introduction = null;
             Say(current, text, first);
         }
 
-        internal static string Aimed(Cell cell, GameObject player, Predicate<GameObject> sensed = null)
+        internal static string Aimed(Cell cell, GameObject player)
         {
-            if (cell == player.CurrentCell) return "you";
+            if (cell == player.CurrentCell) return AimText.You;
             var target = cell.GetCombatTarget(player, IgnoreFlight: true, Phase: 5, AllowInanimate: false);
-            if (target == null || !AimSpeech.Perceived(target, cell, sensed)) return ExplorationSpeech.VisibleTile(cell);
+            if (target == null) return ExplorationSpeech.VisibleTile(cell);
+            if (!AimSpeech.InView(target)) return AimSpeech.Sensed(target, player) ?? ExplorationSpeech.VisibleTile(cell);
             var description = target.GetPart<Description>();
             return Join(target.DisplayNameOnlyStripped, Clean(Strings.WoundLevel(target)), Clean(description?.GetFeelingDescription()),
                 Clean(description?.GetDifficultyDescription()));

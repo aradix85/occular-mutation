@@ -152,7 +152,7 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | End | Speak the way to the guided or selected target. |
 | Delete | Walk to the selected target automatically. Any key stops the walk. |
 | F3 | List the current category as a menu. Choose an entry, then Look, Guide my steps or Autowalk. |
-| F4 | Repeat: reads the tutorial instruction, the open popup, the selected menu row with its details, or else the last thing said. |
+| F4 | Repeat: reads the tutorial instruction, the open popup, the selected menu row with its details, or else the last thing said. While you aim or look it adds the bar with the keys that work there. |
 | F6 | Your location and status: the zone, your column and row, health, effects, food and water, level and experience, carried weight, money, temperature and time of day. |
 | Shift+F6 | Light and time: the part of the day, how far you can see and by what light, when dawn or dusk will change it, and whether your torch is lit. |
 | F7 | The eight squares around you, clockwise from north. |
@@ -225,11 +225,11 @@ On the world map the locator lists known locations, nearest first: places from y
 
 Walk into a creature to attack it with your weapon. **F8** tells you where nearby creatures are and how hurt they are.
 
-When you throw something (T) or fire a missile weapon (F), you hear what you are using and its range. Each move of the aiming cursor reads where it is, the creature there with its wounds, attitude and difficulty, whether it is out of range, every creature in the way, and how much cover protects the target. Space or Enter fires, and Escape cancels.
+When you throw something (T) or fire a missile weapon (F), you hear what you are using and its range. Each move of the aiming cursor reads where it is, the creature there with its wounds, attitude and difficulty, whether it is out of range or a throw may fall short of it, every creature in the way, and how much cover protects the target. Space or Enter fires, and Escape cancels.
 
 Abilities that need a target are aimed the same way. You first hear the ability's shape: a radius for a burst or circle, an angle and length for a cone, or a length for a line. Each move then tells you who you can see in the area, for example "In the area, 4: you, 2 snapjaw scavengers, snapjaw hunter", or who is in the path of a line. Your allies are marked "ally", and whoever is not your enemy "neutral". This is what the game marks on screen, so walls, luck and the ability itself can still spare someone. While you are confused, areas and paths are left out, because the game stops marking creatures too.
 
-The aiming cursor has a **lock**, and F1 turns it on or off while you aim or look. You hear its state when you start and each time it changes. While it is on, a direction key jumps to a creature you can see that way, or moves one square if there is none. While it is off, the cursor always moves one square, so you can aim at the ground or a wall. When you fire or throw with the lock on and the creature it would jump to is out of range, the cursor stays where it is and you hear why. At the edge of the map you hear "No farther".
+The aiming cursor has a **lock**, and F1 turns it on or off while you aim or look. You hear its state when you start and each time it changes, except where it does nothing: on the world map, and when you aim while confused. While it is on, a direction key jumps to a creature you can see that way, or moves one square if there is none. While it is off, the cursor always moves one square, so you can aim at the ground or a wall. When you fire or throw with the lock on and the creature it would jump to is out of range, the cursor stays where it is and you hear why. Wherever else a key can't move the cursor, such as at the edge of the map, you hear "Cursor not moved".
 
 What changes in the bar on the screen while you aim is read too: the ways of firing you have learned and when they are ready, and whether your target is marked. **F4** reads the whole bar.
 
