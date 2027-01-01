@@ -100,24 +100,29 @@ namespace OccularMutation
             return points;
         }
 
-        // A key that left the cursor where it was: the lock was toggled, or the creature it would have jumped to is out of range.
+        // A key that left the cursor where it was: the lock was toggled, the creature it would have jumped to is out of range,
+        // or the map ends there.
         private static void Unmoved(Session current, Keys key)
         {
             if (current.Locked != Locked)
             {
                 current.Locked = !current.Locked;
                 Say(current, AimText.Toggled(current.Locked), false);
-                return;
             }
+            else if (AimSpeech.Moves(key)) Say(current, BeyondRange(current, key) ?? AimText.NoFarther, false);
+        }
+
+        private static string BeyondRange(Session current, Keys key)
+        {
             var from = The.PlayerCell;
-            if (!current.Locked || key < Keys.NumPad1 || key > Keys.NumPad9 || key == Keys.NumPad5 || from == null || The.Player.IsConfused) return;
+            if (!current.Locked || from == null || The.Player.IsConfused) return null;
             int direction = key - Keys.NumPad1;
             var creatures = new List<GameObject>();
             MissileWeapon.GetObjectListCone(current.X + direction % 3 - 1, current.Y + 1 - direction / 3, creatures, directions[direction]);
             var cell = creatures.Count == 0 ? null : creatures[0].CurrentCell;
-            if (cell == null || Math.Max(Math.Abs(cell.X - from.X), Math.Abs(cell.Y - from.Y)) <= current.Range) return;
-            Say(current, Join("Out of range: " + creatures[0].DisplayNameOnlyStripped + ", " + ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y),
-                "Cursor not moved"), false);
+            if (cell == null || Math.Max(Math.Abs(cell.X - from.X), Math.Abs(cell.Y - from.Y)) <= current.Range) return null;
+            return Join("Out of range: " + creatures[0].DisplayNameOnlyStripped + ", " + ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y),
+                "Cursor not moved");
         }
 
         // In the order of the numpad keys.

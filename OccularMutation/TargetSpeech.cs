@@ -30,9 +30,15 @@ namespace OccularMutation
             public bool? Locked;
             // Whom the ability lets the player perceive besides those in view.
             public Predicate<GameObject> Sensed;
+            // Whether the last key should have moved the cursor.
+            public bool Moving;
+            // Looking at a companion can open another picker, and goes on after it.
+            public Session Before;
         }
 
         private static volatile Session session;
+
+        private static void End() => session = session?.Before;
 
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
         private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, Predicate<GameObject> ExtraVisibility, string Label, bool Locked)
@@ -40,19 +46,19 @@ namespace OccularMutation
             // Pounce gives its line no length, only a range.
             int size = Style == PickTarget.PickStyle.Line && Radius <= 0 ? Range : Radius;
             session = new Session { Introduction = Join("Aim", Clean(Label), AimText.Shape(Style.ToString(), size, Range)),
-                Style = Style, Size = size, Range = Range, Locked = Locked, Sensed = ExtraVisibility };
+                Style = Style, Size = size, Range = Range, Locked = Locked, Sensed = ExtraVisibility, Before = session };
         }
 
         [HarmonyPrefix, HarmonyPatch(typeof(Look), nameof(Look.ShowLooker))]
         private static void StartLook() =>
             // On the world map the cursor moves one square at a time whatever the lock says.
-            session = new Session { Introduction = "Look", Locked = The.Player?.OnWorldMap() == true ? (bool?)null : Look.bLocked };
+            session = new Session { Introduction = "Look", Locked = The.Player?.OnWorldMap() == true ? (bool?)null : Look.bLocked, Before = session };
 
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowFieldPicker))]
-        private static void StartField(string What) => session = new Session { Introduction = Join("Place field", Clean(What)) };
+        private static void StartField(string What) => session = new Session { Introduction = Join("Place field", Clean(What)), Before = session };
 
         [HarmonyFinalizer, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowFieldPicker))]
-        private static void EndField() => session = null;
+        private static void EndField() => End();
 
         [HarmonyPostfix, HarmonyPatch(typeof(PickTargetWindow), nameof(PickTargetWindow.Update))]
         private static void DirectionPrompt()
@@ -74,10 +80,10 @@ namespace OccularMutation
         private static void EndDirection() => System.Threading.Volatile.Write(ref pendingDirection, null);
 
         [HarmonyFinalizer, HarmonyPatch(typeof(Look), nameof(Look.ShowLooker))]
-        private static void EndLook() => session = null;
+        private static void EndLook() => End();
 
         [HarmonyFinalizer, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
-        private static void EndAim() => session = null;
+        private static void EndAim() => End();
 
         // The camera focus can stay on the player until the first keyboard movement.
         // Observe the endpoint the picker gives its line renderer, including on entry.
@@ -90,11 +96,19 @@ namespace OccularMutation
                 AimSpeech.ReadKey, AccessTools.Method(typeof(TargetSpeech), nameof(ReadAimKey)));
         }
 
+        private static Keys ReadKey(bool mapDirectionToArrows, bool pumpActions, bool wait)
+        {
+            var key = Keyboard.getvk(mapDirectionToArrows, pumpActions, wait);
+            var current = session;
+            if (current != null) current.Moving = AimSpeech.Moves(key);
+            return key;
+        }
+
         // The picker keeps its lock in a local variable, and its text always says "unlock" in the
         // modern interface. So follow the same keys that the picker toggles the lock on.
         private static Keys ReadAimKey(bool mapDirectionToArrows, bool pumpActions, bool wait)
         {
-            var key = Keyboard.getvk(mapDirectionToArrows, pumpActions, wait);
+            var key = ReadKey(mapDirectionToArrows, pumpActions, wait);
             var current = session;
             if (current?.Locked != null && (key == Keys.F1 || (key == Keys.MouseEvent && Keyboard.CurrentMouseEvent.Event == "Command:CmdLockUnlock")))
             {
@@ -104,20 +118,27 @@ namespace OccularMutation
             return key;
         }
 
-        private static void SayLock(Session current, string view)
+        private static void SayLock(Session current, string view) => Say(current, AimText.Toggled(current.Locked == true), view);
+
+        private static void Say(Session current, string text, string view) => GameManager.Instance.uiQueue.queueTask(() =>
         {
-            string text = AimText.Toggled(current.Locked == true);
-            GameManager.Instance.uiQueue.queueTask(() =>
-            {
-                if (session == current && GameManager.Instance.CurrentGameView == view) SpeechWish.Announce(text, true);
-            });
+            if (session == current && GameManager.Instance.CurrentGameView == view) SpeechWish.Announce(text, true);
+        });
+
+        // Whether the cursor is where it was. A key that should have moved it met the edge of the map.
+        private static bool Stays(Session current, int x, int y, bool same, string view)
+        {
+            bool stays = same && x == current.X && y == current.Y;
+            if (stays && current.Moving) Say(current, AimText.NoFarther, view);
+            current.Moving = false;
+            return stays;
         }
 
         private static void DrawAimLine(int fromX, int fromY, int x, int y, List<Point> points)
         {
             Zone.Line(fromX, fromY, x, y, points);
             var current = session;
-            if (current == null || (x == current.X && y == current.Y)) return;
+            if (current == null || Stays(current, x, y, true, "PickTarget")) return;
             var zone = The.PlayerCell?.ParentZone;
             if (zone == null) return;
             string description;
@@ -168,7 +189,7 @@ namespace OccularMutation
             var buffer = AccessTools.Field(typeof(Look), "Buffer");
             var observer = AccessTools.Method(typeof(TargetSpeech), nameof(ReadLook));
             OpCode previous = OpCodes.Nop;
-            foreach (var instruction in instructions)
+            foreach (var instruction in AimSpeech.Redirect(instructions, AimSpeech.ReadKey, AccessTools.Method(typeof(TargetSpeech), nameof(ReadKey))))
             {
                 yield return instruction;
                 if (previous != OpCodes.Ldnull && instruction.opcode == OpCodes.Stsfld && Equals(instruction.operand, selection))
@@ -185,7 +206,7 @@ namespace OccularMutation
         {
             var focus = AccessTools.Field(typeof(ScreenBuffer), nameof(ScreenBuffer.focusPosition));
             var observer = AccessTools.Method(typeof(TargetSpeech), nameof(ReadField));
-            foreach (var instruction in instructions)
+            foreach (var instruction in AimSpeech.Redirect(instructions, AimSpeech.ReadKey, AccessTools.Method(typeof(TargetSpeech), nameof(ReadKey))))
             {
                 yield return instruction;
                 if (instruction.opcode == OpCodes.Stfld && Equals(instruction.operand, focus))
@@ -199,7 +220,7 @@ namespace OccularMutation
             if (current == null) return;
             var pos = PickTarget.Buffer.focusPosition;
             var instructions = PickTargetWindow.currentText;
-            if (current.X == pos.x && current.Y == pos.y && current.Instructions == instructions) return;
+            if (Stays(current, pos.x, pos.y, current.Instructions == instructions, "PickTarget")) return;
             var player = The.PlayerCell;
             if (player == null) return;
             var tile = ExplorationSpeech.VisibleTile(player.ParentZone.GetCell(pos.x, pos.y));
@@ -230,7 +251,7 @@ namespace OccularMutation
             }
             var pos = buffer.focusPosition;
             var obj = Look.lookingAt;
-            if (current.X == pos.x && current.Y == pos.y && current.Object == obj) return;
+            if (Stays(current, pos.x, pos.y, current.Object == obj, "Looker")) return;
             var player = The.PlayerCell;
             if (player == null) return;
             string description = obj == null ? ExplorationSpeech.VisibleTile(player.ParentZone.GetCell(pos.x, pos.y))

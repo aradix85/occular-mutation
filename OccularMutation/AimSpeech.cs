@@ -32,6 +32,9 @@ namespace OccularMutation
             if (found == 0) UnityEngine.Debug.LogWarning("[OccularMutation] Aiming can't be fully read: no call for " + to.Name + " to observe.");
         }
 
+        // The pickers read every direction as a key of the numpad.
+        internal static bool Moves(Keys key) => key >= Keys.NumPad1 && key <= Keys.NumPad9 && key != Keys.NumPad5;
+
         // Call on the UI thread, where every key bound to the command can be named.
         internal static string Lock(bool locked) => AimText.Lock(locked, KeyNames.For("CmdLockUnlock"));
 

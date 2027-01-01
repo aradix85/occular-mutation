@@ -33,6 +33,8 @@ namespace OccularMutation
             return string.Join(", ", said);
         }
 
+        internal const string NoFarther = "No farther";
+
         internal static string Toggled(bool locked) => locked ? "Locked to creatures" : "Unlocked";
 
         internal static string Lock(bool locked, string key) =>
