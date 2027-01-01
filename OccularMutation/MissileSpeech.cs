@@ -148,14 +148,16 @@ namespace OccularMutation
             int distance = Math.Max(0, points.Count - 1);
             string blockers = AimText.Path("In the way", AimSpeech.Seen(AimSpeech.Along(zone, points, 1, points.Count - 1), player));
             float cover = 0f;
-            if (distance > 0)
+            // The picker shows a confused player no cover.
+            bool covered = distance > 0 && !player.IsConfused;
+            if (covered)
             {
                 var path = MissileWeapon.CalculateMissilePath(zone, from.X, from.Y, cell.X, cell.Y, IncludeStart: false,
                     IncludeCover: true, MapCalculated: true, Actor: player);
                 if (path?.Cover != null && path.Cover.Count > 0) cover = path.Cover[Math.Min(path.Cover.Count - 1, distance - 1)];
             }
             string text = Join(current.Introduction, ExplorationSpeech.Offset(cell.X - from.X, cell.Y - from.Y), Aimed(cell, player),
-                distance > current.Range ? "Out of range" : null, blockers, distance > 0 ? CoverBand(cover) : null);
+                distance > current.Range ? "Out of range" : null, blockers, covered ? CoverBand(cover) : null);
             // The first reading ends with the lock, so that the target is heard before it.
             bool first = current.Introduction != null;
             current.Introduction = null;
