@@ -65,9 +65,9 @@ namespace OccularMutation
             if (cell != null) cells.Add(cell);
         }
 
-        // Who the player can see there: the player first, then the rest in order. Null while
+        // Who the player can see or sense there: the player first, then the rest in order. Null while
         // confused, when the pickers stop marking creatures.
-        internal static List<string> Seen(List<Cell> cells, GameObject player)
+        internal static List<string> Seen(List<Cell> cells, GameObject player, Predicate<GameObject> sensed = null)
         {
             if (player.IsConfused) return null;
             var names = new List<string>();
@@ -75,10 +75,16 @@ namespace OccularMutation
                 foreach (var obj in cell.Objects)
                 {
                     if (obj == player) names.Insert(0, "you");
-                    else if (obj.IsCombat && cell.IsVisible() && cell.IsLit() && obj.IsVisible())
-                        names.Add((obj.IsPlayerLed() || obj.IsAlliedTowards(player) ? "ally " : "") + obj.DisplayNameOnlyStripped);
+                    else if (obj.IsCombat && Perceived(obj, cell, sensed)) names.Add(Side(obj, player) + obj.DisplayNameOnlyStripped);
                 }
             return names;
         }
+
+        // An ability can count creatures that the player only hears, smells or senses. Qud's own lock passes over one that is camouflaged.
+        internal static bool Perceived(GameObject obj, Cell cell, Predicate<GameObject> sensed) => !obj.HasProperty("HideCon") &&
+            ((cell.IsVisible() && cell.IsLit() && obj.IsVisible()) || sensed?.Invoke(obj) == true);
+
+        private static string Side(GameObject obj, GameObject player) => obj.IsPlayerLed() || obj.IsAlliedTowards(player) ? "ally "
+            : obj.IsHostileTowards(player) ? "" : "neutral ";
     }
 }

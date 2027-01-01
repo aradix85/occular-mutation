@@ -4,6 +4,7 @@ using System.Reflection.Emit;
 using HarmonyLib;
 using Qud.UI;
 using XRL;
+using XRL.Language;
 using XRL.UI;
 using XRL.World;
 using ConsoleLib.Console;
@@ -27,17 +28,19 @@ namespace OccularMutation
             public int Size, Range;
             // Null where there is no lock to speak of.
             public bool? Locked;
+            // Whom the ability lets the player perceive besides those in view.
+            public Predicate<GameObject> Sensed;
         }
 
         private static volatile Session session;
 
         [HarmonyPrefix, HarmonyPatch(typeof(PickTarget), nameof(PickTarget.ShowPicker))]
-        private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, string Label, bool Locked)
+        private static void StartAim(PickTarget.PickStyle Style, int Radius, int Range, Predicate<GameObject> ExtraVisibility, string Label, bool Locked)
         {
             // Pounce gives its line no length, only a range.
             int size = Style == PickTarget.PickStyle.Line && Radius <= 0 ? Range : Radius;
             session = new Session { Introduction = Join("Aim", Clean(Label), AimText.Shape(Style.ToString(), size, Range)),
-                Style = Style, Size = size, Range = Range, Locked = Locked };
+                Style = Style, Size = size, Range = Range, Locked = Locked, Sensed = ExtraVisibility };
         }
 
         [HarmonyPrefix, HarmonyPatch(typeof(Look), nameof(Look.ShowLooker))]
@@ -130,8 +133,9 @@ namespace OccularMutation
         private static string Describe(Session current, Zone zone, int fromX, int fromY, int x, int y, List<Point> points)
         {
             var player = The.Player;
-            string aimed = MissileSpeech.Aimed(zone.GetCell(x, y), player);
+            string aimed = MissileSpeech.Aimed(zone.GetCell(x, y), player, current.Sensed);
             int distance = Math.Max(Math.Abs(x - fromX), Math.Abs(y - fromY));
+            string area(List<Cell> cells) => AimText.Area(AimSpeech.Seen(cells, player, current.Sensed), name => Grammar.Pluralize(name));
             switch (current.Style)
             {
                 case PickTarget.PickStyle.Line:
@@ -139,17 +143,17 @@ namespace OccularMutation
                     // Whoever is under the cursor has just been read, and the first square holds whoever or whatever sets out.
                     int end = current.Size < points.Count - 1 ? current.Size + 1 : points.Count - 1;
                     return Join(aimed, distance > current.Size ? "Out of range" : null,
-                        AimText.Path("In the path", AimSpeech.Seen(AimSpeech.Along(zone, points, 1, end), player)));
+                        AimText.Path("In the path", AimSpeech.Seen(AimSpeech.Along(zone, points, 1, end), player, current.Sensed)));
                 case PickTarget.PickStyle.Cone:
                     // A cone stops at its length, however far away the cursor is.
                     var cone = AimSpeech.Area(zone, current.Style, current.Size, current.Range, fromX, fromY, x, y);
-                    return Join(aimed, cone.Contains(zone.GetCell(x, y)) ? null : "Out of range", AimText.Area(AimSpeech.Seen(cone, player)));
+                    return Join(aimed, cone.Contains(zone.GetCell(x, y)) ? null : "Out of range", area(cone));
                 case PickTarget.PickStyle.Burst:
                 case PickTarget.PickStyle.Circle:
                     // The picker sets no limit on circles.
                     if (current.Style == PickTarget.PickStyle.Burst && distance > current.Range) return Join(aimed, "Out of range");
-                    return Join(aimed, current.Size <= 0 ? null : AimText.Area(AimSpeech.Seen(
-                        AimSpeech.Area(zone, current.Style, current.Size, current.Range, fromX, fromY, x, y), player)));
+                    return Join(aimed, current.Size <= 0 ? null
+                        : area(AimSpeech.Area(zone, current.Style, current.Size, current.Range, fromX, fromY, x, y)));
                 default:
                     return Join(aimed, distance > current.Range ? "Out of range" : null);
             }

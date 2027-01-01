@@ -51,11 +51,14 @@ internal static class SurroundingsChecks
         Same("locked names the key", "Locked to creatures, F1 to unlock", AimText.Lock(true, "F1"));
         Same("unlocked names the key", "Unlocked, F1 to lock to creatures", AimText.Lock(false, "F1"));
         Same("a lock without a key is only named", "Unlocked", AimText.Lock(false, ""));
-        Same("nobody in the area", "Nobody in the area", AimText.Area(new List<string>()));
-        Same("one in the area", "In the area, 1: you", AimText.Area(new List<string> { "you" }));
+        Func<string, string> plural = name => name + "s";
+        Same("nobody in the area", "Nobody in the area", AimText.Area(new List<string>(), plural));
+        Same("one in the area", "In the area, 1: you", AimText.Area(new List<string> { "you" }, plural));
         Same("several in the area", "In the area, 3: you, ally Mehmet, snapjaw hunter",
-            AimText.Area(new List<string> { "you", "ally Mehmet", "snapjaw hunter" }));
-        Same("an area that can't be judged is not called empty", null, AimText.Area(null));
+            AimText.Area(new List<string> { "you", "ally Mehmet", "snapjaw hunter" }, plural));
+        Same("several of one name in the area are counted", "In the area, 4: 2 snapjaw hunters, neutral Mehmet, glowfish",
+            AimText.Area(new List<string> { "snapjaw hunter", "neutral Mehmet", "snapjaw hunter", "glowfish" }, plural));
+        Same("an area that can't be judged is not called empty", null, AimText.Area(null, plural));
         Same("everyone in the way is named", "In the way: snapjaw hunter, glowfish",
             AimText.Path("In the way", new List<string> { "snapjaw hunter", "glowfish" }));
         Same("an empty path is not mentioned", null, AimText.Path("In the path", new List<string>()));

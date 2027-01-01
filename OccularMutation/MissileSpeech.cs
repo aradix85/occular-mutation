@@ -157,11 +157,11 @@ namespace OccularMutation
             Say(current, text, first);
         }
 
-        internal static string Aimed(Cell cell, GameObject player)
+        internal static string Aimed(Cell cell, GameObject player, Predicate<GameObject> sensed = null)
         {
             if (cell == player.CurrentCell) return "you";
-            var target = cell.IsVisible() ? cell.GetCombatTarget(player, IgnoreFlight: true, Phase: 5, AllowInanimate: false) : null;
-            if (target == null || !target.IsVisible()) return ExplorationSpeech.VisibleTile(cell);
+            var target = cell.GetCombatTarget(player, IgnoreFlight: true, Phase: 5, AllowInanimate: false);
+            if (target == null || !AimSpeech.Perceived(target, cell, sensed)) return ExplorationSpeech.VisibleTile(cell);
             var description = target.GetPart<Description>();
             return Join(target.DisplayNameOnlyStripped, Clean(Strings.WoundLevel(target)), Clean(description?.GetFeelingDescription()),
                 Clean(description?.GetDifficultyDescription()));
