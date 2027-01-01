@@ -28,7 +28,7 @@ This page is the full manual. You don't need to know the game to follow it. A co
 
 ## What you need
 
-- Caves of Qud from Steam, on Windows 10 or 11, 64-bit, or the Linux version of the game.
+- Caves of Qud from Steam, on Windows 10 or 11, 64-bit, or the Linux version of the game. Both the game's default version and its `diaspora` beta branch, which you choose under Betas in the game's Properties in Steam, are supported.
 - A screen reader. Occular Mutation is developed and tested with NVDA. JAWS, Narrator and other screen readers are supported through the Prism speech library, but have had less testing. On Linux it speaks through Orca 49 or later, Linda or Speech Dispatcher.
 - A keyboard. All of the mod's commands are on the keyboard.
 
@@ -73,7 +73,7 @@ Occular Mutation needs the Linux version of Caves of Qud, which Steam installs b
 3. In a terminal, extract it and run the setup:
 
    ```sh
-   unzip OccularMutation-v0.7.6-linux.zip
+   unzip OccularMutation-v0.7.7-linux.zip
    cd OccularMutation-linux
    bash setup.sh
    ```
