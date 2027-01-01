@@ -105,7 +105,9 @@ namespace OccularMutation
                 var guidance = GameManager.Instance?.CurrentGameView == XRL.UI.Options.StageViewID ? NearbyNavigation.Review(XRL.The.PlayerCell) : null;
                 var message = SpokenText.Join(tutorial, dialog, dialog == null ? ItemMenuSpeech.CurrentFocus() : null, guidance,
                     dialog == null ? SifrahSpeech.CurrentPrompt() : null);
-                Announce(message.Length > 0 ? message : lastPhrase, true);
+                if (message.Length == 0) message = lastPhrase;
+                string bar = TargetBarSpeech.Current;
+                Announce(bar == null || message.Contains(bar) ? message : SpokenText.Join(message, bar), true);
             }
         }
         private static void Shutdown()

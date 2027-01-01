@@ -231,6 +231,8 @@ Abilities that need a target are aimed the same way. You first hear the ability'
 
 The aiming cursor has a **lock**, and F1 turns it on or off while you aim or look. You hear its state when you start and each time it changes. While it is on, a direction key jumps to a creature you can see that way, or moves one square if there is none. While it is off, the cursor always moves one square, so you can aim at the ground or a wall. When you fire or throw with the lock on and the creature it would jump to is out of range, the cursor stays where it is and you hear why. At the edge of the map you hear "No farther".
 
+What changes in the bar on the screen while you aim is read too: the ways of firing you have learned and when they are ready, and whether your target is marked. **F4** reads the whole bar.
+
 Look (L) works the same way when you only want to look. Where the game has a description, you hear it with the creature's attitude, difficulty and wounds.
 
 ## Character creation
