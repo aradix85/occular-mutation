@@ -34,6 +34,6 @@ Changes in light are announced with how far you can see before darkness and what
 {{W|Qud's own keys}}
 
 ~CmdAutoExplore explores the zone until something interesting happens. ~CmdLook looks around. ~CmdFire fires a missile weapon and ~CmdThrow throws.
-While you look or aim, ~CmdLockUnlock locks the cursor, so that the arrow keys go from creature to creature, or frees it, so that they go square by square. ~OccularMutationRepeat reads the bar with all the keys that work there.
+While you aim or look, ~CmdLockUnlock turns the target lock on or off. Locked, the cursor jumps to creatures you can see; unlocked, it moves one square at a time. Abilities also name who is in their area or path. ~OccularMutationRepeat reads the bar with all the keys that work there.
 </topic>
 </help>

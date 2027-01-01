@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- A console program that checks the wording and rules of the surroundings announcements without starting the game. -->
+  <!-- A console program that checks the wording and rules of the surroundings and aiming announcements without starting the game. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net48</TargetFramework>
@@ -8,7 +8,7 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="SurroundingsChecks.cs;..\OccularMutation\SurroundingsText.cs;..\OccularMutation\LightText.cs;..\OccularMutation\PathText.cs;..\OccularMutation\SightText.cs;..\OccularMutation\SpaceText.cs;..\OccularMutation\SpaceTracker.cs;..\OccularMutation\Wording.cs;..\OccularMutation\Settings.cs" />
+    <Compile Include="SurroundingsChecks.cs;..\OccularMutation\SurroundingsText.cs;..\OccularMutation\LightText.cs;..\OccularMutation\PathText.cs;..\OccularMutation\SightText.cs;..\OccularMutation\SpaceText.cs;..\OccularMutation\SpaceTracker.cs;..\OccularMutation\AimText.cs;..\OccularMutation\Wording.cs;..\OccularMutation\Settings.cs" />
     <Reference Include="System.Xml" />
     <None Include="..\OccularMutation\Strings.xml;..\OccularMutation\Settings.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

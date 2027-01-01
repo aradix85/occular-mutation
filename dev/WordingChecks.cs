@@ -140,13 +140,6 @@ internal static class WordingChecks
         Same("half", "Partial cover", MissileSpeech.CoverBand(0.5f));
         Same("much", "Heavy cover", MissileSpeech.CoverBand(0.8f));
         Same("a wall", "Blocked", MissileSpeech.CoverBand(1f));
-        Same("a cone's figures", "Cone, angle 40, length 6", AreaSpeech.Shape(XRL.UI.PickTarget.PickStyle.Cone, 40, 6));
-        Same("a line's length", "Line, length 9", AreaSpeech.Shape(XRL.UI.PickTarget.PickStyle.Line, 9, 9999));
-        Same("a burst", "Burst, radius 2. Range 8", AreaSpeech.Shape(XRL.UI.PickTarget.PickStyle.Burst, 2, 8));
-        Same("a square without a reach", null, AreaSpeech.Shape(XRL.UI.PickTarget.PickStyle.EmptyCell, 1, 9999));
-        Same("nobody else", null, AreaSpeech.Caught("Also in the area", new List<string>(), new List<string>()));
-        Same("enemies and others", "Also in the area: Mehmet; not hostile: you", AreaSpeech.Caught("Also in the area", new List<string> { "Mehmet" }, new List<string> { "you" }));
-        Same("only others", "Also on the line, not hostile: you", AreaSpeech.Caught("Also on the line", new List<string>(), new List<string> { "you" }));
     }
 
     private static void Abilities()
@@ -158,8 +151,7 @@ internal static class WordingChecks
         Same("the bar tells only what changed", "2 - Wounding Fire", TargetBarSpeech.News("1 - Suppressive Fire 2 - Wounding Fire (not marked) | Fire Missile Weapon",
             "1 - Suppressive Fire 2 - Wounding Fire | Fire Missile Weapon", false));
         Same("the whole bar where nothing else introduces it", "Quills, radius 3, Space-Select", TargetBarSpeech.News("", "Quills | radius 3 | Space-Select", true));
-        Same("the lock while firing", "Unlocked", TargetBarSpeech.News("Space-select | unlock (F1) | Fire Missile Weapon", "Space-select | lock (F1) | Fire Missile Weapon", false));
-        Same("the lock while looking", "Locked", TargetBarSpeech.News("Look | Escape | (F1) Lock | W Walk", "Look | Escape | (F1) Unlock | W Walk", false));
+        Same("the lock, which the picker says", "", TargetBarSpeech.News("Space-select | unlock (F1) | Fire Missile Weapon", "Space-select | lock (F1) | Fire Missile Weapon", false));
         Same("another width", "radius 4", TargetBarSpeech.News("Quills | radius 3 | Space-Select", "Quills | radius 4 | Space-Select", false));
     }
 

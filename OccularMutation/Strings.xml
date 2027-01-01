@@ -219,23 +219,30 @@
   <text ID="Fire" Value="Fire" />
   <text ID="Throw" Value="Throw" />
   <text ID="PlaceField" Value="Place field" />
-  <text ID="Locked" Value="Locked" />
+  <text ID="Locked" Value="Locked to creatures" />
   <text ID="Unlocked" Value="Unlocked" />
-  <text ID="NoFarther" Value="No farther" />
+  <text ID="LockedKey" Value="{0}, {1} to unlock" />
+  <text ID="UnlockedKey" Value="{0}, {1} to lock to creatures" />
+  <text ID="NotMoved" Value="Cursor not moved" />
+  <text ID="BeyondRange" Value="Out of range: {0}, {1}" />
+  <text ID="MayFallShort" Value="May fall short" />
   <text ID="InTheWay" Value="In the way: {0}" />
   <text ID="NoShot" Value="Blocked" />
   <text ID="HeavyCover" Value="Heavy cover" />
   <text ID="PartialCover" Value="Partial cover" />
   <text ID="LightCover" Value="Light cover" />
   <text ID="ClearShot" Value="Clear shot" />
-  <text ID="Cone" Value="Cone, angle {0}" />
+  <text ID="Cone" Value="Cone, {0} degrees" />
   <text ID="Line" Value="Line" />
   <text ID="Length" Value="{0}, length {1}" />
-  <text ID="Burst" Value="Burst, radius {0}" />
+  <text ID="Burst" Value="Radius {0}" />
+  <text ID="BurstWithin" Value="Radius {0}, range {1}" />
   <text ID="Circle" Value="Circle, radius {0}" />
-  <text ID="AlsoInTheArea" Value="Also in the area" />
-  <text ID="AlsoOnTheLine" Value="Also on the line" />
-  <text ID="NotHostile" Value="not hostile: {0}" />
+  <text ID="InTheArea" Value="In the area, {0}: {1}" />
+  <text ID="NobodyInTheArea" Value="Nobody in the area" />
+  <text ID="InThePath" Value="In the path: {0}" />
+  <text ID="Ally" Value="ally {0}" />
+  <text ID="Neutral" Value="neutral {0}" />
 
   <!-- Directions and distances -->
   <text ID="north" Value="north" />
